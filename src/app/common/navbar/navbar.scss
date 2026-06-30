@@ -1,0 +1,817 @@
+@use "sass:color";
+
+// ============================================
+// 1. DESIGN TOKENS & VARIABLES
+// ============================================
+$brand-color: #FFA239;
+$text-main: #111827;
+$text-muted: #6b7280;
+$white: #ffffff;
+$bg-light: #f8fafc;
+$border-light: #f1f5f9;
+$success: #10b981;
+$danger: #ef4444;
+
+$font-primary: 'Lato', sans-serif;
+$font-heading: 'Montserrat', sans-serif;
+
+$header-height: 55px;
+$drawer-width: 320px;
+
+$transition-smooth: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s linear;
+$transition-base: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+$shadow-premium: 0 10px 30px -5px rgba(0, 0, 0, 0.08);
+
+// ============================================
+// 2. BODY LOCK
+// ============================================
+body.no-scroll {
+    overflow: hidden !important;
+    height: 100vh !important;
+    position: fixed !important;
+    width: 100%;
+}
+
+// ============================================
+// 3. HEADER CORE
+// ============================================
+.main-header {
+    height: $header-height;
+    background-color: rgba($white, 0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid $border-light;
+    display: flex;
+    align-items: center;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1050;
+    transition: $transition-base;
+    font-family: $font-primary;
+    padding: 4px 5px;
+
+    &.scrolled {
+        background-color: $white;
+        box-shadow: $shadow-premium;
+    }
+}
+
+.navbar-wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+// ============================================
+// 4. LOGO & TOGGLE
+// ============================================
+.nav-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-shrink: 0;
+
+    /* ==================== HAMBURGER ICON ==================== */
+    .btn-mobile-toggle {
+        font-size: 1.6rem;
+        color: $text-main;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        padding: 6px 8px;
+        display: none;
+        /* Hidden by default (Desktop) */
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        transition: all 0.2s ease;
+
+        &:hover {
+            color: $brand-color;
+            background: rgba($brand-color, 0.08);
+        }
+    }
+
+    /* Show Hamburger ONLY on Mobile */
+    @media (max-width: 991.98px) {
+        .btn-mobile-toggle {
+            display: flex;
+        }
+    }
+
+    .logo-text {
+        font-family: $font-heading;
+        font-size: 1.25rem;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        color: $text-main;
+        text-decoration: none;
+        margin: 0;
+        cursor: pointer;
+        display: block;
+        white-space: nowrap;
+
+        .text-brand {
+            color: $brand-color;
+        }
+    }
+}
+
+// ============================================
+// 5. DESKTOP NAVIGATION
+// ============================================
+.nav-center {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.nav-links-list {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    align-items: center;
+
+    li {
+        position: static;
+    }
+
+    .nav-item-static {
+        position: static;
+    }
+
+    .nav-item-link {
+        padding: 0 16px;
+        line-height: $header-height;
+        font-size: 13px;
+        font-weight: 700;
+        color: $text-main;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        text-decoration: none;
+        transition: color 0.2s;
+        display: inline-block;
+        cursor: pointer;
+        white-space: nowrap;
+
+        &:hover,
+        &.active {
+            color: $brand-color;
+        }
+    }
+}
+
+// ============================================
+// 6. MEGA MENU
+// ============================================
+.mega-menu-panel {
+    position: fixed;
+    top: $header-height;
+    left: 0;
+    width: 100%;
+    background: $white;
+    border-top: 1px solid $border-light;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: $transition-smooth;
+    z-index: 1049;
+    pointer-events: none;
+
+    .nav-item-static:hover & {
+        visibility: visible;
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: all;
+    }
+
+    .mega-title {
+        font-family: $font-heading;
+        font-size: 11px;
+        font-weight: 800;
+        color: $text-muted;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 1rem;
+    }
+
+    .sub-link {
+        font-size: 14px;
+        color: #4b5563;
+        text-decoration: none;
+        padding: 7px 0;
+        display: block;
+        cursor: pointer;
+        transition: 0.2s;
+
+        .live-dot {
+            font-size: 10px;
+            margin-right: 4px;
+        }
+
+        &:hover {
+            color: $brand-color;
+            padding-left: 5px;
+        }
+    }
+
+    .mega-featured-card {
+        height: 190px;
+        position: relative;
+        border-radius: 12px;
+        overflow: hidden;
+        cursor: pointer;
+        display: block;
+        text-decoration: none;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        &:hover img {
+            transform: scale(1.05);
+        }
+
+        .overlay {
+            font-family: $font-heading;
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent);
+            display: flex;
+            align-items: flex-end;
+            padding: 20px;
+            color: $white;
+            font-weight: 700;
+            font-size: 14px;
+        }
+    }
+}
+
+// ============================================
+// 7. RIGHT SECTION: PROFILE & CART
+// ============================================
+.nav-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+// --- User Dropdown ---
+.user-dropdown-container {
+    position: relative;
+
+    .user-trigger {
+        position: relative;
+        cursor: pointer;
+
+        .avatar-placeholder {
+            font-family: $font-heading;
+            width: 38px;
+            height: 38px;
+            background: $bg-light;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: $brand-color;
+            border: 2px solid $border-light;
+            transition: border-color 0.2s;
+            font-size: 1rem;
+
+            .avatar-initials {
+                font-size: 14px;
+                font-weight: 800;
+            }
+        }
+
+        .status-dot {
+            position: absolute;
+            bottom: 1px;
+            right: 1px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            border: 2px solid $white;
+
+            &.online {
+                background: $success;
+            }
+
+            &.offline {
+                background: $text-muted;
+            }
+        }
+    }
+
+    &:hover {
+        .user-trigger .avatar-placeholder {
+            border-color: $brand-color;
+        }
+
+        .auth-dropdown-card {
+            visibility: visible;
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+}
+
+.auth-dropdown-card {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    width: 260px;
+    background: $white;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
+    border: 1px solid $border-light;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: $transition-base;
+    overflow: hidden;
+    z-index: 1060;
+
+    .dropdown-header {
+        background: $bg-light;
+
+        .avatar-sm {
+            width: 32px;
+            height: 32px;
+            background: $brand-color;
+            border-radius: 50%;
+            color: $white;
+            font-size: 13px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: $font-heading;
+            flex-shrink: 0;
+        }
+
+        p {
+            font-family: $font-primary;
+        }
+    }
+
+    .auth-links {
+        list-style: none;
+        padding: 6px;
+        margin: 0;
+
+        a {
+            padding: 9px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: $text-main;
+            text-decoration: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+
+            i {
+                color: $text-muted;
+                font-size: 15px;
+                width: 18px;
+            }
+
+            &:hover {
+                background: $bg-light;
+                color: $brand-color;
+
+                i {
+                    color: $brand-color;
+                }
+            }
+
+            &.logout-link {
+                color: $danger;
+
+                i {
+                    color: $danger;
+                }
+
+                &:hover {
+                    background: rgba($danger, 0.05);
+                    color: color.adjust($danger, $lightness: -10%);
+                }
+            }
+        }
+
+        .divider {
+            height: 1px;
+            background: $border-light;
+            margin: 4px 0;
+            pointer-events: none;
+        }
+    }
+}
+
+// --- Cart Button ---
+.cart-btn-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    cursor: pointer;
+    border-radius: 10px;
+    transition: $transition-base;
+    color: $text-main;
+    text-decoration: none;
+
+    i {
+        font-size: 1.35rem;
+        transition: transform 0.2s ease;
+    }
+
+    .badge-count {
+        font-family: $font-heading;
+        position: absolute;
+        top: 2px;
+        right: 2px;
+        background: $brand-color;
+        color: $white;
+        font-size: 10px;
+        font-weight: 800;
+        min-width: 18px;
+        height: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        border: 2px solid $white;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+        padding: 0 3px;
+    }
+
+    &:hover {
+        background-color: rgba($brand-color, 0.08);
+        color: $brand-color;
+
+        i {
+            transform: translateY(-2px);
+        }
+    }
+}
+
+@keyframes animate-pop {
+    0% {
+        transform: scale(0.5);
+    }
+
+    80% {
+        transform: scale(1.2);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+.animate-pop {
+    animation: animate-pop 0.3s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+// ============================================
+// 8. MOBILE DRAWER
+// ============================================
+.mobile-drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: $drawer-width;
+    max-width: 85vw;
+    height: 100vh;
+    background: $white;
+    z-index: 2100;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 20px 0 50px rgba(0, 0, 0, 0.08);
+    font-family: $font-primary;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    transform: translateX(-100%);
+    will-change: transform;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+
+    &.active {
+        transform: translateX(0);
+    }
+
+    .mobile-user-section {
+        padding: 20px 20px 20px 24px;
+        background: $white;
+        border-bottom: 1px solid $border-light;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+
+        .avatar-placeholder {
+            font-family: $font-heading;
+            width: 46px;
+            height: 46px;
+            background: rgba($brand-color, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: $brand-color;
+            border: 2px solid rgba($brand-color, 0.2);
+            font-size: 18px;
+            flex-shrink: 0;
+
+            .avatar-initials {
+                font-size: 16px;
+                font-weight: 800;
+            }
+        }
+
+        .user-info {
+            flex: 1;
+            min-width: 0;
+
+            .user-name {
+                margin: 0;
+                font-size: 15px;
+                font-weight: 700;
+                color: $text-main;
+                letter-spacing: -0.3px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .user-status {
+                margin: 2px 0 0;
+                font-size: 11px;
+                font-weight: 700;
+                color: $text-muted;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+        }
+
+        .btn-close-drawer {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            background: $bg-light;
+            border: none;
+            border-radius: 8px;
+            width: 32px;
+            height: 32px;
+            color: $text-muted;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: $transition-base;
+            flex-shrink: 0;
+
+            &:hover {
+                background: rgba($danger, 0.1);
+                color: $danger;
+            }
+        }
+    }
+
+    .drawer-content {
+        flex: 1;
+        padding: 10px 0 20px;
+    }
+
+    .menu-label {
+        font-family: $font-heading;
+        padding: 14px 24px 6px;
+        font-size: 10px;
+        font-weight: 800;
+        color: $text-muted;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        margin: 0;
+    }
+
+    .mobile-nav-list {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 8px;
+
+        li {
+
+            a,
+            .nav-item-link {
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                padding: 13px 24px;
+                font-size: 14px;
+                font-weight: 600;
+                color: $text-main;
+                text-decoration: none;
+                cursor: pointer;
+                transition: $transition-base;
+                position: relative;
+
+                i {
+                    font-size: 1.1rem;
+                    color: $text-muted;
+                    width: 20px;
+                    flex-shrink: 0;
+                    transition: color 0.2s;
+                }
+
+                &::before {
+                    content: '';
+                    position: absolute;
+                    left: 0;
+                    top: 0;
+                    bottom: 0;
+                    width: 3px;
+                    background: $brand-color;
+                    border-radius: 0 3px 3px 0;
+                    transform: scaleY(0);
+                    transition: transform 0.2s ease;
+                }
+
+                .mobile-badge {
+                    margin-left: auto;
+                    background: $brand-color;
+                    color: $white;
+                    font-size: 10px;
+                    font-weight: 800;
+                    min-width: 20px;
+                    height: 20px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    border-radius: 10px;
+                    padding: 0 5px;
+                    font-family: $font-heading;
+                }
+
+                &:hover,
+                &.active {
+                    background-color: rgba($brand-color, 0.06);
+                    color: $brand-color;
+
+                    i {
+                        color: $brand-color;
+                    }
+
+                    &::before {
+                        transform: scaleY(1);
+                    }
+                }
+
+                &.logout-link {
+                    color: $danger;
+
+                    i {
+                        color: $danger;
+                    }
+
+                    &:hover {
+                        background: rgba($danger, 0.05);
+
+                        &::before {
+                            background: $danger;
+                            transform: scaleY(1);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ============================================
+// 9. BACKDROP
+// ============================================
+.sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    touch-action: none;
+    will-change: opacity;
+    animation: fadeInFast 0.2s ease forwards;
+
+    // ONLY visible on mobile
+    display: none;
+}
+
+@media (max-width: 991.98px) {
+    .sidebar-backdrop {
+        display: block;
+    }
+}
+
+@keyframes fadeInFast {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+// ============================================
+// 10. BUTTONS
+// ============================================
+.btn-primary-sm,
+.btn-outline-sm {
+    font-family: $font-primary;
+    padding: 10px 15px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    border: none;
+    cursor: pointer;
+    transition: $transition-base;
+    text-align: center;
+    display: block;
+    text-decoration: none;
+}
+
+.btn-primary-sm {
+    background: $brand-color;
+    color: $white;
+
+    &:hover {
+        background: color.adjust($brand-color, $lightness: -10%);
+        color: $white;
+    }
+}
+
+.btn-outline-sm {
+    background: transparent;
+    border: 1px solid #e2e8f0;
+    color: $text-muted;
+
+    &:hover {
+        background: $bg-light;
+        color: $text-main;
+    }
+}
+
+// ============================================
+// 11. RESPONSIVE FIXES
+// ============================================
+
+// Ensure drawer never shows on desktop
+@media (min-width: 992px) {
+    .mobile-drawer {
+        // Force drawer off-screen and non-interactive on desktop
+        transform: translateX(-100%) !important;
+        pointer-events: none !important;
+        visibility: hidden;
+    }
+
+    .sidebar-backdrop {
+        display: none !important;
+    }
+}
+
+// Tablet
+@media (max-width: 1199.98px) and (min-width: 992px) {
+    .nav-item-link {
+        padding: 0 10px !important;
+        font-size: 11px !important;
+    }
+
+    .logo-text {
+        font-size: 1.1rem !important;
+    }
+}
+
+// Mobile
+@media (max-width: 991.98px) {
+    .main-header {
+        height: $header-height;
+    }
+
+    .nav-center {
+        display: none !important;
+    }
+}

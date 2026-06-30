@@ -1,0 +1,164 @@
+<section class="about-page">
+  <div class="about-container">
+    <div class="story-grid">
+      <div class="story-content">
+        <div class="badge-accent">Our Identity</div>
+        <h2 class="section-title">
+          Behind The <br />
+          <span class="outline">Creative</span> Lens
+        </h2>
+        <p class="story-text">
+          At <span>Smart Media Solution</span>, we bridge the gap between premium production
+          equipment accessibility and elite creative studio craft. We believe high-tier
+          cinematography, photography, and broadcast gear shouldn't be gated away from rising
+          visionaries and professional creators.
+        </p>
+        <p class="story-text">
+          Whether you are looking to secure a cinema camera rig for a breakthrough masterpiece,
+          require expert multi-cam live streaming for major events, or need high-end
+          post-production, we provide the complete lifecycle to safely execute your creative vision.
+        </p>
+      </div>
+
+      <div class="visual-stack">
+        <img
+          src="https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&w=1000"
+          alt="Studio Production Equipment"
+          class="main-img"
+          loading="lazy"
+        />
+        <img
+          src="https://images.unsplash.com/photo-1601506521937-0121a7fc2a6b?q=80&w=600"
+          alt="Cinematographer Recording Frame"
+          class="overlap-img"
+          loading="lazy"
+        />
+      </div>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="stats-strip">
+      @for (stat of stats(); track $index) {
+        <div class="stat-item">
+          <div class="stat-number">{{ stat.value }}</div>
+          <div class="stat-label">{{ stat.label }}</div>
+        </div>
+      }
+    </div>
+
+    <!-- Founder Section -->
+    <div class="founder-profile-block">
+      <div class="badge-accent">Leadership & History</div>
+      <div class="founder-grid">
+        <div class="photo-frame-wrapper">
+          <img
+            src="assets/images/Passport.jpg"
+            alt="Kiran Sir Profile Portrait"
+            class="founder-photo"
+            loading="lazy"
+          />
+          <div class="decoration-glow"></div>
+        </div>
+
+        <div class="founder-bio">
+          <h3 class="founder-name">Kiran Sir</h3>
+          <span class="founder-role">Founder & CEO</span>
+          <p class="story-text">
+            Kiran Sir established Smart Media Solution with the vision of creating an all-in-one
+            ecosystem for professional media production and premium camera rentals. The company
+            specializes in high-end wedding photography, cinematic videography, pre-wedding shoots,
+            scale event coverage, multi-camera live streaming, corporate films, product photography,
+            and digital content creation.
+          </p>
+          <p class="story-text">
+            Alongside full-scale production services, Smart Media Solution offers an extensive
+            inventory of professional DSLR cameras, mirrorless systems, cinema cameras, drones,
+            cinema lenses, studio lighting, gimbals, and essential production accessories for rent.
+            Driven by quality, technological innovation, and absolute client satisfaction, the
+            company helps creators, directors, and businesses seamlessly bring their boldest ideas
+            to life.
+          </p>
+
+          <h4 class="section-title" style="font-size: 1.5rem; margin-top: 40px">The Journey</h4>
+          <div class="journey-timeline-container">
+            @for (milestone of journeyMilestones(); track $index) {
+              <div class="timeline-milestone-node">
+                <div class="node-indicator-dot"></div>
+                <div class="node-header-group">
+                  <span class="node-year">{{ milestone.year }}</span>
+                  <h5 class="node-title">{{ milestone.title }}</h5>
+                </div>
+                <p class="node-body-content">{{ milestone.description }}</p>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Twin Details Grid (Certificates & Gear) -->
+    <div class="twin-details-grid">
+      <div>
+        <div class="badge-accent">Verification</div>
+        <h3 class="section-title" style="font-size: 2rem">Certificates</h3>
+        <div class="detail-list-wrapper">
+          @for (cert of certifications(); track $index) {
+            <div class="detail-card-row">
+              <div class="card-icon"><i class="bi bi-patch-check-fill"></i></div>
+              <div>
+                <h5>{{ cert.title }}</h5>
+                <p>{{ cert.authority }}</p>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div>
+        <div class="badge-accent">Studio Inventory</div>
+        <h3 class="section-title" style="font-size: 2rem">Gear Inventory</h3>
+        <div class="detail-list-wrapper">
+          @for (gear of gearInventory(); track $index) {
+            <div class="detail-card-row">
+              <div class="card-icon"><i class="bi bi-camera-video-fill"></i></div>
+              <div>
+                <h5>{{ gear.model }}</h5>
+                <p>{{ gear.category }} • {{ gear.spec }}</p>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Operating Pillars Framework -->
+    <div class="pillars-section">
+      <div class="badge-accent">Our Framework</div>
+      <h3 class="section-title">How We <span class="outline">Operate</span></h3>
+
+      <div class="pillars-grid">
+        @for (pillar of pillars(); track $index) {
+          <div class="pillar-card">
+            <div class="pillar-icon-wrapper">
+              <i class="bi" [ngClass]="pillar.icon"></i>
+            </div>
+            <h4 class="pillar-title">{{ pillar.title }}</h4>
+            <p class="pillar-desc">{{ pillar.description }}</p>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Call To Action -->
+    <div class="cta-banner">
+      <h3 class="cta-title">Have a project in mind?</h3>
+      <p class="cta-desc">
+        Equip your kit bag with state-of-the-art camera systems, or collaborate directly with our
+        production division to capture, stream, and shoot your next major campaign.
+      </p>
+      <a routerLink="/rental-all-item" class="btn-accent"> Browse Gear Catalog </a>
+    </div>
+  </div>
+</section>
+<app-floating-actions></app-floating-actions>
+<app-footer></app-footer>

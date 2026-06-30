@@ -1,0 +1,170 @@
+<nav class="main-header" [class.scrolled]="isScrolled()">
+  <div class="navbar-wrapper container-fluid">
+    <!-- LEFT -->
+    <div class="nav-left">
+      <button class="btn-mobile-toggle" (click)="toggleDrawer()">☰</button>
+      <a routerLink="/" class="logo-text">SMART<span class="text-brand">MEDIA</span>SOLUTION</a>
+    </div>
+
+    <!-- CENTER DESKTOP NAV -->
+    <div class="nav-center">
+      <ul class="nav-links-list">
+        <li><a routerLink="/" class="nav-item-link active">HOME</a></li>
+        <li><a routerLink="/about" class="nav-item-link">ABOUT</a></li>
+        <li><a routerLink="/live" class="nav-item-link">LIVE</a></li>
+        @for (item of navData; track item.label) {
+          <li class="nav-item-static" [class.mega-active]="item.isMega">
+            <a routerLink="{{ item.link }}" class="nav-item-link">{{ item.label }}</a>
+          </li>
+        }
+        <!-- <li><a routerLink="/contact" class="nav-item-link">CONTACT US</a></li> -->
+      </ul>
+    </div>
+
+    <!-- RIGHT SIDE -->
+    <div class="nav-right">
+      <a routerLink="/cart" class="cart-btn-wrapper">
+        <i class="bi bi-bag"></i>
+        @if (cartService.cartCount() > 0) {
+          <span class="badge-count animate-pop">{{ cartService.cartCount() }}</span>
+        }
+      </a>
+
+      <div class="user-dropdown-container d-none d-lg-block">
+        <div class="user-trigger" (click)="toggleDropdown()">
+          <div class="avatar-placeholder">
+            @if (isLoggedIn()) {
+              {{ userName()?.charAt(0)?.toUpperCase() || 'U' }}
+            } @else {
+              <i class="bi bi-person"></i>
+            }
+          </div>
+          <span class="status-dot" [class.online]="isLoggedIn()"></span>
+        </div>
+
+        <div class="auth-dropdown-card shadow-lg" [class.show]="showDropdown()">
+          @if (!isLoggedIn()) {
+            <div class="p-3">
+              <button class="btn btn-primary-sm w-100 mb-2" routerLink="/auth/login">
+                Sign In
+              </button>
+              <button class="btn btn-outline-sm w-100" routerLink="/auth/register">Sign Up</button>
+            </div>
+          } @else {
+            <div class="dropdown-header p-3 border-bottom bg-light">
+              <p class="fw-bold m-0 small">{{ userName() }}</p>
+            </div>
+            <ul class="auth-links list-unstyled m-0">
+              <li>
+                <a routerLink="/auth/profile" (click)="toggleDropdown()"
+                  ><i class="bi bi-person me-2"></i> Profile</a
+                >
+              </li>
+              <li>
+                <a routerLink="/auth/order-history" (click)="toggleDropdown()"
+                  ><i class="bi bi-bag me-2"></i> My Orders</a
+                >
+              </li>
+              <li>
+                <a (click)="logout()" class="text-danger" style="cursor: pointer"
+                  ><i class="bi bi-power me-2"></i> Logout</a
+                >
+              </li>
+            </ul>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ==================== MOBILE DRAWER ==================== -->
+<div class="mobile-drawer" [class.active]="isDrawerOpen()">
+  <div class="mobile-user-section">
+    <div class="avatar-placeholder">
+      @if (isLoggedIn()) {
+        <span class="avatar-initials">{{ userName()?.charAt(0)?.toUpperCase() || 'U' }}</span>
+      } @else {
+        <i class="bi bi-person"></i>
+      }
+    </div>
+    <div class="user-info">
+      <p class="user-name">{{ userName() || 'Guest' }}</p>
+      <p class="user-status">{{ isLoggedIn() ? 'MEMBER' : 'Guest' }}</p>
+    </div>
+    <button class="btn-close-drawer" (click)="toggleDrawer()">✕</button>
+  </div>
+
+  <div class="drawer-content">
+    <ul class="mobile-nav-list">
+      <li>
+        <a routerLink="/" (click)="toggleDrawer()"><i class="bi bi-house-door"></i> HOME</a>
+      </li>
+      <li>
+        <a routerLink="/about" (click)="toggleDrawer()"><i class="bi bi-info-circle"></i> ABOUT</a>
+      </li>
+      <li>
+        <a routerLink="/live" (click)="toggleDrawer()"><i class="bi bi-broadcast"></i> LIVE</a>
+      </li>
+      <li>
+        <a routerLink="/rental-all-item" (click)="toggleDrawer()"
+          ><i class="bi bi-camera-reels"></i> RENTAL</a
+        >
+      </li>
+
+      <li>
+        <a routerLink="/studio" (click)="toggleDrawer()"><i class="bi bi-easel"></i> STUDIO</a>
+      </li>
+      <li>
+        <a routerLink="/packages" (click)="toggleDrawer()"><i class="bi bi-gift"></i> PACKAGES</a>
+      </li>
+
+      <li>
+        <a routerLink="/contact" (click)="toggleDrawer()"
+          ><i class="bi bi-envelope"></i> CONTACT US</a
+        >
+      </li>
+    </ul>
+
+    <!-- Login / Signup OR Profile Links -->
+    <div class="mobile-auth-section">
+      @if (!isLoggedIn()) {
+        <div class="p-3 border-top">
+          <button
+            class="btn btn-primary-sm w-100 mb-2"
+            routerLink="/auth/login"
+            (click)="toggleDrawer()"
+          >
+            Sign In
+          </button>
+          <button
+            class="btn btn-outline-sm w-100"
+            routerLink="/auth/register"
+            (click)="toggleDrawer()"
+          >
+            Sign Up
+          </button>
+        </div>
+      } @else {
+        <ul class="mobile-nav-list border-top">
+          <li>
+            <a routerLink="/auth/profile" (click)="toggleDrawer()"
+              ><i class="bi bi-person"></i> My Profile</a
+            >
+          </li>
+          <li>
+            <a routerLink="/auth/order-history" (click)="toggleDrawer()"
+              ><i class="bi bi-bag"></i> My Orders</a
+            >
+          </li>
+          <li>
+            <a (click)="logout()" class="text-danger"><i class="bi bi-power"></i> Logout</a>
+          </li>
+        </ul>
+      }
+    </div>
+  </div>
+</div>
+
+<!-- Backdrop -->
+<div class="sidebar-backdrop" *ngIf="isDrawerOpen()" (click)="toggleDrawer()"></div>

@@ -1,0 +1,83 @@
+<div class="package-container">
+  <header class="list-header mt-4">
+    <div class="header-text">
+      <p class="sub-title">EXCLUSIVE COLLECTIONS</p>
+      <h1>Our Collections</h1>
+    </div>
+
+    <div class="filter-tabs-wrapper">
+      <div class="filter-tabs">
+        <button
+          *ngFor="let cat of categories"
+          [class.active]="activeCategory() === cat"
+          (click)="filterPackages(cat)"
+        >
+          {{ cat }}
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div *ngIf="isLoading()" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading collections...</p>
+  </div>
+
+  <div *ngIf="!isLoading() && packages().length === 0" class="empty-state">
+    <div class="empty-icon">📂</div>
+    <h3>No Collections Found</h3>
+    <p>We couldn't find any packages in the "{{ activeCategory() }}" category.</p>
+    <button (click)="filterPackages('All')" class="btn-reset">View All Collections</button>
+  </div>
+
+  <div *ngIf="!isLoading() && packages().length > 0">
+    <div class="package-grid">
+      <div
+        class="minimal-card"
+        *ngFor="let pkg of visiblePackages()"
+        [routerLink]="['/package', pkg.id]"
+      >
+        <div class="card-img-wrapper">
+          <div class="category-tag">{{ pkg.category }}</div>
+
+          <img
+            [src]="pkg.coverImage || 'assets/placeholder.jpg'"
+            [alt]="pkg.title"
+            class="card-img"
+            loading="lazy"
+          />
+
+          <div class="overlay">
+            <span>View Portfolio</span>
+          </div>
+        </div>
+
+        <div class="card-info">
+          <h3>{{ pkg.title }}</h3>
+          <p class="description-preview">
+            {{ pkg.description }}
+          </p>
+
+          <div class="card-footer">
+            <div class="price-wrapper">
+              <span class="price-label">Starting From</span>
+              <span class="price-value">₹{{ pkg.price | number }}</span>
+            </div>
+            <div class="arrow-btn">
+              <i class="bi bi-arrow-right"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-footer-panel" *ngIf="packages().length > 6">
+      <button class="btn-see-all" (click)="toggleExpand()" type="button">
+        <span>{{ isExpanded() ? 'Show Less Collections' : 'See All Collections' }}</span>
+        <i class="bi" [ngClass]="isExpanded() ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+      </button>
+    </div>
+  </div>
+</div>
+<app-floating-actions></app-floating-actions>
+<app-footer></app-footer>

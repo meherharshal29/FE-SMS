@@ -1,0 +1,76 @@
+<div class="live-page">
+  <section class="hero container-fluid">
+    <div class="hero__badge">
+      <span class="hero__rec-dot"></span>
+      ON AIR · BOOKING FOR Q3
+    </div>
+    <h1 class="hero__title">
+      We capture it<br />
+      while it's <span class="hero__title-strike">happening.</span>
+    </h1>
+    <p class="hero__subtitle">
+      A production house for live streaming, photography, videography and music — one crew, one
+      timeline, broadcast-ready output.
+    </p>
+    <div class="hero__actions">
+      <button class="btn btn--primary" (click)="scrollToServices()">See our services</button>
+      <a href="#contact" class="btn btn--ghost">Talk to the crew →</a>
+    </div>
+
+    <div class="hero__stats row g-4 m-0">
+      <div class="col-6 col-md-3 p-0" *ngFor="let s of stats">
+        <div class="stat">
+          <span class="stat__value">{{ s.value }}</span>
+          <span class="stat__label">{{ s.label }}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="services" class="services container-fluid">
+    <div class="services__head">
+      <span class="eyebrow">What we shoot</span>
+      <h2>Four disciplines. One control room.</h2>
+    </div>
+
+    <div class="services__grid row g-4 m-0">
+      <div class="col-12 col-md-6 p-0" *ngFor="let svc of services" [id]="svc.id">
+        <article class="card h-100">
+          <div class="card__media">
+            <img [src]="svc.image" [alt]="svc.title" loading="lazy" />
+            <span class="card__tag">{{ svc.tag }}</span>
+          </div>
+
+          <div class="card__body">
+            <h3>{{ svc.title }}</h3>
+            <p>{{ svc.description }}</p>
+            <a href="#contact" class="card__link">Explore {{ svc.title }} →</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="clients" class="clients container-fluid">
+    <span class="eyebrow eyebrow--center">Trusted on set by</span>
+    <div class="clients__strip d-flex flex-wrap justify-content-center gap-3">
+      <div class="logo" *ngFor="let c of clients" [title]="c.name">
+        <span>{{ c.initials }}</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="cta container-fluid">
+    <div class="cta__content text-center">
+      <span class="hero__rec-dot mb-2"></span>
+      <h2>Got a date on the calendar?</h2>
+      <p>
+        Tell us what's happening and we'll have a crew, a kit list and a quote back within one
+        business day.
+      </p>
+      <button class="btn btn--primary">Start a project</button>
+    </div>
+  </section>
+</div>
+<app-floating-actions></app-floating-actions>
+<app-footer></app-footer>

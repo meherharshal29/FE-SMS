@@ -1,0 +1,150 @@
+<ngx-ui-loader></ngx-ui-loader>
+<div class="newsletter-viewport">
+  <div class="container-fluid">
+    <div class="row justify-content-start">
+      <div class="col-xl-10 col-xxl-9">
+        <mat-card class="main-card border-0 shadow-sm overflow-hidden">
+          <div class="card-header-gradient p-4 text-white">
+            <div class="d-flex align-items-center gap-3">
+              <div class="icon-box shadow-sm">
+                <mat-icon>campaign</mat-icon>
+              </div>
+              <div>
+                <h1 class="h4 mb-0 fw-bold">Campaign Manager</h1>
+                <p class="mb-0 opacity-75 small">Design and broadcast high-impact newsletters</p>
+              </div>
+            </div>
+          </div>
+
+          <mat-card-content class="p-4 p-md-5">
+            <form [formGroup]="newsletterForm">
+              <div class="section-label mb-3">
+                <span class="text-uppercase fw-bold small text-primary">1. Email Content</span>
+              </div>
+
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <mat-form-field appearance="outline" class="w-100 custom-field">
+                    <mat-label>Subject Line</mat-label>
+                    <input
+                      matInput
+                      formControlName="subject"
+                      placeholder="What users see in inbox"
+                    />
+                    <mat-icon matSuffix class="text-secondary">alternate_email</mat-icon>
+                  </mat-form-field>
+                </div>
+                <div class="col-md-6">
+                  <mat-form-field appearance="outline" class="w-100 custom-field">
+                    <mat-label>Banner Heading</mat-label>
+                    <input matInput formControlName="title" placeholder="H1 title inside email" />
+                    <mat-icon matSuffix class="text-secondary">title</mat-icon>
+                  </mat-form-field>
+                </div>
+                <div class="col-12">
+                  <mat-form-field appearance="outline" class="w-100 custom-field">
+                    <mat-label>Body Message</mat-label>
+                    <textarea
+                      matInput
+                      formControlName="body"
+                      rows="4"
+                      placeholder="Craft your message..."
+                    ></textarea>
+                    <mat-hint align="end"
+                      >{{ newsletterForm.get('body')?.value?.length || 0 }} / 250</mat-hint
+                    >
+                  </mat-form-field>
+                </div>
+              </div>
+
+              <div class="section-label mt-5 mb-3">
+                <span class="text-uppercase fw-bold small text-primary"
+                  >2. Media Assets (Required)</span
+                >
+              </div>
+
+              <div class="row g-4 media-grid">
+                @for (i of [1, 2, 3]; track i) {
+                  <div class="col-lg-4">
+                    <div class="asset-card shadow-xs border" [class.active]="imagePreviews[i]">
+                      <div class="preview-zone" (click)="imgInput.click()">
+                        @if (imagePreviews[i]) {
+                          <img [src]="imagePreviews[i]" class="img-preview" />
+                          <div class="change-overlay">
+                            <mat-icon>cached</mat-icon>
+                          </div>
+                        } @else {
+                          <div class="placeholder-content">
+                            <mat-icon>add_photo_alternate</mat-icon>
+                            <span>Upload Image {{ i }}</span>
+                          </div>
+                        }
+                      </div>
+                      <input
+                        #imgInput
+                        type="file"
+                        hidden
+                        (change)="onFileSelected($event, i)"
+                        accept="image/*"
+                      />
+
+                      <div class="p-3 bg-light border-top">
+                        <mat-form-field appearance="fill" class="w-100 compact-field">
+                          <mat-label>Button Link {{ i }}</mat-label>
+                          <input
+                            matInput
+                            [formControlName]="'link' + i"
+                            placeholder="https://..."
+                          />
+                          <mat-icon matSuffix class="fs-6">link</mat-icon>
+                        </mat-form-field>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+
+              <div class="action-bar mt-5 pt-4 border-top">
+                <div class="row align-items-center g-4">
+                  <div class="col-md-6">
+                    <div class="d-flex gap-2">
+                      <mat-form-field appearance="outline" class="flex-grow-1 hide-hint">
+                        <mat-label>Test Recipient</mat-label>
+                        <input
+                          matInput
+                          type="email"
+                          formControlName="targetEmail"
+                          placeholder="admin@test.com"
+                        />
+                      </mat-form-field>
+                      <button
+                        mat-stroked-button
+                        class="test-btn"
+                        (click)="sendNewsletter('single')"
+                        [disabled]="loading"
+                      >
+                        SEND TEST
+                      </button>
+                    </div>
+                  </div>
+                  <div class="col-md-6 text-md-end">
+                    <button
+                      mat-flat-button
+                      color="primary"
+                      class="blast-btn"
+                      (click)="sendNewsletter('all')"
+                      [disabled]="loading"
+                    >
+                      <mat-icon>rocket_launch</mat-icon>
+                      BLAST TO ALL USERS
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </div>
+  </div>
+</div>

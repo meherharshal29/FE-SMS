@@ -1,0 +1,177 @@
+<div class="page-wrapper" *ngIf="package() && !loading()">
+  <section
+    class="hero-banner"
+    [style.background-image]="'url(' + (package().coverImage || 'assets/placeholder.jpg') + ')'"
+  >
+    <div class="hero-overlay">
+      <div class="hero-content">
+        <button routerLink="/" class="btn-back" type="button">
+          <i class="bi bi-arrow-left me-1"></i> Back to Collections
+        </button>
+        <h1>{{ package().title }}</h1>
+        <span class="category-badge">{{ package().category }}</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="container main-layout">
+    <main class="content-area">
+      <section class="details-section" *ngIf="package().allInclusions?.length > 0">
+        <h3 class="section-title">The Package Details</h3>
+        <div class="inclusions-grid">
+          <div class="inclusion-item" *ngFor="let item of package().allInclusions">
+            <span class="check">✦</span> {{ item }}
+          </div>
+        </div>
+      </section>
+
+      <section class="gallery-section" *ngIf="package().images?.length > 0">
+        <h3 class="section-title">Captured Moments</h3>
+        <div class="magazine-grid">
+          <div
+            class="mag-item"
+            *ngFor="let img of package().images; let i = index"
+            [class.featured]="i === 0"
+            [class.tall]="i === 1 || i === 4"
+            [class.wide]="i === 3"
+            (click)="openLightbox(i)"
+          >
+            <img [src]="img.url" [alt]="package().title" loading="lazy" decoding="async" />
+            <div class="zoom-overlay">
+              <i class="bi bi-arrows-fullscreen"></i>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="booking-card">
+      <div class="card-inner">
+        <p class="label">TOTAL INVESTMENT</p>
+        <div class="price-block">
+          <h2 class="price">₹{{ package().price | number }}</h2>
+          <span class="tax-tag">+ Applicable Taxes</span>
+        </div>
+
+        <div class="package-meta" *ngIf="package().albumDisplay">
+          <p class="label">DELIVERABLE ALBUM</p>
+          <p class="meta-text"><i class="bi bi-book me-2"></i>{{ package().albumDisplay }}</p>
+        </div>
+
+        <p class="description">
+          {{
+            package().description ||
+              'Best Quality Photoshoot. Secure your date for a premium cinematic experience designed for ' +
+                package().category +
+                '.'
+          }}
+        </p>
+
+        <button class="btn-primary" [routerLink]="['/book-shoot', package().id]" type="button">
+          Reserve This Package
+        </button>
+        <div class="trust-footer">Available for 2025 - 2026 Season</div>
+      </div>
+    </aside>
+  </div>
+
+  <section class="suggestions-section py-5 mt-5" *ngIf="suggestedPackages().length > 0">
+    <div class="container">
+      <div class="header-row d-flex justify-content-between align-items-end mb-4 px-2">
+        <div>
+          <p class="sub-title mb-0">DISCOVER MORE</p>
+          <p class="main-title mb-0">Suggested Collections</p>
+        </div>
+        <a routerLink="/" class="view-all-link">View All <i class="bi bi-arrow-right"></i></a>
+      </div>
+
+      <div class="row g-3 g-md-4">
+        <div class="col-6 col-md-3" *ngFor="let p of suggestedPackages()">
+          <div class="suggestion-card" [routerLink]="['/package', p.id]">
+            <div class="img-wrapper">
+              <img
+                [src]="p.coverImage || 'assets/placeholder.jpg'"
+                [alt]="p.title"
+                loading="lazy"
+              />
+            </div>
+            <div class="info p-3">
+              <h4 class="m-0 text-truncate">{{ p.title }}</h4>
+              <p class="price-text m-0">Starting ₹{{ p.price | number }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div *ngIf="loading()" class="loading-screen">
+  <div class="spinner"></div>
+  <p>Curating details...</p>
+</div>
+
+<app-footer *ngIf="!loading()"></app-footer>
+
+<div class="floating-actions" *ngIf="!loading()">
+  <button
+    class="scroll-top-btn shadow-lg"
+    [class.visible]="showScroll()"
+    (click)="scrollToTop()"
+    aria-label="Scroll to top"
+    type="button"
+  >
+    <i class="bi bi-arrow-up-short"></i>
+  </button>
+  <a
+    href="https://wa.me/919834996139"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="whatsapp-btn shadow-lg"
+    aria-label="Contact us on WhatsApp"
+  >
+    <i class="bi bi-whatsapp"></i>
+  </a>
+</div>
+
+<div
+  class="lightbox-overlay"
+  *ngIf="lightboxOpen() && package()?.images?.length > 0"
+  (click)="closeLightbox()"
+>
+  <button
+    class="lightbox-close"
+    (click)="closeLightbox(); $event.stopPropagation()"
+    aria-label="Close lightbox"
+  >
+    <i class="bi bi-x-lg"></i>
+  </button>
+
+  <button
+    class="lightbox-nav prev"
+    (click)="prevImage(); $event.stopPropagation()"
+    aria-label="Previous image"
+  >
+    <i class="bi bi-chevron-left"></i>
+  </button>
+
+  <div class="lightbox-content" (click)="$event.stopPropagation()">
+    <img
+      [src]="package().images[currentImageIndex()]?.url || package().coverImage"
+      [alt]="package().title"
+      class="lightbox-img"
+    />
+    <div class="lightbox-counter">
+      {{ currentImageIndex() + 1 }} / {{ package().images.length }}
+    </div>
+  </div>
+
+  <button
+    class="lightbox-nav next"
+    (click)="nextImage(); $event.stopPropagation()"
+    aria-label="Next image"
+  >
+    <i class="bi bi-chevron-right"></i>
+  </button>
+</div>
+<app-floating-actions></app-floating-actions>

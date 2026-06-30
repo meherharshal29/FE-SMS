@@ -1,0 +1,42 @@
+<div
+  class="carousel-section-wrapper"
+  (mouseenter)="stopAutoSlide()"
+  (mouseleave)="startAutoSlide()"
+>
+  <div class="carousel-container">
+    <div class="carousel-header">
+      <div>
+        <span class="sub-heading">MEET OUR MANAGEMENT</span>
+        <h2 class="main-heading">Leadership Profiles</h2>
+      </div>
+
+      <div class="carousel-actions-nav">
+        <button class="nav-btn btn-prev" (click)="prevSlide()" aria-label="Previous Profile">
+          <i class="bi bi-chevron-left"></i>
+        </button>
+        <button class="nav-btn btn-next" (click)="nextSlide()" aria-label="Next Profile">
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="carousel-viewport">
+      <div
+        class="carousel-track"
+        [style.transform]="'translateX(-' + currentIndex() * (100 / getVisibleItemsCount()) + '%)'"
+      >
+        <div class="profile-card" *ngFor="let profile of profiles">
+          <div class="card-image-frame">
+            <img [src]="profile.imageUrl" [alt]="profile.name" class="profile-img" loading="lazy" />
+            <div class="experience-badge">{{ profile.experience }}</div>
+          </div>
+
+          <div class="card-details">
+            <h3 class="profile-name">{{ profile.name }}</h3>
+            <p class="profile-designation">{{ profile.designation }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,168 @@
+<app-loader></app-loader>
+<ngx-ui-loader></ngx-ui-loader>
+
+<div class="auth-container">
+  <div class="auth-brand-side">
+    <div class="brand-overlay"></div>
+    <div class="brand-content">
+      <div class="logo-wrapper">
+        <i class="bi bi-vector-pen"></i>
+        <span>SMART MEDIA SOLUTION</span>
+      </div>
+      <h1>Unleash Your Creative Potential</h1>
+      <p>
+        Access your studio dashboard to manage assets, streamline production workflows, and
+        collaborate with creators globally.
+      </p>
+
+      <div class="feature-list">
+        <div class="feature-item">
+          <i class="bi bi-lightning-charge"></i>
+          <div>
+            <h6>Real-time Rendering</h6>
+            <p>Preview changes instantly with hybrid cloud pipelines.</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <i class="bi bi-shield-check"></i>
+          <div>
+            <h6>Enterprise Security</h6>
+            <p>Your content assets are safely protected at all times.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-form-side">
+    <div class="auth-card">
+      <h2>Welcome Back</h2>
+
+      <div class="login-tabs mb-4">
+        <button
+          [class.active]="loginMode() === 'password'"
+          (click)="toggleMode('password')"
+          type="button"
+        >
+          <i class="bi bi-lock me-1"></i> Password
+        </button>
+        <button [class.active]="loginMode() === 'otp'" (click)="toggleMode('otp')" type="button">
+          <i class="bi bi-phone me-1"></i> OTP Login
+        </button>
+      </div>
+
+      @if (!showOtpInput()) {
+        <p class="subtitle">Sign in to access your studio dashboard</p>
+      } @else {
+        <p class="subtitle">
+          Code sent to <strong>{{ email() }}</strong>
+        </p>
+      }
+
+      @if (loginMode() === 'password') {
+        <form (ngSubmit)="loginWithPassword()">
+          <div class="form-group">
+            <label for="login-email">Email Address</label>
+            <input
+              id="login-email"
+              type="email"
+              [ngModel]="email()"
+              (ngModelChange)="email.set($event)"
+              name="email"
+              required
+              autocomplete="email"
+              placeholder="name@email.com"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <div class="input-with-icon">
+              <input
+                id="login-password"
+                [type]="showPassword() ? 'text' : 'password'"
+                [ngModel]="password()"
+                (ngModelChange)="password.set($event)"
+                name="password"
+                required
+                autocomplete="current-password"
+                placeholder="••••••••"
+              />
+              <button
+                type="button"
+                class="toggle-password"
+                (click)="togglePasswordVisibility()"
+                [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+              >
+                <i
+                  class="bi"
+                  [class.bi-eye]="!showPassword()"
+                  [class.bi-eye-slash]="showPassword()"
+                ></i>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-auth">
+            Sign In <i class="bi bi-arrow-right ms-1"></i>
+          </button>
+        </form>
+      }
+
+      @if (loginMode() === 'otp') {
+        @if (!showOtpInput()) {
+          <form (ngSubmit)="requestOtp()">
+            <div class="form-group">
+              <label for="otp-email">Email Address</label>
+              <input
+                id="otp-email"
+                type="email"
+                [ngModel]="email()"
+                (ngModelChange)="email.set($event)"
+                name="email"
+                required
+                autocomplete="email"
+                placeholder="name@email.com"
+              />
+            </div>
+            <button type="submit" class="btn-auth">
+              Send Verification Code <i class="bi bi-send ms-1"></i>
+            </button>
+          </form>
+        }
+
+        @if (showOtpInput()) {
+          <div class="otp-container">
+            <div class="form-group">
+              <label for="otp-code">Enter 6-Digit Code</label>
+              <input
+                id="otp-code"
+                type="text"
+                inputmode="numeric"
+                [ngModel]="otp()"
+                (ngModelChange)="otp.set($event)"
+                maxlength="6"
+                name="otp"
+                autocomplete="one-time-code"
+                placeholder="000000"
+                class="otp-input"
+              />
+            </div>
+
+            <button class="btn-auth" type="button" (click)="verifyOtp()">
+              Verify & Sign In <i class="bi bi-check-circle ms-1"></i>
+            </button>
+
+            <div class="resend text-center mt-3" (click)="showOtpInput.set(false)">
+              <i class="bi bi-arrow-left"></i> Wrong email? Change it
+            </div>
+          </div>
+        }
+      }
+
+      <div class="toggle-link mt-4">
+        Don't have an account? <a routerLink="/auth/register">Register Here</a>
+      </div>
+    </div>
+  </div>
+</div>

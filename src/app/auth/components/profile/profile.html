@@ -1,0 +1,226 @@
+<div class="profile-page">
+  <div class="profile-container">
+    @if (isLoading() || user()) {
+      <div class="content-wrapper" [class.is-loading]="isLoading()">
+        <!-- ============================================ -->
+        <!-- SIDEBAR - PROFILE CARD -->
+        <!-- ============================================ -->
+        <aside class="profile-sidebar">
+          <div class="profile-card">
+            <div class="card-header-accent"></div>
+
+            <div class="avatar-container">
+              <div class="avatar-wrapper">
+                <div class="avatar">{{ user() ? getInitials() : 'U' }}</div>
+                <div class="avatar-ring"></div>
+              </div>
+              <div class="status-indicator" [class.active]="user()?.accountStatus === 'active'">
+                @if (user()?.accountStatus === 'active') {
+                  <i class="bi bi-check-circle-fill"></i>
+                  <span>Verified Account</span>
+                } @else {
+                  <i class="bi bi-clock-fill"></i>
+                  <span>Pending Verification</span>
+                }
+              </div>
+            </div>
+
+            <div class="user-identity">
+              <h1 class="user-name">
+                {{ user()?.name || 'Loading Name...' }}
+              </h1>
+              <span class="user-role">{{ user()?.role || 'User' | titlecase }}</span>
+            </div>
+
+            <div class="contact-details">
+              <div class="detail-row">
+                <div class="detail-icon"><i class="bi bi-envelope"></i></div>
+                <div class="detail-content">
+                  <span class="detail-label">Email Address</span>
+                  <span class="detail-value">{{ user()?.email }}</span>
+                </div>
+              </div>
+              <div class="detail-row">
+                <div class="detail-icon">
+                  <i class="bi bi-calendar-check"></i>
+                </div>
+                <div class="detail-content">
+                  <span class="detail-label">Member Since</span>
+                  <span class="detail-value">
+                    {{ (user()?.createdAt | date: 'MMM d, y') || 'Recently' }}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="action-buttons">
+              <button class="btn btn-primary" routerLink="/auth/settings">
+                <i class="bi bi-pencil"></i><span>Edit Profile</span>
+              </button>
+              <button class="btn btn-secondary" (click)="logout()">
+                <i class="bi bi-box-arrow-right"></i><span>Sign Out</span>
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- ============================================ -->
+        <!-- MAIN DASHBOARD CONTENT -->
+        <!-- ============================================ -->
+        <main class="dashboard-content">
+          <!-- Stats Section -->
+          <section class="stats-section">
+            <div class="stat-card">
+              <div class="stat-icon-wrapper blue">
+                <i class="bi bi-camera-reels"></i>
+              </div>
+              <div class="stat-info">
+                <h3 class="stat-number">{{ confirmedRentalsCount() }}</h3>
+                <p class="stat-label">Confirmed Rentals</p>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon-wrapper purple">
+                <i class="bi bi-calendar2-check"></i>
+              </div>
+              <div class="stat-info">
+                <h3 class="stat-number">{{ confirmedShootsCount() }}</h3>
+                <p class="stat-label">Confirmed Shoots</p>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon-wrapper green">
+                <i class="bi bi-wallet2"></i>
+              </div>
+              <div class="stat-info">
+                <h3 class="stat-number">₹{{ totalExpenditure() | number }}</h3>
+                <p class="stat-label">Total Spend</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Activity Section -->
+          <section class="activity-section">
+            <h3 class="section-title"><i class="bi bi-clock-history"></i> Recent Activity</h3>
+
+            <div class="scrollable-activity">
+              @if (bookings().length > 0) {
+                <div class="activity-group">
+                  <h6 class="activity-group-title">Shoot Bookings</h6>
+                  <div class="order-list">
+                    @for (booking of bookings(); track booking.id) {
+                      <div class="order-item">
+                        <div class="order-gear-info">
+                          <div class="gear-preview">
+                            <img
+                              [src]="booking?.package?.coverImage || 'assets/placeholder.png'"
+                              [alt]="booking?.package?.title"
+                            />
+                          </div>
+                          <div class="gear-meta">
+                            <h4 class="gear-name">
+                              {{ booking?.package?.title }}
+                            </h4>
+                            <p class="order-date">
+                              {{ booking?.eventDate | date: 'mediumDate' }} • ₹{{
+                                booking?.package?.price | number
+                              }}
+                            </p>
+                          </div>
+                        </div>
+                        <span class="status-badge" [ngClass]="getStatusClass(booking?.status)">
+                          @if (
+                            booking?.status?.toLowerCase() === 'delivered' ||
+                            booking?.status?.toLowerCase() === 'completed'
+                          ) {
+                            <i class="bi bi-check-circle-fill"></i>
+                          }
+                          {{ booking?.status || 'PENDING' | uppercase }}
+                        </span>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+
+              @if (orders().length > 0) {
+                <div class="activity-group">
+                  <h6 class="activity-group-title">Gear Rentals</h6>
+                  <div class="order-list">
+                    @for (order of orders(); track order.id) {
+                      <div class="order-item">
+                        <div class="order-gear-info">
+                          <div class="gear-preview">
+                            <img
+                              [src]="order?.Camera?.images?.[0]?.url || 'assets/no-camera.png'"
+                              [alt]="order?.Camera?.name"
+                            />
+                          </div>
+                          <div class="gear-meta">
+                            <h4 class="gear-name">{{ order?.Camera?.name }}</h4>
+                            <p class="order-date">
+                              {{ order?.rentalStartDate | date: 'mediumDate' }}
+                              • ₹{{ order?.totalPrice | number }}
+                            </p>
+                          </div>
+                        </div>
+                        <span class="status-badge" [ngClass]="getStatusClass(order?.status)">
+                          @if (order?.status?.toLowerCase() === 'delivered') {
+                            <i class="bi bi-check-circle-fill"></i>
+                          }
+                          {{ order?.status || 'PENDING' | uppercase }}
+                        </span>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+
+              @if (!isLoading() && bookings().length === 0 && orders().length === 0) {
+                <div class="empty-state">
+                  <div class="empty-icon"><i class="bi bi-inbox"></i></div>
+                  <h4 class="empty-title">No Recent Activity</h4>
+                  <p class="empty-text">Your bookings and rentals will appear here.</p>
+                  <button class="btn btn-primary btn-sm" routerLink="/">Book Now</button>
+                </div>
+              }
+            </div>
+          </section>
+
+          <!-- Quick Actions Section -->
+          <section class="quick-actions-section">
+            <h5 class="section-title">Quick Actions</h5>
+            <div class="action-grid">
+              <button class="action-item" routerLink="/packages">
+                <i class="bi bi-images"></i><span>Book Shoot</span>
+              </button>
+              <button class="action-item" routerLink="/rental-all-item">
+                <i class="bi bi-plus-circle"></i><span>New Rental</span>
+              </button>
+              <button class="action-item" routerLink="/cart">
+                <i class="bi bi-bag-check"></i><span>My Cart</span>
+              </button>
+              <button class="action-item" routerLink="/auth/payment-history">
+                <i class="bi bi-file-text"></i><span>Billing Info</span>
+              </button>
+            </div>
+          </section>
+        </main>
+      </div>
+    }
+
+    <!-- ============================================ -->
+    <!-- ERROR STATE -->
+    <!-- ============================================ -->
+    @if (!isLoading() && !user()) {
+      <div class="error-state">
+        <div class="error-icon"><i class="bi bi-exclamation-triangle"></i></div>
+        <h2 class="error-title">Session Expired</h2>
+        <p class="error-text">Please sign in again to access your dashboard.</p>
+        <button class="btn btn-primary" (click)="logout()">Return to Login</button>
+      </div>
+    }
+  </div>
+</div>
+
+<app-footer></app-footer>

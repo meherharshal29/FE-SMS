@@ -1,0 +1,118 @@
+<section class="rental-catalog">
+  <div class="container">
+    <!-- Header Section -->
+    <div class="catalog-header">
+      <div class="header-content">
+        <p class="sub-title">PREMIUM GEAR</p>
+        <h2 class="main-title">Full Rental Collection</h2>
+        <div class="title-underline"></div>
+      </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="filter-section">
+      <div class="filter-wrapper">
+        <div class="filter-scroll">
+          <button
+            class="filter-tab"
+            [class.active]="selectedCategory() === null"
+            (click)="loadGear(null)"
+          >
+            All Gear
+          </button>
+          @for (cat of categories(); track cat.id) {
+            <button
+              class="filter-tab"
+              [class.active]="selectedCategory() === cat.id"
+              (click)="loadGear(cat.id)"
+            >
+              {{ cat.name }}
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Products Grid -->
+    <div class="products-grid">
+      @if (isLoading()) {
+        <!-- Skeleton Loader -->
+        @for (i of [1, 2, 3, 4, 5, 6, 7, 8]; track i) {
+          <div class="grid-item">
+            <div class="skeleton-card">
+              <div class="skeleton-image shimmer"></div>
+              <div class="skeleton-content">
+                <div class="skeleton-brand shimmer"></div>
+                <div class="skeleton-name shimmer"></div>
+                <div class="skeleton-footer">
+                  <div class="skeleton-price shimmer"></div>
+                  <div class="skeleton-button shimmer"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+      } @else {
+        <!-- Product Cards -->
+        @for (item of rentals(); track item.id) {
+          <div class="grid-item">
+            <article class="product-card">
+              <div class="image-wrapper" [routerLink]="['/camera', item.id]">
+                <button
+                  class="wishlist-btn"
+                  (click)="onWishlist($event, item)"
+                  aria-label="Add to wishlist"
+                >
+                  <i class="bi bi-heart-fill"></i>
+                </button>
+                <img
+                  [src]="getPrimaryImage(item)"
+                  [alt]="item.name"
+                  class="product-img-cover"
+                  loading="lazy"
+                />
+                <div class="cart-text-overlay" (click)="onAddToCart($event, item)">
+                  <span>ADD TO CART</span>
+                </div>
+              </div>
+
+              <div class="product-details">
+                <span class="brand-label">{{ item.brand | uppercase }}</span>
+                <h3 class="product-name" [routerLink]="['/camera', item.id]">
+                  {{ item.name }}
+                </h3>
+
+                <div class="footer-row">
+                  <div class="price-box">
+                    <span class="currency">₹</span>
+                    <span class="amount">{{ item.pricePerDay | number }}</span>
+                    <span class="period">/ Day</span>
+                  </div>
+                  <button
+                    class="icon-cart-btn"
+                    (click)="onAddToCart($event, item)"
+                    aria-label="Add to cart"
+                  >
+                    <i class="bi bi-cart-plus"></i>
+                  </button>
+                </div>
+              </div>
+            </article>
+          </div>
+        } @empty {
+          <!-- Empty State -->
+          <div class="empty-state">
+            <div class="empty-content">
+              <i class="bi bi-search empty-icon"></i>
+              <h3 class="empty-title">No items found</h3>
+              <p class="empty-description">No products match your selected category.</p>
+              <button class="btn-clear-filters" (click)="loadGear(null)">Clear Filters</button>
+            </div>
+          </div>
+        }
+      }
+    </div>
+  </div>
+</section>
+<app-floating-actions></app-floating-actions>
+<app-footer></app-footer>

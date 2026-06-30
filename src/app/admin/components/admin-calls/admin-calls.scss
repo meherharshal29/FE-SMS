@@ -1,0 +1,74 @@
+@use "sass:color";
+
+$primary: #6366f1;
+$success: #10b981;
+$danger: #ef4444;
+$warning: #f59e0b;
+
+.smaller {
+    font-size: 0.75rem;
+}
+
+// --- Status Badge Logic ---
+.status-badge {
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.65rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    display: inline-block;
+
+    &.pending {
+        background: rgba($warning, 0.1);
+        color: color.adjust($warning, $lightness: -15%);
+    }
+
+    &.called {
+        background: rgba($success, 0.1);
+        color: color.adjust($success, $lightness: -15%);
+    }
+
+    &.cancelled {
+        background: rgba($danger, 0.1);
+        color: color.adjust($danger, $lightness: -15%);
+    }
+}
+
+// --- Table Customization ---
+.mat-mdc-header-cell {
+    background: #f8fafc;
+    color: #64748b;
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    letter-spacing: 0.5px;
+    padding: 16px !important;
+}
+
+.subject-tag {
+    background: #f1f5f9;
+    color: #475569;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+// --- Responsive Borders ---
+.border-success {
+    border-left-color: $success !important;
+}
+
+.border-warning {
+    border-left-color: $warning !important;
+}
+
+.card {
+    transition: transform 0.2s;
+}
+
+@media (max-width: 768px) {
+    .container-fluid {
+        padding: 10px;
+    }
+}

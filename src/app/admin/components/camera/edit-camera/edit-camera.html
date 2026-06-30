@@ -1,0 +1,243 @@
+<div class="dashboard-wrapper">
+  <div class="dashboard-container my-md-4 py-2">
+    <mat-card class="shadow-sm border-0 rounded-4 overflow-hidden bg-white">
+      <header
+        class="p-3 p-md-4 bg-white border-bottom d-flex align-items-center justify-content-between gap-3"
+      >
+        <div class="header-title-group">
+          <h2 class="text-dark-navy d-flex align-items-center m-0 fw-bold header-main-title">
+            <mat-icon class="me-2 text-primary-purple">edit</mat-icon> Edit Rental Item
+          </h2>
+          <p class="text-muted small m-0 mt-1 d-none d-sm-block">
+            Update equipment details, technical specifications, and manage the image gallery assets.
+          </p>
+        </div>
+        <button
+          mat-icon-button
+          color="warn"
+          routerLink="/admin/view-cameras"
+          matTooltip="Cancel and Return"
+          class="flex-shrink-0"
+        >
+          <mat-icon>close</mat-icon>
+        </button>
+      </header>
+
+      <div class="p-3 p-md-4">
+        <form [formGroup]="cameraForm" (ngSubmit)="onSubmit()" novalidate>
+          <div class="row g-3 mb-2">
+            <div class="col-12 col-md-6">
+              <mat-form-field appearance="outline" class="w-100 compact-form-field">
+                <mat-label>Category (Equipment Type)</mat-label>
+                <mat-select formControlName="categoryId">
+                  <mat-option *ngFor="let cat of categories" [value]="cat.id">
+                    {{ cat.name }}
+                  </mat-option>
+                </mat-select>
+                <mat-error *ngIf="cameraForm.get('categoryId')?.hasError('required')">
+                  Category is <strong>required</strong>
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <mat-form-field appearance="outline" class="w-100 compact-form-field">
+                <mat-label>Equipment Name</mat-label>
+                <input matInput formControlName="name" placeholder="e.g. Sony Alpha a7 IV" />
+                <mat-error *ngIf="cameraForm.get('name')?.hasError('required')">
+                  Name is <strong>required</strong>
+                </mat-error>
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-2">
+            <div class="col-12 col-sm-6 col-md-3">
+              <mat-form-field appearance="outline" class="w-100 compact-form-field">
+                <mat-label>Brand</mat-label>
+                <input matInput formControlName="brand" placeholder="e.g. Sony" />
+                <mat-error *ngIf="cameraForm.get('brand')?.hasError('required')">
+                  Required
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="col-12 col-sm-6 col-md-3">
+              <mat-form-field appearance="outline" class="w-100 compact-form-field">
+                <mat-label>Price per Day</mat-label>
+                <input matInput type="number" formControlName="pricePerDay" step="1" />
+                <span matPrefix>₹&nbsp;</span>
+                <mat-error *ngIf="cameraForm.get('pricePerDay')?.hasError('required')">
+                  Required
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="col-12 col-sm-6 col-md-3">
+              <mat-form-field appearance="outline" class="w-100 compact-form-field">
+                <mat-label>Resolution</mat-label>
+                <input matInput formControlName="resolution" placeholder="e.g. 33 MP" />
+                <mat-error *ngIf="cameraForm.get('resolution')?.hasError('required')">
+                  Required
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="col-12 col-sm-6 col-md-3">
+              <mat-form-field appearance="outline" class="w-100 compact-form-field">
+                <mat-label>Sensor Type</mat-label>
+                <input matInput formControlName="sensor" placeholder="e.g. Full Frame" />
+                <mat-error *ngIf="cameraForm.get('sensor')?.hasError('required')">
+                  Required
+                </mat-error>
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <mat-form-field appearance="outline" class="w-100 compact-form-field">
+              <mat-label>Detailed Description</mat-label>
+              <textarea
+                matInput
+                rows="4"
+                formControlName="description"
+                placeholder="Technical details, included accessories, condition logs..."
+              ></textarea>
+              <mat-error *ngIf="cameraForm.get('description')?.hasError('required')">
+                Description is <strong>required</strong>
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div
+            class="image-management-section mb-4 p-3 p-md-4 border border-light-subtle rounded-4 bg-light bg-opacity-50"
+          >
+            <div
+              class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-3 mb-3"
+            >
+              <label class="form-label d-block fw-bold m-0 text-dark-navy gallery-main-label">
+                Gallery Management <span class="text-danger">*</span>
+                <span class="text-muted fw-normal small d-block d-sm-inline ms-sm-2">
+                  (At least 1 display asset required)
+                </span>
+              </label>
+
+              <input
+                #fileInput
+                type="file"
+                (change)="onFileSelected($event)"
+                multiple
+                hidden
+                accept="image/*"
+              />
+
+              <button
+                type="button"
+                mat-stroked-button
+                color="primary"
+                class="rounded-3 w-100 w-sm-auto upload-trigger-btn"
+                (click)="fileInput.click()"
+              >
+                <mat-icon>add_photo_alternate</mat-icon> Upload Images
+              </button>
+            </div>
+
+            <div class="row g-2 g-sm-3">
+              <div
+                *ngFor="let item of displayImages; let i = index"
+                class="col-6 col-sm-4 col-md-3 col-xl-2"
+              >
+                <div
+                  class="position-relative preview-card border bg-white rounded-3 overflow-hidden shadow-sm h-100"
+                >
+                  <div class="preview-img-container">
+                    <img
+                      [src]="item.url"
+                      (error)="handleImageError($event)"
+                      class="img-fluid w-100 asset-preview-thumbnail"
+                      alt="Equipment Gallery Representation"
+                    />
+                  </div>
+
+                  <button
+                    type="button"
+                    (click)="removeImage(i)"
+                    class="btn btn-danger btn-sm position-absolute top-0 end-0 rounded-circle m-2 shadow d-flex align-items-center justify-content-center image-delete-floating-btn"
+                    matTooltip="Remove this image"
+                  >
+                    <mat-icon>close</mat-icon>
+                  </button>
+
+                  <div
+                    class="position-absolute bottom-0 start-0 w-100 p-1 text-center badge-footer-overlay"
+                  >
+                    <span *ngIf="i === 0" class="badge bg-success small py-1 rounded-1"
+                      >Primary Display</span
+                    >
+                    <span
+                      *ngIf="!item.isExisting && i !== 0"
+                      class="badge bg-info text-dark small py-1 rounded-1"
+                      >New Upload</span
+                    >
+                    <span
+                      *ngIf="item.isExisting && i !== 0"
+                      class="badge bg-secondary small py-1 rounded-1"
+                      >Saved</span
+                    >
+                  </div>
+                </div>
+              </div>
+
+              <div
+                *ngIf="displayImages.length === 0"
+                class="col-12 text-center py-4 bg-white rounded-3 border border-dashed my-2"
+              >
+                <mat-icon class="text-muted opacity-50 mb-2 fallback-image-icon"
+                  >image_not_supported</mat-icon
+                >
+                <p class="text-danger fw-bold m-0 small">
+                  Please specify or upload at least one system media asset to proceed with updates.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="d-flex flex-column-reverse flex-sm-row gap-2 justify-content-end align-items-center mt-4 pt-3 border-top action-footer-row"
+          >
+            <button
+              mat-button
+              type="button"
+              color="warn"
+              routerLink="/admin/view-cameras"
+              class="px-4 w-100 w-sm-auto rounded-pill discard-btn"
+            >
+              Discard Changes
+            </button>
+
+            <button
+              mat-raised-button
+              color="primary"
+              type="submit"
+              [disabled]="cameraForm.invalid || isSubmitting || displayImages.length === 0"
+              class="px-4 py-2 fs-6 rounded-pill shadow-sm w-100 w-sm-auto submit-btn"
+            >
+              <mat-icon class="me-2">cloud_upload</mat-icon>
+              <span>{{ isSubmitting ? 'Processing Sync...' : 'Sync & Save Updates' }}</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </mat-card>
+  </div>
+</div>
+
+<div *ngIf="isSubmitting" class="global-sync-overlay animate-fade-in">
+  <div
+    class="glass-loader-card p-4 text-center rounded-4 shadow-lg bg-white border border-light-subtle m-3"
+  >
+    <mat-spinner diameter="40" class="mx-auto mb-3 custom-spinner"></mat-spinner>
+    <p class="m-0 fw-bold text-dark-navy">Synchronizing global storage configurations...</p>
+    <p class="text-muted smaller m-0 mt-1">Please keep this connection portal window active.</p>
+  </div>
+</div>

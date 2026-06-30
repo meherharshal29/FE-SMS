@@ -1,0 +1,159 @@
+<section
+  class="reviews-section py-5 px-2 px-md-0"
+  (mouseenter)="stopAutoScroll()"
+  (mouseleave)="startAutoScroll()"
+>
+  <div class="container">
+    <div class="row g-4 g-lg-5 align-items-stretch">
+      <div class="col-12 col-lg-8 order-1 order-lg-2">
+        <div class="display-container d-flex flex-column h-100">
+          <div class="d-flex flex-row justify-content-between align-items-end mb-4">
+            <div>
+              <p class="fs-4 fw-bold text-dark mb-0">Client Voices</p>
+              <p class="text-muted small mb-0">Real stories from our cinematic collections.</p>
+            </div>
+
+            <div class="nav-arrows d-flex gap-2" *ngIf="reviews().length > 1">
+              <button
+                type="button"
+                (click)="prev()"
+                class="btn-arrow d-flex align-items-center justify-content-center"
+                aria-label="Previous testimonial"
+              >
+                <i class="bi bi-chevron-left"></i>
+              </button>
+              <button
+                type="button"
+                (click)="next()"
+                class="btn-arrow d-flex align-items-center justify-content-center"
+                aria-label="Next testimonial"
+              >
+                <i class="bi bi-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="row g-3 g-md-4 flex-grow-1 align-items-start" *ngIf="reviews().length > 0">
+            @for (review of visibleReviews(); track review.id) {
+              <div [class]="isMobile() ? 'col-12' : 'col-6'" class="review-entry">
+                <div
+                  class="testimonial-card p-4 rounded-4 border bg-white shadow-sm h-100 d-flex flex-column"
+                >
+                  <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="rating-static">
+                      @for (s of [1, 2, 3, 4, 5]; track s) {
+                        <i class="bi bi-star-fill" [class.active]="review.rating >= s"></i>
+                      }
+                    </div>
+                    <i class="bi bi-quote fs-2 text-light opacity-25"></i>
+                  </div>
+
+                  <p class="review-text flex-grow-1 text-secondary">{{ review.text }}</p>
+
+                  <div class="user-meta d-flex align-items-center pt-3 border-top mt-3">
+                    <div
+                      class="avatar-circle flex-shrink-0"
+                      [style.background-color]="review.color"
+                    >
+                      {{ review.initial }}
+                    </div>
+                    <div class="ms-3 overflow-hidden">
+                      <h6 class="mb-0 fw-bold text-dark text-truncate small">
+                        {{ review.author }}
+                      </h6>
+                      <small class="text-muted text-truncate d-block unique-role-tag">{{
+                        review.role
+                      }}</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+
+          <div
+            class="empty-reviews-state text-center py-5 border rounded-4 bg-white"
+            *ngIf="reviews().length === 0"
+          >
+            <i class="bi bi-chat-heart text-muted display-6 d-block mb-2"></i>
+            <p class="text-secondary small mb-0">
+              Be the first to share your creative experience with us!
+            </p>
+          </div>
+
+          <div
+            class="pagination mt-4 d-flex justify-content-center gap-2"
+            *ngIf="reviews().length > 2 || (isMobile() && reviews().length > 1)"
+          >
+            @for (dot of dotsArray; track $index) {
+              <button
+                type="button"
+                (click)="setSlide($index)"
+                class="dot-btn border-0"
+                [class.active]="currentIndex() === $index"
+                aria-label="Navigate slide indexing track"
+              ></button>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-4 order-2 order-lg-1">
+        <div class="form-card p-4 rounded-4 shadow-sm bg-white border h-100">
+          <header class="mb-4">
+            <span class="badge-tag mb-2 d-inline-block">FEEDBACK</span>
+            <p class="fs-4 fw-bold text-dark mb-1">Share Your Story</p>
+            <p class="text-muted small">Help our community grow by sharing your experience.</p>
+          </header>
+
+          <form (ngSubmit)="submitReview()">
+            <div class="rating-box mb-4 p-3 rounded-3 bg-light text-center">
+              <label class="d-block text-muted tiny-label mb-2 fw-bold text-uppercase"
+                >Tap to Rate</label
+              >
+              <div class="d-flex justify-content-center gap-2">
+                @for (s of [1, 2, 3, 4, 5]; track s) {
+                  <button
+                    type="button"
+                    (click)="setRating(s)"
+                    class="star-btn p-0 border-0 bg-transparent"
+                    [class.active]="newReview.rating >= s"
+                  >
+                    <i
+                      class="bi"
+                      [class.bi-star-fill]="newReview.rating >= s"
+                      [class.bi-star]="newReview.rating < s"
+                    ></i>
+                  </button>
+                }
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <textarea
+                name="comment"
+                [(ngModel)]="newReview.comment"
+                class="form-control clean-input shadow-none"
+                placeholder="What did you love about our service?"
+                rows="5"
+                required
+              ></textarea>
+            </div>
+
+            <button
+              type="submit"
+              class="btn-submit w-100 py-3 rounded-3 fw-bold border-0"
+              [disabled]="isSubmitting() || !newReview.comment.trim()"
+            >
+              @if (!isSubmitting()) {
+                <span>POST FEEDBACK <i class="bi bi-send-fill ms-1 small"></i></span>
+              } @else {
+                <div class="spinner-border spinner-border-sm"></div>
+              }
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

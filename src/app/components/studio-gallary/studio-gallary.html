@@ -1,0 +1,123 @@
+<section class="studio-gallery">
+  <div class="hero-section">
+    <div class="hero-content">
+      <span class="label">Our Portfolio</span>
+      <h1 class="title">STUDIO <span class="outline">GALLERY</span></h1>
+
+      <nav class="filter-nav">
+        @for (cat of ['all', 'photo', 'video', 'reel']; track cat) {
+          <button [class.active]="activeFilter() === cat" (click)="setFilter(cat)">
+            {{ cat === 'reel' ? 'reels' : cat }}
+          </button>
+        }
+      </nav>
+    </div>
+  </div>
+
+  <div class="gallery-section">
+    <div class="gallery-grid">
+      @for (item of filteredItems(); track item.id) {
+        <div
+          #itemRef
+          class="grid-item"
+          [ngClass]="getGridSizeClass(item, $index)"
+          (click)="openLightbox(item)"
+        >
+          <div class="item-wrapper">
+            <img
+              [src]="item.mediaType === 'photo' ? item.url : item.thumbnailUrl || item.url"
+              [alt]="item.title"
+              class="item-image"
+              loading="lazy"
+            />
+
+            @if (item.mediaType !== 'photo') {
+              <div class="media-badge">
+                @if (item.mediaType === 'video') {
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                  </svg>
+                }
+                @if (item.mediaType === 'reel') {
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <rect x="2" y="2" width="20" height="20" rx="2" ry="2"></rect>
+                    <line x1="7" y1="2" x2="7" y2="22"></line>
+                    <line x1="17" y1="2" x2="17" y2="22"></line>
+                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                  </svg>
+                }
+              </div>
+            }
+
+            <div class="item-overlay">
+              <div class="overlay-content">
+                <span class="category-tag">{{ item.category || 'Production' }}</span>
+                <p class="item-title">{{ item.title }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    @if (hasMore()) {
+      <div class="load-more-section">
+        <button class="load-more-btn" (click)="loadMore()">
+          <span>LOAD MORE</span>
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (selectedItem()) {
+    <div class="lightbox-overlay" (click)="closeLightbox()">
+      <button class="lightbox-close" (click)="closeLightbox()">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <div class="lightbox-container" (click)="$event.stopPropagation()">
+        <div class="lightbox-media">
+          @switch (selectedItem()?.mediaType) {
+            @case ('video') {
+              <div class="video-wrapper">
+                <video controls autoplay playsinline [src]="selectedItem()?.url"></video>
+              </div>
+            }
+            @case ('reel') {
+              <div class="reel-wrapper">
+                <video controls autoplay playsinline loop [src]="selectedItem()?.url"></video>
+              </div>
+            }
+            @default {
+              <img [src]="selectedItem()?.url" [alt]="selectedItem()?.title" />
+            }
+          }
+        </div>
+
+        <div class="lightbox-info">
+          <span class="lightbox-category">{{ selectedItem()?.category }}</span>
+          <h2 class="lightbox-title">{{ selectedItem()?.title }}</h2>
+        </div>
+      </div>
+    </div>
+  }
+</section>
+
+<app-footer></app-footer>

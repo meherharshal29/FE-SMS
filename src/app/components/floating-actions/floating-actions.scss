@@ -1,0 +1,82 @@
+$accent-color: #FFA239;
+$whatsapp-green: #25D366;
+$white: #ffffff;
+$dark-surface: #15151c;
+
+.floating-actions {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    z-index: 2000; // Mounts on top of page heroes and navigation sidebars
+}
+
+.scroll-top-btn,
+.whatsapp-btn {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.3s ease,
+        visibility 0.3s ease,
+        background-color 0.2s ease;
+}
+
+// Top Scroll Action Settings
+.scroll-top-btn {
+    background-color: $dark-surface;
+    color: $accent-color;
+    border: 1px solid rgba($white, 0.08);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(15px);
+
+    &.visible {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+
+    &:hover {
+        background-color: $accent-color;
+        color: $dark-surface;
+        transform: scale(1.08);
+    }
+}
+
+// WhatsApp Integration Setting
+.whatsapp-btn {
+    background-color: $whatsapp-green;
+    color: $white;
+    box-shadow: 0 8px 24px rgba($whatsapp-green, 0.3);
+
+    &:hover {
+        background-color: darken($whatsapp-green, 5%);
+        transform: scale(1.08) rotate(8deg); // Creative offset micro-rotation on focus
+    }
+}
+
+// Responsive optimization for smaller handheld frames
+@media (max-width: 576px) {
+    .floating-actions {
+        bottom: 20px;
+        right: 20px;
+        gap: 12px;
+    }
+
+    .scroll-top-btn,
+    .whatsapp-btn {
+        width: 44px;
+        height: 44px;
+        font-size: 1.3rem;
+    }
+}

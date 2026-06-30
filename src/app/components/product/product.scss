@@ -1,0 +1,166 @@
+$accent: #a78bfa;
+$dark: #0a0a0a;
+$transition-smooth: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+
+.product-collection {
+    background-color: #ffffff;
+    overflow: hidden; // Prevents momentum scroll bar leakage outside the container container
+
+    .sub-title {
+        color: $accent;
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        display: block;
+        margin-bottom: 4px;
+    }
+
+    .main-title {
+        font-size: 32px;
+        color: $dark;
+        letter-spacing: -0.8px;
+        line-height: 1.2;
+    }
+
+    .shop-all-link {
+        color: $dark;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+        border: 1.5px solid #e2e8f0;
+        padding: 8px 18px;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        transition: $transition-smooth;
+
+        &:hover {
+            background-color: $dark;
+            color: #ffffff;
+            border-color: $dark;
+        }
+    }
+}
+
+// ============================================
+// CAROUSEL FLOW CONFIGURATIONS
+// ============================================
+.carousel-track {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 20px;
+    padding: 10px 0 25px 0; // Bottom spacing prevents shadows from getting cut off
+
+    // Smooth native touch momentum settings
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; // Hides default track scrollbar line (Firefox)
+
+    &::-webkit-scrollbar {
+        display: none; // Hides default track scrollbar line (Chrome/Safari)
+    }
+}
+
+.carousel-item-card {
+    flex: 0 0 280px; // Sets solid uniform card width profile on mobile viewport swiping
+    scroll-snap-align: start;
+}
+
+.collection-card {
+    height: 400px;
+    cursor: pointer;
+    background: #f8f9fa;
+    will-change: transform;
+    transition: $transition-smooth;
+
+    .card-img-wrapper {
+        width: 100%;
+        height: 100%;
+        position: relative;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+    }
+
+    .gradient-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to bottom,
+                rgba(0, 0, 0, 0) 50%,
+                rgba(0, 0, 0, 0.3) 75%,
+                rgba(0, 0, 0, 0.75) 100__);
+        z-index: 1;
+    }
+
+    .card-content {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        z-index: 2;
+        padding-bottom: 28px !important;
+
+        h4 {
+            font-size: 20px;
+            letter-spacing: -0.3px;
+        }
+    }
+
+    // Gentle premium hover micro-interaction for desktop layouts
+
+}
+
+// ============================================
+// MEDIA RESPONSIVE ADJUSTMENTS
+// ============================================
+@media (min-width: 576px) {
+    .carousel-item-card {
+        flex: 0 0 320px;
+    }
+
+    .collection-card {
+        height: 440px;
+    }
+}
+
+@media (min-width: 992px) {
+    .product-collection {
+        .main-title {
+            font-size: 38px;
+        }
+
+        .shop-all-link {
+            padding: 10px 22px;
+            font-size: 14px;
+        }
+    }
+
+    // Converts back into a standard fixed Bootstrap masonry style grid layout on Desktop screen sizes
+    .carousel-track {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
+        overflow-x: visible;
+        padding: 0;
+    }
+
+    .carousel-item-card {
+        width: 100%;
+    }
+
+    .collection-card {
+        height: 480px;
+    }
+}
+
+@media (max-width: 420px) {
+    .product-collection .main-title {
+        font-size: 22px; // Prevents extreme font wrap overlaps on tiny phone screens
+    }
+}

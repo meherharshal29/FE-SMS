@@ -1,0 +1,171 @@
+<div class="container-fluid">
+  <div
+    class="d-flex justify-content-between align-items-center mb-4 bg-white p-3 rounded-4 shadow-sm border border-light"
+  >
+    <div>
+      <h2 class="fw-bold text-dark m-0 h4">Callback Requests</h2>
+      <p class="text-muted small m-0 d-none d-sm-block">
+        Full customer inquiry management
+      </p>
+    </div>
+    <button
+      mat-mini-fab
+      color="primary"
+      (click)="loadCalls()"
+      [disabled]="isLoading()"
+    >
+      <mat-icon>refresh</mat-icon>
+    </button>
+  </div>
+
+  @if (isLoading()) {
+    <div class="d-flex justify-content-center py-5">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+  } @else {
+    <div
+      class="d-none d-md-block card border-0 shadow-sm rounded-4 overflow-hidden"
+    >
+      <div class="table-responsive">
+        <table mat-table [dataSource]="callRequests()" class="w-100">
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef>ID</th>
+            <td mat-cell *matCellDef="let call">
+              <span class="fw-bold text-primary">#{{ call.id }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="user">
+            <th mat-header-cell *matHeaderCellDef>Customer</th>
+            <td mat-cell *matCellDef="let call">
+              <div class="py-2">
+                <div class="fw-bold text-dark">{{ call.name }}</div>
+                <div class="text-muted smaller">
+                  {{ call.user?.email || "meherharshal924@gmail.com" }}
+                </div>
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="contact">
+            <th mat-header-cell *matHeaderCellDef>Contact</th>
+            <td mat-cell *matCellDef="let call">
+              <a
+                [href]="'tel:' + call.phone"
+                class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold"
+              >
+                {{ call.phone }}
+              </a>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="subject">
+            <th mat-header-cell *matHeaderCellDef>Subject</th>
+            <td mat-cell *matCellDef="let call">
+              <span class="subject-tag">{{ call.subject || "Callback" }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let call">
+              <span
+                class="status-badge"
+                [ngClass]="call.status?.toLowerCase()"
+                >{{ call.status }}</span
+              >
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="text-center">
+              Action
+            </th>
+            <td mat-cell *matCellDef="let call" class="text-center">
+              <button mat-icon-button [matMenuTriggerFor]="menu">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #menu="matMenu">
+                <button mat-menu-item (click)="updateStatus(call.id, 'Called')">
+                  Mark Resolved
+                </button>
+                <button
+                  mat-menu-item
+                  (click)="updateStatus(call.id, 'Cancelled')"
+                >
+                  Cancel
+                </button>
+              </mat-menu>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="d-md-none">
+      @for (call of callRequests(); track call.id) {
+        <div
+          class="card border-0 shadow-sm rounded-4 mb-3 p-3 bg-white border-start border-4"
+          [ngClass]="
+            'border-' +
+            (call.status.toLowerCase() === 'called' ? 'success' : 'warning')
+          "
+        >
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <div>
+              <span class="badge bg-light text-primary mb-1"
+                >#{{ call.id }}</span
+              >
+              <h5 class="fw-bold m-0">{{ call.name }}</h5>
+              <p class="text-muted smaller mb-2">{{ call.user?.email }}</p>
+            </div>
+            <div class="status-badge" [ngClass]="call.status.toLowerCase()">
+              {{ call.status }}
+            </div>
+          </div>
+
+          <div class="bg-light p-2 rounded-3 mb-3">
+            <div class="small text-muted mb-1">
+              Subject: <strong>{{ call.subject || "General Inquiry" }}</strong>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2">
+            <a
+              [href]="'tel:' + call.phone"
+              class="btn btn-primary flex-grow-1 rounded-pill fw-bold"
+            >
+              <mat-icon
+                class="me-1"
+                style="font-size: 18px; vertical-align: middle"
+                >phone</mat-icon
+              >
+              Call Now
+            </a>
+            <button
+              mat-icon-button
+              [matMenuTriggerFor]="mMenu"
+              class="bg-light rounded-pill"
+            >
+              <mat-icon>settings</mat-icon>
+            </button>
+            <mat-menu #mMenu="matMenu">
+              <button mat-menu-item (click)="updateStatus(call.id, 'Called')">
+                Mark Resolved
+              </button>
+              <button
+                mat-menu-item
+                (click)="updateStatus(call.id, 'Cancelled')"
+              >
+                Cancel
+              </button>
+            </mat-menu>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

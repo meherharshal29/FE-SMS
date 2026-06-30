@@ -1,0 +1,38 @@
+<section class="product-collection py-4 py-md-5">
+  <div class="container">
+    <div class="row align-items-center mb-4 mb-md-5 header-row">
+      <div class="col-8 col-md-8">
+        <span class="sub-title text-uppercase fw-bold">Service Categories</span>
+        <h2 class="main-title fw-bold m-0">Professional Media Solutions</h2>
+      </div>
+      <div class="col-4 col-md-4 text-end">
+        <a routerLink="/rentals" class="shop-all-link">
+          <span class="d-none d-sm-inline">View All Services →</span>
+          <span class="d-inline d-sm-none">All →</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="carousel-track">
+      @for (item of collections(); track item.title) {
+        <div class="carousel-item-card">
+          <a
+            [routerLink]="item.link"
+            class="collection-card d-block rounded-1 overflow-hidden position-relative shadow-sm text-decoration-none"
+          >
+            <div class="card-img-wrapper">
+              <img [src]="item.image" [alt]="item.title" class="img-fluid" />
+              <div class="gradient-overlay"></div>
+            </div>
+
+            <div class="card-content text-center text-white p-4">
+              <h4 class="fw-bold m-0">{{ item.title }}</h4>
+            </div>
+          </a>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<router-outlet></router-outlet>

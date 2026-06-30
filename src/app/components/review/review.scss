@@ -1,0 +1,178 @@
+@use "sass:color";
+$primary-color: #9d7fff;
+$text-dark: #0a0a0a;
+$bg-light: #f9fafb;
+$star-active: #fbbf24;
+$standard-ease: cubic-bezier(0.25, 1, 0.5, 1);
+
+.reviews-section {
+    background-color: $bg-light;
+    font-family: 'Inter', sans-serif;
+
+    .badge-tag {
+        background: rgba($primary-color, 0.12);
+        color: $primary-color;
+        padding: 5px 14px;
+        border-radius: 50px;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1px;
+    }
+
+    .tiny-label {
+        font-size: 10px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+}
+
+.form-card {
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03) !important;
+    border-color: #f0f0f0 !important;
+
+    .star-btn {
+        color: #e2e8f0;
+        font-size: 24px;
+        transition: transform 0.2s $standard-ease, color 0.2s ease;
+        cursor: pointer;
+
+        &:hover {
+            transform: scale(1.15);
+        }
+
+        &.active {
+            color: $star-active;
+        }
+    }
+
+    .clean-input {
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        border-radius: 12px;
+        font-size: 14px;
+        padding: 14px;
+        transition: border-color 0.3s $standard-ease;
+
+        &:focus {
+            border-color: $primary-color;
+            box-shadow: 0 0 0 3px rgba($primary-color, 0.1) !important;
+        }
+    }
+
+    .btn-submit {
+        background-color: $text-dark;
+        color: #ffffff;
+        transition: all 0.3s $standard-ease;
+
+        &:hover:not([disabled]) {
+            // FIXED: Swapped out deprecated lighten() for modern color.adjust()
+            background: color.adjust($text-dark, $lightness: 15%);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        &:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+    }
+}
+
+.testimonial-card {
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.02) !important;
+    border-color: #f0f0f0 !important;
+    min-height: 240px;
+
+    .rating-static {
+        i {
+            color: #e2e8f0;
+            font-size: 13px;
+            margin-right: 3px;
+        }
+
+        i.active {
+            color: $star-active;
+        }
+    }
+
+    .review-text {
+        line-height: 1.6;
+        font-size: 1.1rem;
+        font-family: cursive;
+        color: #4a5568 !important;
+        margin-top: 15px;
+    }
+
+    .avatar-circle {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background-color: rgba($primary-color, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        color: $primary-color;
+        font-size: 14px;
+    }
+}
+
+.btn-arrow {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: $text-dark;
+    transition: all 0.25s $standard-ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+
+    &:hover {
+        background: $text-dark;
+        color: #ffffff;
+        border-color: $text-dark;
+    }
+}
+
+.dot-btn {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #cbd5e1;
+    padding: 0;
+    transition: all 0.4s $standard-ease;
+    cursor: pointer;
+
+    &.active {
+        width: 24px;
+        background: $primary-color;
+        border-radius: 10px;
+    }
+}
+
+.review-entry {
+    animation: slideFadeIn 0.4s $standard-ease forwards;
+}
+
+@keyframes slideFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Mobile Devices Optimization Framework */
+@media (max-width: 991px) {
+    .reviews-section {
+        padding-top: 2rem !important;
+        padding-bottom: 2rem !important;
+    }
+
+    .testimonial-card {
+        min-height: auto;
+    }
+}

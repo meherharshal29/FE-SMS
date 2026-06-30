@@ -1,0 +1,229 @@
+@use "sass:color"; // Added to use modern color functions
+
+$dark: #050505;
+$accent: #FFA239;
+$white: #ffffff;
+$gray: #a0a0a0;
+$desktop-min: 1024px;
+
+@keyframes wipeInSkew {
+    from {
+        opacity: 0;
+        transform: translateY(30px) skewY(5deg);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) skewY(0);
+    }
+}
+
+.hero-section {
+    position: relative;
+    min-height: 100vh;
+    background-color: $dark;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    padding: 80px 20px 40px; // Added descriptive bottom padding for tiny viewports
+
+    @media (min-width: $desktop-min) {
+        padding: 0 5%;
+    }
+}
+
+.hero-container {
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 40px;
+
+    @media (min-width: $desktop-min) {
+        grid-template-columns: 1.2fr 1.3fr;
+        align-items: center;
+    }
+}
+
+.hero-content {
+    z-index: 20;
+
+    // Fixed Badge and Logo alignment
+    .badge-accent {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        color: $accent;
+        text-transform: uppercase;
+        font-size: 11px;
+        letter-spacing: 2px;
+        font-weight: 700;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+
+        .badge-text {
+            line-height: 1;
+        }
+
+        .badge-logo {
+            width: auto;
+            max-width: 140px; // Scaled down slightly to fit responsively near text
+            height: auto;
+            max-height: 90px;
+            object-fit: contain;
+        }
+    }
+}
+
+.hero-title {
+    font-size: clamp(2.2rem, 7vw, 4.5rem); // Fine-tuned sizes to prevent word breaks mid-screen
+    font-weight: 900;
+    line-height: 1.15;
+    color: $white;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.25em;
+    text-transform: uppercase;
+
+    .animated-word {
+        display: inline-block;
+        opacity: 0;
+        animation: wipeInSkew 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+
+        &.highlight {
+            color: $accent;
+        }
+
+        &.outline {
+            color: transparent;
+            -webkit-text-stroke: 1.2px rgba($white, 0.8);
+        }
+    }
+
+    // Fixed dynamic nth-of-type loop to ignore layout elements
+    @for $i from 1 through 15 {
+        .animated-word:nth-of-type(#{$i}) {
+            animation-delay: 0.08s * $i;
+        }
+    }
+}
+
+.hero-subtitle {
+    font-size: clamp(1rem, 2vw, 1.15rem);
+    color: $gray;
+    max-width: 480px;
+    margin-top: 25px;
+    line-height: 1.6;
+}
+
+.cta-group {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 40px;
+
+    @media (min-width: 576px) {
+        flex-direction: row;
+    }
+
+    .hero-cta {
+        width: 90%; // Takes full width on mobile stack layout
+        padding: 16px 32px;
+        font-weight: 700;
+        border-radius: 6px;
+        text-decoration: none;
+        text-align: center;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        cursor: pointer;
+
+        @media (min-width: 576px) {
+            width: auto; // Content width on standard viewports
+        }
+    }
+
+    .primary-cta {
+        background: $accent;
+        color: $white;
+        border: 1px solid transparent;
+
+        &:hover {
+            /* Changed from lighten($accent, 5%) to modern Sass syntax */
+            background: color.adjust($accent, $lightness: 5%);
+            transform: translateY(-2px);
+        }
+    }
+
+    .secondary-cta {
+        background: transparent;
+        border: 1px solid rgba($white, 0.2);
+        color: $white;
+
+        &:hover {
+            background: rgba($white, 0.05);
+            border-color: rgba($white, 0.5);
+            transform: translateY(-2px);
+        }
+    }
+}
+
+// VISUAL GALLERY
+.hero-visual {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+
+    @media (min-width: $desktop-min) {
+        height: 80vh; // Adjusted to sit cleaner inside viewport frames
+    }
+
+    @media (max-width: 1023px) {
+        height: 450px;
+        margin-top: 40px;
+        width: 100vw;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+}
+
+.hero-animation-container {
+    display: flex;
+    gap: 20px;
+    height: 100%;
+    will-change: transform;
+
+    @media (max-width: 1023px) {
+        width: max-content;
+        padding: 0 20px;
+    }
+}
+
+.image-column {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    will-change: transform;
+
+    @media (max-width: 1023px) {
+        flex-direction: row;
+    }
+
+    img {
+        width: 100%;
+        aspect-ratio: 3 / 4;
+        object-fit: cover;
+        border-radius: 12px;
+        filter: grayscale(15%);
+        backface-visibility: hidden;
+        transform: translateZ(0);
+
+        @media (max-width: 1023px) {
+            width: 260px;
+            height: 400px;
+        }
+    }
+}

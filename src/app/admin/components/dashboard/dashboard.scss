@@ -1,0 +1,310 @@
+@use "sass:color";
+
+/* ==========================================================================
+   1. THEME VARIABLES (Professional Lighted Gradients)
+   ========================================================================== */
+$revenue-gradient: linear-gradient(135deg, #7ee8fa 0%, #80ff72 100%);
+$success-gradient: linear-gradient(135deg, #a8ff78 0%, #78ffd6 100%);
+$camera-gradient: linear-gradient(135deg, #fdeb71 0%, #f8d800 100%);
+$cancel-gradient: linear-gradient(135deg, #feb47b 0%, #ff7e5f 100%);
+
+$bg-main: #f4f7fe;
+$white: #ffffff;
+$text-dark: #1e293b;
+$text-muted: #64748b;
+$shadow-soft: 0px 4px 15px rgba(0, 0, 0, 0.05);
+
+/* ==========================================================================
+   2. GLOBAL UTILITIES & WRAPPER
+   ========================================================================== */
+.dashboard-wrapper {
+    min-height: 100vh;
+    padding: 1rem;
+    background-color: $bg-main;
+    font-family: 'Inter', system-ui, sans-serif;
+
+    @media (max-width: 576px) {
+        padding: 0.75rem;
+    }
+
+    &.is-loading {
+        filter: blur(2px);
+        pointer-events: none;
+    }
+}
+
+.smaller {
+    font-size: 0.75rem;
+}
+
+/* ==========================================================================
+   3. METRICS GRID (High Density)
+   ========================================================================== */
+.metrics-grid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(4, 1fr);
+
+    @media (max-width: 1200px) {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (max-width: 600px) {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.stat-box {
+    border-radius: 16px;
+    padding: 15px;
+    min-height: 110px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-shadow: $shadow-soft;
+    transition: transform 0.3s ease;
+
+    &:hover {
+        transform: translateY(-3px);
+    }
+
+    .stat-top {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 5px;
+
+        mat-icon {
+            font-size: 18px;
+            width: 18px;
+            height: 18px;
+            opacity: 0.8;
+        }
+
+        small {
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.65rem;
+        }
+    }
+
+    h3 {
+        font-size: 1.4rem;
+        font-weight: 800;
+        margin: 0;
+        letter-spacing: -0.5px;
+    }
+
+    &.box-purple {
+        background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+        color: #2e3a59;
+    }
+
+    &.box-blue {
+        background: $revenue-gradient;
+        color: #1a4d4a;
+    }
+
+    &.box-green {
+        background: $success-gradient;
+        color: #1e4620;
+    }
+
+    &.box-orange {
+        background: $camera-gradient;
+        color: #5d4037;
+    }
+
+    &.box-pink {
+        background: $cancel-gradient;
+        color: #5a1a1a;
+    }
+}
+
+/* ==========================================================================
+   4. DATA TABLE (Desktop Professional View)
+   ========================================================================== */
+.content-card {
+    border-radius: 16px !important;
+
+    .card-header h2 {
+        font-size: 1rem;
+    }
+}
+
+.bg-primary-soft {
+    background: rgba(74, 84, 241, 0.1);
+}
+
+.modern-table {
+    .mat-mdc-header-cell {
+        background: #f8fafc;
+        color: $text-muted;
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.65rem;
+        padding: 10px 12px !important;
+    }
+
+    .mat-mdc-cell {
+        padding: 10px 12px !important;
+        border-bottom: 1px solid #f1f5f9;
+    }
+}
+
+.gear-img {
+    width: 36px;
+    height: 36px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+/* Status Pills */
+.status-pill {
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 0.6rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    display: inline-block;
+
+    &.mini {
+        font-size: 0.55rem;
+        padding: 2px 6px;
+    }
+
+    &.status-delivered {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    &.status-confirmed {
+        background: #e0f2fe;
+        color: #075985;
+    }
+
+    &.status-cancelled {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    &.status-shipped {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    // Matches back to system backend design specs
+    &.status-returned {
+        background-color: #f1f5f9;
+        color: #475569;
+        border: 1px solid #cbd5e1;
+    }
+}
+
+/* ==========================================================================
+   5. MOBILE DUAL-CARD GRID (2 per line)
+   ========================================================================== */
+.mobile-card {
+    transition: all 0.2s ease;
+    border: 1px solid rgba(0, 0, 0, 0.03);
+
+    .small-btn {
+        width: 28px;
+        height: 28px;
+
+        mat-icon {
+            font-size: 16px;
+            width: 16px;
+            height: 16px;
+        }
+    }
+
+    .client-mini-info {
+        line-height: 1.1;
+
+        i {
+            font-size: 0.55rem;
+            vertical-align: middle;
+        }
+    }
+}
+
+/* Animations & Alerts */
+.spin {
+    animation: rotate 1.2s linear infinite;
+}
+
+@keyframes rotate {
+    from {
+        transform: rotate(0);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.flash-success {
+    animation: rowFlash 2.5s forwards;
+}
+
+@keyframes rowFlash {
+    0% {
+        background-color: rgba(16, 185, 129, 0.15);
+    }
+
+    100% {
+        background-color: transparent;
+    }
+}
+
+/* Live Ping Animation */
+.live-ping {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 8px;
+    height: 8px;
+
+    .dot {
+        background: #10b981;
+        border: 1px solid #fff;
+        border-radius: 50%;
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        z-index: 2;
+    }
+
+    .echo {
+        position: absolute;
+        background: #10b981;
+        border-radius: 50%;
+        width: 100%;
+        height: 100%;
+        animation: ping-wave 1.5s infinite;
+    }
+}
+
+@keyframes ping-wave {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    100% {
+        transform: scale(3);
+        opacity: 0;
+    }
+}
+
+.update-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(4px);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}

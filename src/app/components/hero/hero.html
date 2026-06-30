@@ -1,0 +1,48 @@
+<section class="hero-section">
+  <div class="hero-container">
+    <div class="hero-content">
+      <div class="badge-accent">
+        <span class="badge-text">Professional Media Studio</span>
+        <img src="assets/images/Logo.png" alt="SMS Logo" class="badge-logo" />
+      </div>
+
+      <h1 class="hero-title">
+        <span class="animated-word">Smart</span>
+        <span class="animated-word outline">Media:</span>
+        <span class="animated-word highlight">Capture,</span>
+        <span class="animated-word outline">Create,</span>
+        <span class="animated-word outline">Craft,</span>
+        <span class="animated-word">&amp;</span>
+        <span class="animated-word highlight">Rental.</span>
+      </h1>
+
+      <p class="hero-subtitle">
+        From high-end camera rentals to stunning album designs, we are your complete photography
+        solution.
+      </p>
+
+      <div class="cta-group">
+        <a routerLink="/rental-all-item" class="hero-cta primary-cta">
+          Camera Rental <i class="bi bi-arrow-right-short"></i>
+        </a>
+        <button routerLink="/gallery" class="hero-cta secondary-cta">Show Studio Work</button>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-animation-container">
+        <div class="image-column column-one">
+          @for (img of columnOneImages(); track $index) {
+            <img [src]="img.url" [alt]="img.alt" loading="lazy" />
+          }
+        </div>
+
+        <div class="image-column column-two">
+          @for (img of columnTwoImages(); track $index) {
+            <img [src]="img.url" [alt]="img.alt" loading="lazy" />
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

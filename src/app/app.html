@@ -1,0 +1,12 @@
+@if (showNavbar) {
+  <app-navbar></app-navbar>
+}
+
+<div class="row m-auto">
+  @if (showSidebar) {
+    <div class="col-lg col-md p-0 col-sm">
+      <app-sidebar></app-sidebar>
+    </div>
+  }
+</div>
+<router-outlet class=""></router-outlet>

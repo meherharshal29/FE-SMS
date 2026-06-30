@@ -1,0 +1,180 @@
+@use "sass:color";
+
+/* ==========================================================================
+   1. DESIGN TOKENS & VARIABLES
+   ========================================================================== */
+$primary-dark: #1e1e2d;
+$primary-indigo: #6366f1;
+$accent-gold: #fbbf24;
+$danger: #ef4444;
+$success: #10b981;
+$text-main: #2d3748;
+$text-light: #718096;
+$bg-faded: #f8fafc;
+$white: #ffffff;
+
+/* ==========================================================================
+   2. GLOBAL WRAPPER
+   ========================================================================== */
+.dashboard-wrapper {
+    padding: 1rem; // Minimal padding to remove extra whitespace
+    background-color: #f3f4f6;
+    min-height: 100vh;
+    font-family: 'Inter', sans-serif;
+
+    @media (max-width: 576px) {
+        padding: 0.75rem; // Tightened for mobile
+    }
+
+    &.is-loading {
+        filter: blur(2px);
+        pointer-events: none;
+    }
+}
+
+.smaller {
+    font-size: 0.7rem;
+}
+
+.text-indigo {
+    color: $primary-indigo !important;
+}
+
+/* ==========================================================================
+   3. STATS MINI-CARDS
+   ========================================================================== */
+.stat-mini-card {
+    transition: transform 0.2s ease;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+
+    &:hover {
+        transform: translateY(-2px);
+    }
+}
+
+/* ==========================================================================
+   4. CONTENT & TABLE OPTIMIZATION (Desktop)
+   ========================================================================== */
+.modern-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+
+    thead th {
+        background: #f8fafc;
+        padding: 10px 12px;
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: $text-light;
+        border-bottom: 1px solid #edf2f7;
+    }
+
+    tbody td {
+        padding: 10px 12px !important; // High-density padding
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: middle;
+    }
+
+    .img-frame {
+        width: 50px; // Compact image size for desktop management
+        height: 35px;
+        border-radius: 6px;
+        overflow: hidden;
+        background: #eee;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; // Ensures smart image arrangement
+        }
+    }
+
+    .cat-pill {
+        padding: 2px 8px;
+        border-radius: 6px;
+        font-weight: 700;
+        background: rgba($primary-indigo, 0.1);
+        color: $primary-indigo;
+        text-transform: uppercase;
+        display: inline-block;
+    }
+}
+
+/* ==========================================================================
+   5. MOBILE CARD GRID (2 PER LINE)
+   ========================================================================== */
+.mobile-pkg-card {
+    transition: transform 0.2s ease;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+
+    &:active {
+        transform: scale(0.97); // Haptic touch feedback
+    }
+
+    .card-img-box {
+        img {
+            object-fit: cover; // Professional image display
+        }
+    }
+
+    .sm-btn {
+        width: 32px;
+        height: 32px;
+
+        mat-icon {
+            font-size: 18px;
+            width: 18px;
+            height: 18px;
+        }
+    }
+}
+
+/* ==========================================================================
+   6. LOADER & OVERLAYS
+   ========================================================================== */
+.update-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(8px); // Glassmorphism effect
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.custom-loader {
+    width: 24px;
+    height: 24px;
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid $primary-indigo;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ==========================================================================
+   7. UTILITIES
+   ========================================================================== */
+.object-fit-cover {
+    object-fit: cover;
+}
+
+// Fix Material icon alignment
+.mat-icon {
+    vertical-align: middle;
+    line-height: 1;
+}
+
+// Tighten Bootstrap Gutters for 2-card grid
+.g-2 {
+    --bs-gutter-x: 0.5rem;
+    --bs-gutter-y: 0.5rem;
+}

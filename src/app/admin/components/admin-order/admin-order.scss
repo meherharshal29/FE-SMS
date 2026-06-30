@@ -1,0 +1,146 @@
+@use "sass:color";
+
+/* --- Design Tokens --- */
+$primary-blue: #6366f1;
+$bg-main: #f8fafc;
+$white: #ffffff;
+$text-dark: #1e293b;
+$text-muted: #64748b;
+
+.dashboard-container {
+    padding: 1rem;
+    background-color: $bg-main;
+    min-height: 100vh;
+    font-family: 'Inter', sans-serif;
+
+    @media (max-width: 576px) {
+        padding: 0.75rem;
+    }
+}
+
+/* --- Stats Cards Logic --- */
+.stat-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border-radius: 16px !important;
+
+    &:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1) !important;
+    }
+
+    .icon-box {
+        width: 42px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+
+        mat-icon {
+            font-size: 22px;
+            width: 22px;
+            height: 22px;
+        }
+    }
+}
+
+/* --- Professional Table Styling --- */
+.modern-table {
+    background: transparent !important;
+
+    th.mat-mdc-header-cell {
+        background: #f1f5f9;
+        color: $text-muted;
+        font-weight: 700;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 12px !important;
+    }
+
+    td.mat-mdc-cell {
+        padding: 12px !important;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 0.85rem;
+    }
+
+    tr.order-row:hover {
+        background-color: rgba($primary-blue, 0.02) !important;
+    }
+}
+
+/* --- Glassmorphism Status Pills --- */
+.status-pill {
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 0.65rem;
+    font-weight: 800;
+    display: inline-block;
+    letter-spacing: 0.3px;
+
+    &.pending {
+        background: #fffbeb;
+        color: #b45309;
+    }
+
+    &.confirmed {
+        background: #f0fdf4;
+        color: #15803d;
+    }
+
+    &.cancelled {
+        background: #fef2f2;
+        color: #b91c1c;
+    }
+}
+
+/* --- Mobile Card Grid Layout --- */
+.mobile-order-card {
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    transition: background 0.2s;
+
+    &:active {
+        background-color: #f1f5f9;
+    }
+
+    .card-id {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: $primary-blue;
+    }
+}
+
+/* --- Utilities --- */
+.smaller {
+    font-size: 0.65rem;
+}
+
+.spin {
+    animation: rotate 1s linear infinite;
+}
+
+@keyframes rotate {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.bg-primary-light {
+    background: rgba($primary-blue, 0.1);
+}
+
+.bg-warning-light {
+    background: rgba(#f59e0b, 0.1);
+}
+
+.bg-success-light {
+    background: rgba(#10b981, 0.1);
+}
+
+.bg-danger-light {
+    background: rgba(#ef4444, 0.1);
+}

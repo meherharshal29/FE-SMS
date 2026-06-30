@@ -1,0 +1,353 @@
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap');
+
+:host {
+    --bg: #0b0b0f;
+    --surface: #15151c;
+    --surface-2: #1d1d26;
+    --accent: #FFA239;
+    --accent-soft: rgba(255, 162, 57, 0.12);
+    --rec: #FFA239;
+    --text: #f5f3ee;
+    --muted: #8c8c97;
+    --border: rgba(245, 243, 238, 0.08);
+
+    --font-display: 'Anton', 'Arial Narrow', sans-serif;
+    --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+    display: block;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+}
+
+.live-page {
+    width: 100%;
+    overflow-x: hidden;
+}
+
+.eyebrow {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+
+    &--center {
+        display: block;
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+}
+
+// Shared Component Buttons
+.btn {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 0.95rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+
+    &--primary {
+        background: var(--text);
+        color: var(--bg);
+
+        &:hover {
+            transform: translateY(-2px);
+            background: var(--accent);
+            color: var(--text);
+        }
+    }
+
+    &--ghost {
+        background: transparent;
+        color: var(--text);
+        border-color: var(--border);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+
+        &:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+    }
+}
+
+// Main Stage Hero Area
+.hero {
+    padding: 5rem clamp(1.25rem, 4vw, 4rem) 4rem;
+    max-width: 1450px;
+    margin: 0 auto;
+
+    &__badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border);
+        padding: 0.45rem 1rem;
+        border-radius: 999px;
+        margin-bottom: 1.5rem;
+    }
+
+    &__rec-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--rec);
+        animation: pulse 1.8s infinite;
+        flex-shrink: 0;
+    }
+
+    &__title {
+        font-family: var(--font-display);
+        font-weight: 400;
+        font-size: clamp(2.8rem, 8vw, 5.5rem);
+        line-height: 0.95;
+        letter-spacing: 0.01em;
+        text-transform: uppercase;
+        margin: 0 0 1.5rem;
+
+        &-strike {
+            color: var(--rec);
+        }
+    }
+
+    &__subtitle {
+        font-size: clamp(1rem, 1.6vw, 1.25rem);
+        color: var(--muted);
+        max-width: 40rem;
+        line-height: 1.6;
+        margin-bottom: 2.5rem;
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 4rem;
+    }
+
+    &__stats {
+        border-top: 1px solid var(--border);
+        padding-top: 2.5rem;
+    }
+}
+
+.stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+
+    &__value {
+        font-family: var(--font-display);
+        font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+        color: var(--text);
+        line-height: 1.1;
+    }
+
+    &__label {
+        font-size: 0.75rem;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-weight: 600;
+    }
+}
+
+// Services Sections
+.services {
+    padding: 4rem clamp(1.25rem, 4vw, 4rem) 5rem;
+    max-width: 1240px;
+    margin: 0 auto;
+
+    &__head {
+        margin-bottom: 3rem;
+
+        h2 {
+            font-family: var(--font-display);
+            text-transform: uppercase;
+            font-weight: 400;
+            font-size: clamp(2rem, 4vw, 2.8rem);
+            margin: 0.5rem 0 0;
+        }
+    }
+}
+
+// Interactive Cards Module (Fixed Image Display Engine)
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.25s ease, transform 0.25s ease;
+
+    &__media {
+        position: relative;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16 / 10; // True widescreen cinema scale
+        overflow: hidden;
+        background-color: #000000;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; // Fills layout correctly without stretching textures
+            object-position: center;
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            display: block;
+        }
+    }
+
+    &__tag {
+        position: absolute;
+        top: 1rem;
+        left: 1rem;
+        background: rgba(11, 11, 15, 0.75);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        color: var(--text);
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 0.4rem 0.8rem;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        z-index: 2;
+    }
+
+    &__body {
+        padding: 2rem 1.75rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+
+        h3 {
+            font-family: var(--font-display);
+            color: #f5f3ee;
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            font-size: 1.6rem;
+            margin: 0 0 0.6rem;
+        }
+
+        p {
+            color: var(--muted);
+            line-height: 1.6;
+            font-size: 0.95rem;
+            margin: 0 0 1.75rem;
+        }
+    }
+
+    &__link {
+        margin-top: auto;
+        color: var(--text);
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-decoration: none;
+        align-self: flex-start;
+        border-bottom: 1px solid var(--accent);
+        padding-bottom: 2px;
+        transition: color 0.2s ease, border-color 0.2s ease;
+
+        &:hover {
+            color: var(--accent);
+        }
+    }
+}
+
+// Client Logo Deck
+.clients {
+    padding: 5rem clamp(1.25rem, 4vw, 4rem);
+    border-top: 1px solid var(--border);
+}
+
+.logo {
+    width: 68px;
+    height: 68px;
+    border-radius: 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    color: var(--muted);
+    transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+
+    &:hover {
+        color: var(--text);
+        background: var(--surface);
+        border-color: var(--accent);
+    }
+}
+
+// Conversion Section Layout
+.cta {
+    padding: 0 clamp(1.25rem, 4vw, 4rem) 5rem;
+    max-width: 1240px;
+    margin: 0 auto;
+
+    &__content {
+        background: radial-gradient(100% 100% at 0% 0%, var(--accent-soft), var(--surface));
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: clamp(3rem, 6vw, 5rem) 1.5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+
+        h2 {
+            font-family: var(--font-display);
+            text-transform: uppercase;
+            font-weight: 400;
+            font-size: clamp(2rem, 4vw, 2.8rem);
+            margin: 1rem 0 0.75rem;
+        }
+
+        p {
+            color: var(--muted);
+            line-height: 1.6;
+            font-size: 1.05rem;
+            max-width: 32rem;
+            margin-bottom: 2rem;
+        }
+    }
+}
+
+// Broadcast Animation Keyframes
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(255, 162, 57, 0.6);
+    }
+
+    70% {
+        box-shadow: 0 0 0 10px rgba(255, 162, 57, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(255, 162, 57, 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .nav__dot--on,
+    .hero__rec-dot {
+        animation: none;
+    }
+}

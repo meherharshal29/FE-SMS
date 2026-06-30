@@ -1,0 +1,167 @@
+@use "sass:color";
+
+// --- Theme Variables ---
+$primary: #6366f1;
+$success: #10b981;
+$danger: #f43f5e;
+$warning: #f59e0b;
+$table-head-bg: #f8fafc;
+$bg-body: #f8fafc;
+$text-muted: #64748b;
+$text-dark: #1e293b;
+
+// --- Main Wrapper ---
+.admin-wrapper {
+    background-color: $bg-body;
+    font-family: 'Montserrat', sans-serif; // Ensures consistent typography
+}
+
+// --- Utility Classes ---
+.smaller {
+    font-size: 0.75rem;
+}
+
+// --- Header Card ---
+.header-card {
+    transition: box-shadow 0.3s ease;
+
+    &:hover {
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+}
+
+// --- Status Badge Logic ---
+// Applied to both Desktop table and Mobile cards
+.status-badge {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.65rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    display: inline-block;
+    letter-spacing: 0.5px;
+
+    &.status-pending {
+        background: rgba($warning, 0.1);
+        color: color.adjust($warning, $lightness: -15%);
+    }
+
+    &.status-confirmed {
+        background: rgba($primary, 0.1);
+        color: color.adjust($primary, $lightness: -15%);
+    }
+
+    &.status-completed {
+        background: rgba($success, 0.1);
+        color: color.adjust($success, $lightness: -15%);
+    }
+
+    &.status-cancelled {
+        background: rgba($danger, 0.1);
+        color: color.adjust($danger, $lightness: -15%);
+    }
+}
+
+// --- Mobile Card Dynamic Borders ---
+// Colors the left-border of the card based on the booking status
+.border-pending {
+    border-left-color: $warning !important;
+}
+
+.border-confirmed {
+    border-left-color: $primary !important;
+}
+
+.border-completed {
+    border-left-color: $success !important;
+}
+
+.border-cancelled {
+    border-left-color: $danger !important;
+}
+
+// --- Material Table Customization ---
+.table-card {
+    .mat-mdc-header-cell {
+        background: $table-head-bg;
+        color: $text-muted;
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.7rem;
+        letter-spacing: 1px;
+        padding: 20px !important;
+        border-bottom: 2px solid #edf2f7;
+    }
+
+    .mat-mdc-cell {
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .table-row {
+        transition: background-color 0.2s ease;
+
+        &:hover {
+            background-color: #fbfcfe;
+        }
+    }
+}
+
+// --- Special Requirements Box ---
+.bg-primary-soft {
+    background: rgba($primary, 0.06);
+    border: 1px dashed rgba($primary, 0.2);
+}
+
+// --- Animations ---
+// Sync/Refresh Rotation
+.sync-spin {
+    animation: rotate 2s linear infinite;
+}
+
+@keyframes rotate {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+// Smooth Fade-in for content
+.admin-wrapper {
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+// --- Component Specifics ---
+.pkg-info {
+    line-height: 1.2;
+}
+
+.card {
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+    &:active {
+        transform: scale(0.98);
+    }
+}
+
+// Fix for Material Icons alignment
+mat-icon.fs-6 {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    line-height: 16px;
+}

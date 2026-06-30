@@ -1,0 +1,369 @@
+// ============================================
+// SYSTEM PALETTE VARIABLES
+// ============================================
+$primary-blue: #eea552;
+$primary-blue-dark: #eea552;
+$purple: #FFA239;
+$gray-50: #f9fafb;
+$gray-100: #f3f4f6;
+$gray-200: #e5e7eb;
+$gray-400: #9ca3af;
+$gray-600: #4b5563;
+$gray-900: #111827;
+$white: #ffffff;
+
+$shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+$shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+$transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+
+// ============================================
+// COMPONENT HOST SYSTEM WRAPPERS
+// ============================================
+:host {
+    display: block;
+    min-height: 100vh;
+    background: linear-gradient(135deg, $gray-50 0%, $white 100%);
+    color: $gray-900;
+}
+
+.checkout-page {
+    padding-bottom: 80px;
+    animation: fadeIn 0.4s ease-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+// ============================================
+// CHECKOUT DISPLAY CONTAINER CARDS
+// ============================================
+.checkout-card,
+.summary-card {
+    border-radius: 20px;
+    background: $white;
+    border: 1px solid $gray-200;
+    transition: $transition;
+    overflow: hidden;
+}
+
+.section-title {
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: $gray-900;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    i {
+        color: $purple;
+        font-size: 1.5rem;
+    }
+}
+
+// ============================================
+// FULLFILLMENT METHOD SELECTION BAR
+// ============================================
+.fulfillment-toggle-row {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 8px;
+
+    .toggle-option {
+        display: flex;
+        align-items: center;
+        padding: 14px 20px;
+        background: $gray-50;
+        border: 1.5px solid $gray-200;
+        border-radius: 14px;
+        cursor: pointer;
+        transition: $transition;
+        gap: 16px;
+
+        i {
+            font-size: 1.5rem;
+            color: $gray-400;
+            transition: color 0.2s;
+        }
+
+        .option-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: $gray-900;
+        }
+
+        small {
+            font-size: 0.75rem;
+            color: $gray-600;
+        }
+
+        .price-tag {
+            font-size: 0.9rem;
+            color: $gray-900;
+        }
+
+        &:hover {
+            border-color: rgba($purple, 0.3);
+            background: rgba($purple, 0.01);
+        }
+
+        &.active {
+            border-color: $purple;
+            background: rgba($purple, 0.04);
+            box-shadow: 0 4px 12px rgba($purple, 0.08);
+
+            i {
+                color: $purple;
+            }
+
+            .option-title {
+                color: $purple;
+            }
+        }
+    }
+}
+
+// ============================================
+// INPUT FORM STYLING
+// ============================================
+.form-label {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: $gray-600;
+    margin-bottom: 6px;
+}
+
+.form-control {
+    border-radius: 12px;
+    padding: 12px 16px;
+    border: 1.5px solid $gray-200;
+    background-color: $gray-50;
+    font-size: 0.95rem;
+    color: $gray-900;
+    transition: $transition;
+
+    &::placeholder {
+        color: $gray-400;
+    }
+
+    &:focus {
+        border-color: $purple;
+        background-color: $white;
+        box-shadow: 0 0 0 4px rgba($purple, 0.12);
+        outline: none;
+    }
+}
+
+// ============================================
+// PAYMENT SELECTION GRID (REFINED FOR 2 ITEMS)
+// ============================================
+.payment-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-top: 10px;
+
+    @media (max-width: 576px) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.payment-option {
+    position: relative;
+    padding: 28px 20px;
+    border: 2px solid $gray-100;
+    border-radius: 16px;
+    text-align: center;
+    cursor: pointer;
+    background: $white;
+    transition: $transition;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 120px;
+
+    i {
+        font-size: 2.4rem;
+        color: $gray-400;
+        transition: $transition;
+    }
+
+    span {
+        font-size: 1rem;
+        font-weight: 700;
+        color: $gray-600;
+    }
+
+    &:hover:not(.coming-soon) {
+        border-color: rgba($purple, 0.4);
+        background: rgba($purple, 0.02);
+
+        i {
+            color: $purple;
+        }
+    }
+
+    &.active:not(.coming-soon) {
+        border-color: $purple;
+        background: rgba($purple, 0.06);
+        box-shadow: 0 6px 16px rgba($purple, 0.1);
+
+        i {
+            color: $purple;
+            transform: scale(1.05);
+        }
+
+        span {
+            color: $primary-blue-dark;
+        }
+    }
+}
+
+// ============================================
+// ONLINE PAYMENT "COMING SOON" GLASS BLUR
+// ============================================
+.payment-option.coming-soon {
+    cursor: not-allowed;
+    background: $gray-50;
+    border-color: $gray-200;
+
+    i,
+    span {
+        filter: blur(2px) grayscale(100%);
+        opacity: 0.35;
+    }
+
+    .disabled-lock-layer {
+        position: absolute;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.45);
+        backdrop-filter: blur(2.5px);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 5;
+        pointer-events: none;
+    }
+
+    .coming-soon-badge {
+        background: linear-gradient(135deg, #374151 0%, #111827 100%);
+        color: #ffffff;
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        padding: 6px 14px;
+        border-radius: 30px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        animation: pulseFade 2s infinite ease-in-out;
+
+        i {
+            filter: none !important;
+            opacity: 1 !important;
+            font-size: 0.8rem;
+            color: #f59e0b;
+        }
+    }
+}
+
+@keyframes pulseFade {
+
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 0.95;
+    }
+
+    50% {
+        transform: scale(1.03);
+        opacity: 1;
+    }
+}
+
+// ============================================
+// ORDER SUMMARY
+// ============================================
+.summary-card {
+    border-top: 6px solid $purple;
+    position: sticky;
+    top: 100px;
+    background: #ffffff;
+}
+
+.summary-details {
+    font-size: 0.95rem;
+}
+
+.summary-divider {
+    height: 1px;
+    background: $gray-200;
+    margin: 16px 0;
+}
+
+// ============================================
+// POLICY NOTICES
+// ============================================
+.policy-notice-card {
+    background: rgba(245, 158, 11, 0.04);
+    border-color: rgba(245, 158, 11, 0.25) !important;
+
+    .policy-bullets {
+        font-size: 0.725rem;
+        line-height: 1.4;
+        color: $gray-600;
+
+        li strong {
+            color: $gray-900;
+        }
+    }
+}
+
+// ============================================
+// BUTTONS & ACTIONS
+// ============================================
+.btn-primary {
+    background: linear-gradient(135deg, $primary-blue 0%, $purple 100%);
+    border: none;
+    padding: 16px;
+    font-size: 1.05rem;
+    letter-spacing: 0.02em;
+    box-shadow: 0 8px 20px rgba($purple, 0.25);
+    transition: $transition;
+
+    &:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 24px rgba($purple, 0.3);
+    }
+}
+
+// ============================================
+// RESPONSIVENESS MATRIX
+// ============================================
+@media (max-width: 991px) {
+    .summary-card {
+        position: static !important;
+        margin-top: 20px;
+    }
+}
+
+@media (max-width: 576px) {
+    .checkout-card {
+        padding: 1.25rem !important;
+    }
+}
