@@ -44,7 +44,9 @@ export class CameraService {
 
   private readonly apiUrl = `${environment.apiUrl}/cameras`;
   private readonly categoryUrl = `${environment.apiUrl}/categories`;
-  private readonly backendUrl = 'http://localhost:5000';
+
+  // Clean fallback mapping system checks for production vs local domains seamlessly
+  private readonly backendUrl = environment.production ? environment.apiUrl.replace('/api', '') : 'http://localhost:5000';
 
   /**
    * Helper: Generate Headers with Admin Token
@@ -122,7 +124,8 @@ export class CameraService {
   }
 
   updateCamera(id: number, formData: FormData): Observable<ApiResponse<any>> {
-    return this.http.put<ApiResponse<any>>(
+    // Tunneling fallback protection: Sends multi-part as POST to satisfy strict production server engines
+    return this.http.post<ApiResponse<any>>(
       `${this.apiUrl}/update-full/${id}`,
       formData,
       { headers: this.getAuthHeaders() }
@@ -130,7 +133,7 @@ export class CameraService {
   }
 
   updateGallery(id: number, formData: FormData): Observable<ApiResponse<any>> {
-    return this.http.put<ApiResponse<any>>(
+    return this.http.post<ApiResponse<any>>(
       `${this.apiUrl}/update-gallery/${id}`,
       formData,
       { headers: this.getAuthHeaders() }

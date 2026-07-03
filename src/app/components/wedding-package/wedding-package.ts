@@ -10,7 +10,7 @@ import { Footer } from "../../common/footer/footer";
 @Component({
   selector: 'app-wedding-package',
   standalone: true,
-  imports: [CommonModule, RouterModule, MatDialogModule, FloatingActionsComponent, Footer],
+  imports: [CommonModule, RouterModule, MatDialogModule, FloatingActionsComponent],
   templateUrl: './wedding-package.html',
   styleUrl: './wedding-package.scss',
 })

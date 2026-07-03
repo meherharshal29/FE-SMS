@@ -14,14 +14,14 @@ body {
     -moz-osx-font-smoothing: grayscale;
 }
 
-/* Fix for Loader Blur Effect */
-::ng-deep .ngx-overlay {
-    backdrop-filter: blur(12px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(12px) saturate(180%) !important;
-    background-color: rgba(255, 255, 255, 0.4) !important;
-    /* Makes the blur visible */
-    transition: all 0.5s ease-in-out;
-}
+// /* Fix for Loader Blur Effect */
+// ::ng-deep .ngx-overlay {
+//     backdrop-filter: blur(12px) saturate(180%) !important;
+//     -webkit-backdrop-filter: blur(12px) saturate(180%) !important;
+//     background-color: rgba(255, 255, 255, 0.4) !important;
+//     /* Makes the blur visible */
+//     transition: all 0.5s ease-in-out;
+// }
 
 /* Modern Toast Card with Bootstrap Icons */
 .ngx-toastr.custom-toast {

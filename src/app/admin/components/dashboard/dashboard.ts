@@ -13,37 +13,32 @@ import { CameraService } from '../../services/camera/camera';
   styleUrl: './dashboard.scss'
 })
 export class DashboardComponent implements OnInit, OnDestroy {
-  // Service Injection
+
   private readonly adminService = inject(AdminService);
   private readonly cameraService = inject(CameraService);
   private readonly platformId = inject(PLATFORM_ID);
-  private readonly cdr = inject(ChangeDetectorRef); // Injected ChangeDetectorRef for view sync stability
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroy$ = new Subject<void>();
 
   private notificationSound?: HTMLAudioElement;
 
-  /* --- Signals (State) --- */
+  /* Signals */
   readonly adminUser = this.adminService.currentAdmin;
   readonly stats = this.adminService.dashboardStats;
   private _ordersRaw = signal<any[]>([]);
 
-  readonly totalCameras = signal<number>(0);
   readonly isLoading = signal<boolean>(true);
   readonly isUpdating = signal<boolean>(false);
   readonly highlightedOrderId = signal<number | null>(null);
 
-  /* --- Computed Logic --- */
-  readonly recentOrders = computed(() => this._ordersRaw().slice(0, 10));
+  /* Computed Signals */
+  readonly recentOrders = computed(() => this._ordersRaw().slice(0, 15));
   readonly totalOrdersCount = computed(() => this._ordersRaw().length);
 
-  // Financial Badges
   readonly monthlyRevenue = computed(() => this.stats()?.monthlyRevenue || 0);
-
-  // Logistics Badges
   readonly deliveredCount = computed(() => this.stats()?.rentals?.delivered || 0);
   readonly cancelledOrdersCount = computed(() => this.stats()?.rentals?.cancelled || 0);
 
-  // Layout Columns Config Table Mappings
   readonly displayedColumns: string[] = ['select', 'gear', 'client', 'payment', 'amount', 'status', 'complete', 'actions'];
 
   constructor() {
@@ -54,7 +49,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.refreshAllData();
-    this.fetchCameraCount();
   }
 
   ngOnDestroy(): void {
@@ -62,11 +56,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  /* --- Data Operations --- */
-
   refreshAllData(): void {
     this.isLoading.set(true);
-    this.cdr.detectChanges(); // Sync loading layout state securely
+    this.cdr.detectChanges();
 
     this.adminService.getDashboard()
       .pipe(
@@ -82,18 +74,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
             const processed = res.orders.map((o: any) => ({
               ...o,
               isNew: this.checkIfRecent(o.created_at || o.createdAt),
-              Camera: this.resolveImages(o.Camera) // Uses the simplified clean absolute mapper
+              statusLabel: this.getStatusLabel(o.status),
+              Camera: this.resolveImages(o.Camera)
             }));
             this._ordersRaw.set(processed);
             this.cdr.detectChanges();
           }
         }
       });
-  }
-
-  toggleComplete(orderId: number, event: any): void {
-    const newStatus = event.checked ? 'delivered' : 'confirmed';
-    this.updateStatus(orderId, newStatus);
   }
 
   updateStatus(orderId: number, status: string): void {
@@ -113,19 +101,25 @@ export class DashboardComponent implements OnInit, OnDestroy {
         next: (res) => {
           if (res.success) {
             this._ordersRaw.update(orders =>
-              orders.map(o => o.id === orderId ? { ...o, status: normalizedStatus } : o)
+              orders.map(o => o.id === orderId ? {
+                ...o,
+                status: normalizedStatus,
+                statusLabel: this.getStatusLabel(normalizedStatus)
+              } : o)
             );
             this.triggerFlash(orderId);
-            if (normalizedStatus === 'delivered' || normalizedStatus === 'returned') {
+            if (['delivered', 'returned'].includes(normalizedStatus)) {
               this.playAlert();
             }
-            this.cdr.detectChanges();
           }
         }
       });
   }
 
-  /* --- UI Helpers --- */
+  toggleComplete(orderId: number, event: any): void {
+    const newStatus = event.checked ? 'delivered' : 'confirmed';
+    this.updateStatus(orderId, newStatus);
+  }
 
   getStatusClass(status: string): string {
     const s = status?.toLowerCase() || '';
@@ -133,35 +127,28 @@ export class DashboardComponent implements OnInit, OnDestroy {
       case 'delivered': return 'status-delivered';
       case 'returned': return 'status-returned';
       case 'shipped': return 'status-shipped';
-      case 'confirmed':
-      case 'confirm': return 'status-confirmed';
+      case 'confirmed': return 'status-confirmed';
       case 'cancel':
       case 'cancelled': return 'status-cancelled';
       default: return 'status-pending';
     }
   }
 
-  getPaymentIcon(method: string): string {
-    const m = method?.toLowerCase() || '';
-    switch (m) {
-      case 'cod': return 'payments';
-      case 'upi': return 'qr_code_2';
-      case 'card': return 'credit_card';
-      case 'net_banking':
-      case 'netbanking': return 'account_balance';
-      default: return 'help_outline';
-    }
+  private getStatusLabel(status: string): string {
+    const s = status?.toLowerCase() || '';
+    const map: any = {
+      pending: 'Pending',
+      new: 'New Request',
+      confirmed: 'Confirmed',
+      shipped: 'Shipped',
+      delivered: 'Delivered',
+      returned: 'Returned',
+      cancel: 'Cancelled',
+      cancelled: 'Cancelled'
+    };
+    return map[s] || s.toUpperCase();
   }
 
-  getPaymentLabel(method: string): string {
-    const m = method?.toLowerCase() || '';
-    return m === 'cod' ? 'CASH' : m.toUpperCase().replace('_', ' ');
-  }
-
-  /**
-   * FIXED: The backend handles full URL serialization natively now.
-   * This logic maps cleanly without double-prefixing URLs.
-   */
   private resolveImages(camera: any) {
     if (!camera) return camera;
     if (!camera.images || camera.images.length === 0) {
@@ -170,8 +157,13 @@ export class DashboardComponent implements OnInit, OnDestroy {
         images: [{ url: 'assets/images/placeholder-camera.jpg', isPrimary: true }]
       };
     }
+    // Formats URLs using the built-in relative asset transformer
+    camera.images = camera.images.map((img: any) => ({
+      ...img,
+      url: img.url ? img.url : 'assets/images/placeholder-camera.jpg'
+    }));
     return camera;
-  }
+  } 
 
   private triggerFlash(id: number): void {
     this.highlightedOrderId.set(id);
@@ -192,27 +184,28 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.notificationSound?.play().catch(() => { });
   }
 
-  fetchCameraCount(): void {
-    this.cameraService.getAllCameras()
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (res) => {
-          if (res.success && res.data) {
-            this.totalCameras.set(res.data.length);
-            this.cdr.detectChanges();
-          }
-        },
-        error: (err) => {
-          console.error('Failed to load camera metrics:', err);
-        }
-      });
+  getPaymentIcon(method: string): string {
+    const m = method?.toLowerCase() || '';
+    switch (m) {
+      case 'cod': return 'payments';
+      case 'upi': return 'qr_code_2';
+      case 'card': return 'credit_card';
+      case 'net_banking':
+      case 'netbanking': return 'account_balance';
+      default: return 'help_outline';
+    }
+  }
+
+  getPaymentLabel(method: string): string {
+    const m = method?.toLowerCase() || '';
+    return m === 'cod' ? 'CASH' : m.toUpperCase().replace('_', ' ');
   }
 
   exportToCSV(): void {
     const orders = this._ordersRaw();
-    const headers = 'ID,Asset,Client,Payment,Price,Status,Date\n';
+    const headers = 'ID,Asset,Qty,Client,Payment,Fulfillment,Price,Status,Start Date,End Date\n';
     const rows = orders.map(o =>
-      `${o.id},"${o.Camera?.name || 'Unknown'}", "${o.user?.name || 'Unknown'}", "${o.paymentMethod?.toUpperCase() || 'N/A'}", ${o.totalPrice || 0}, ${o.status.toUpperCase()}, ${o.createdAt || o.created_at}`
+      `${o.id},"${o.Camera?.name || 'Unknown'}",${o.quantity || 1},"${o.user?.name || 'Unknown'}","${o.paymentMethod || 'N/A'}","${o.fulfillmentMethod || 'N/A'}",${o.totalPrice || 0},${o.status.toUpperCase()},"${o.rentalStartDate}","${o.rentalEndDate}"`
     ).join('\n');
 
     const blob = new Blob([headers + rows], { type: 'text/csv' });

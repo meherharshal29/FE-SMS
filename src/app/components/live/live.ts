@@ -20,7 +20,7 @@ interface ClientLogo {
 @Component({
   selector: 'app-live',
   standalone: true,
-  imports: [CommonModule, Footer, FloatingActionsComponent],
+  imports: [CommonModule, FloatingActionsComponent, Footer],
   templateUrl: './live.html',
   styleUrls: ['./live.scss']
 })

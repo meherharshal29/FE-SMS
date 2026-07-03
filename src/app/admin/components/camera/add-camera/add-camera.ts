@@ -70,12 +70,19 @@ export class AddCameraComponent implements OnInit {
     const input = event.target as HTMLInputElement;
     if (!input.files) return;
 
-    Array.from(input.files).forEach(file => {
-      if (!file.type.startsWith('image/')) return;
+    const filesArray = Array.from(input.files);
+
+    for (const file of filesArray) {
+      if (this.selectedFiles.length >= 4) {
+        this.toastr.warning('Maximum of 4 images allowed.');
+        break;
+      }
+      if (!file.type.startsWith('image/')) continue;
       if (file.size > this.MAX_FILE_SIZE_BYTES) {
         this.toastr.error(`${file.name} is too large.`);
-        return;
+        continue;
       }
+
       this.selectedFiles.push(file);
       const reader = new FileReader();
       reader.onload = () => {
@@ -83,7 +90,7 @@ export class AddCameraComponent implements OnInit {
         this.cdr.detectChanges();
       };
       reader.readAsDataURL(file);
-    });
+    }
     input.value = '';
   }
 
@@ -94,9 +101,14 @@ export class AddCameraComponent implements OnInit {
   }
 
   onSubmit(): void {
-    if (this.cameraForm.invalid || this.selectedFiles.length === 0) {
+    if (this.cameraForm.invalid) {
       this.cameraForm.markAllAsTouched();
-      this.toastr.warning('Please complete the form and add images.');
+      this.toastr.warning('Please complete all required fields.');
+      return;
+    }
+
+    if (this.selectedFiles.length < 1 || this.selectedFiles.length > 4) {
+      this.toastr.warning('Please provide between 1 and 4 images.');
       return;
     }
 
@@ -110,6 +122,7 @@ export class AddCameraComponent implements OnInit {
     formData.append('categoryId', this.cameraForm.value.categoryId);
     formData.append('pricePerDay', this.cameraForm.value.pricePerDay.toString());
     formData.append('description', this.cameraForm.value.description);
+
     if (this.cameraForm.value.modelNumber) {
       formData.append('modelNumber', this.cameraForm.value.modelNumber);
     }
@@ -122,7 +135,8 @@ export class AddCameraComponent implements OnInit {
     };
     formData.append('specifications', JSON.stringify(specs));
 
-    this.selectedFiles.forEach(file => formData.append('images', file));
+    // Append the files array
+    this.selectedFiles.forEach(file => formData.append('images[]', file));
 
     this.cameraService.addCamera(formData).subscribe({
       next: () => {
@@ -134,7 +148,7 @@ export class AddCameraComponent implements OnInit {
       error: (err) => {
         this.loader.stop();
         this.isSubmitting = false;
-        this.toastr.error(err.error?.message || 'Upload failed');
+        this.toastr.error(err.error?.message || 'Upload execution failed');
         this.cdr.detectChanges();
       }
     });

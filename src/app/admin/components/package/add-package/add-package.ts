@@ -1,17 +1,23 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MaterialModule } from '../../../../shared/material/material-module';
 import { PackageService } from '../../../services/package/package';
+
 @Component({
   selector: 'app-add-package',
   standalone: true,
   templateUrl: './add-package.html',
   styleUrls: ['./add-package.scss'],
   imports: [
-    CommonModule, ReactiveFormsModule, FormsModule, RouterModule, MaterialModule
+    CommonModule,
+    ReactiveFormsModule,
+    FormsModule,
+    RouterModule,
+    MaterialModule,
+    MatSnackBarModule
   ]
 })
 export class AddPackageComponent {
@@ -20,7 +26,6 @@ export class AddPackageComponent {
   imagePreviews: string[] = [];
   isSubmitting = false;
 
-  // Comprehensive list of 20+ photography categories
   categories = [
     'Wedding', 'Pre-Wedding', 'Engagement', 'Maternity', 'Newborn',
     'Kids & Baby', 'Birthday', 'Anniversary', 'House Warming',
@@ -29,12 +34,14 @@ export class AddPackageComponent {
     'Fashion/Model Shoot', 'Portfolio', 'Travel & Tourism',
     'Documentary', 'Sports', 'Candid Portrait', 'Family Portrait',
     'Graduation', 'Music/Concert', 'Fine Art', 'Other'
-  ]
+  ];
+
   constructor(
     private fb: FormBuilder,
     private packageService: PackageService,
     private snackBar: MatSnackBar,
-    private router: Router
+    private router: Router,
+    private cdr: ChangeDetectorRef   // ← Added
   ) {
     this.packageForm = this.fb.group({
       title: ['', Validators.required],
@@ -42,13 +49,10 @@ export class AddPackageComponent {
       category: ['Wedding', Validators.required],
       description: ['', Validators.required],
 
-      // Original Feature Booleans
       includesDrone: [false],
       includesCandid: [false],
       includesCinematicVideo: [false],
       includesTraditionalVideo: [true],
-
-      // 👇 NEW Feature Booleans
       includesPreWedding: [false],
       includesLiveStreaming: [false],
       includesCrane: [false],
@@ -62,18 +66,25 @@ export class AddPackageComponent {
   }
 
   onFileSelected(event: any) {
-    if (event.target.files) {
-      for (let i = 0; i < event.target.files.length; i++) {
-        const file = event.target.files[i];
-        if (!file.type.match('image.*')) {
-          this.snackBar.open('Only images are allowed!', 'Close', { duration: 2000 });
-          continue;
-        }
-        this.selectedFiles.push(file);
-        const reader = new FileReader();
-        reader.onload = (e: any) => this.imagePreviews.push(e.target.result);
-        reader.readAsDataURL(file);
+    const files = event.target.files;
+    if (!files) return;
+
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      if (!file.type.match('image.*')) continue;
+
+      if (this.selectedFiles.length >= 10) {
+        this.snackBar.open('Maximum 10 images allowed!', 'Close', { duration: 2000 });
+        break;
       }
+
+      this.selectedFiles.push(file);
+      const reader = new FileReader();
+      reader.onload = (e: any) => {
+        this.imagePreviews.push(e.target.result);
+        this.cdr.detectChanges(); // Safety for previews
+      };
+      reader.readAsDataURL(file);
     }
   }
 
@@ -88,49 +99,57 @@ export class AddPackageComponent {
       return;
     }
 
+    if (this.selectedFiles.length === 0) {
+      this.snackBar.open('Please select at least one image.', 'Close', { duration: 3000 });
+      return;
+    }
+
     this.isSubmitting = true;
+    this.cdr.detectChanges(); // ← Important: Force update before async call
+
     const formData = new FormData();
     const val = this.packageForm.value;
 
-    // A. Basic Fields
     formData.append('title', val.title);
     formData.append('price', val.price);
     formData.append('category', val.category);
     formData.append('description', val.description);
 
-    // B. Booleans (Standard + New)
     formData.append('includesDrone', String(val.includesDrone));
     formData.append('includesCandid', String(val.includesCandid));
     formData.append('includesCinematicVideo', String(val.includesCinematicVideo));
     formData.append('includesTraditionalVideo', String(val.includesTraditionalVideo));
-    // 👇 Append New options
     formData.append('includesPreWedding', String(val.includesPreWedding));
     formData.append('includesLiveStreaming', String(val.includesLiveStreaming));
     formData.append('includesCrane', String(val.includesCrane));
     formData.append('includesLedWall', String(val.includesLedWall));
 
-    // C. Deliverables
-    const delivArray = val.deliverablesInput.split(',').map((s: string) => s.trim()).filter((s: string) => s !== '');
-    formData.append('deliverables', JSON.stringify(delivArray));
+    const deliverablesArray = val.deliverablesInput
+      .split(',')
+      .map((s: string) => s.trim())
+      .filter(Boolean);
 
-    // D. Album Details
-    const albumObj = { size: val.albumSize, sheets: val.albumSheets, type: val.albumType };
+    formData.append('deliverables', JSON.stringify(deliverablesArray));
+
+    const albumObj = {
+      size: val.albumSize,
+      sheets: val.albumSheets,
+      type: val.albumType
+    };
     formData.append('albumDetails', JSON.stringify(albumObj));
 
-    // E. Images
-    this.selectedFiles.forEach((file) => {
-      formData.append('images', file);
-    });
+    this.selectedFiles.forEach(file => formData.append('images', file));
 
     this.packageService.createPackage(formData).subscribe({
       next: (res) => {
         this.snackBar.open('Package Created Successfully!', 'Close', { duration: 3000 });
-        this.router.navigate(['/admin/dashboard']);
+        this.router.navigate(['/admin/packages']);
       },
       error: (err) => {
-        console.error('Upload Error:', err);
-        this.snackBar.open(err.error?.message || 'Failed to create package.', 'Close', { duration: 4000 });
+        console.error(err);
+        this.snackBar.open(err.error?.message || 'Failed to create package', 'Close', { duration: 4000 });
         this.isSubmitting = false;
+        this.cdr.detectChanges(); // ← Critical fix
       }
     });
   }

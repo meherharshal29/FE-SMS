@@ -25,14 +25,9 @@ export class CartComponent implements OnInit, OnDestroy {
 
   private cartSub?: Subscription;
   suggestedGears = signal<any[]>([]);
-
-  // Track dynamic fulfillment method selection
   fulfillmentMethod = signal<'pickup' | 'delivery'>('pickup');
 
-  // Delivery charge calculation matching layout rules
   deliveryCharge = computed(() => this.fulfillmentMethod() === 'delivery' ? 100 : 0);
-
-  // Auto-calculated final total due based on the single source of truth in CartService
   finalTotalDue = computed(() => this.cartService.cartSubtotal() + this.deliveryCharge());
 
   ngOnInit() {
@@ -41,6 +36,7 @@ export class CartComponent implements OnInit, OnDestroy {
 
   setFulfillmentMethod(method: 'pickup' | 'delivery') {
     this.fulfillmentMethod.set(method);
+    localStorage.setItem('selectedFulfillment', method);
   }
 
   loadCartData() {
@@ -72,7 +68,6 @@ export class CartComponent implements OnInit, OnDestroy {
       next: (res) => {
         if (res.success) {
           const cartCameraIds = this.cartService.cartItems().map(i => i.cameraId);
-
           const filtered = res.data
             .filter((c: any) => !cartCameraIds.includes(c.id))
             .slice(0, 3)
@@ -85,7 +80,6 @@ export class CartComponent implements OnInit, OnDestroy {
               }
               return camera;
             });
-
           this.suggestedGears.set(filtered);
         }
       },
@@ -97,7 +91,6 @@ export class CartComponent implements OnInit, OnDestroy {
     const newQty = item.quantity + delta;
     if (newQty >= 1) {
       this.loader.start();
-      // Uses the 'rentalShifts' property from backend payload explicitly
       this.cartService.updateCartItem(item.id, newQty, item.rentalShifts || 1).subscribe({
         next: () => {
           this.processCartItemImages();
@@ -144,36 +137,11 @@ export class CartComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.loader.start();
-    const method = this.fulfillmentMethod();
-
-    // Construct payload with required fields to avoid backend 400 rejection code
-    const runtimePayload = {
-      address: localStorage.getItem('userAddress') || 'Office Pickup Standard Ground Address Block',
-      city: localStorage.getItem('userCity') || 'Default City Hub',
-      adharNumber: localStorage.getItem('userAdhar') || '000000000000', // Dynamic check hook parameters
-      fulfillmentMethod: method,
-      paymentMethod: 'cod'
-    };
-
-    // Trigger the updated service execution
-    this.cartService.checkout(runtimePayload).subscribe({
-      next: (res) => {
-        this.loader.stop();
-        if (res.success) {
-          localStorage.setItem('selectedFulfillment', method);
-          this.toastr.success("Order processed successfully!");
-          this.router.navigate(['/']);
-        } else {
-          this.toastr.error(res.message || "Checkout processing failed.");
-        }
-      },
-      error: (err) => {
-        this.loader.stop();
-        this.toastr.error(err.error?.message || "Validation dropped on missing backend payload attributes.");
-      }
-    });
+    // Save selections locally and proceed to final data entry form screen
+    localStorage.setItem('selectedFulfillment', this.fulfillmentMethod());
+    this.router.navigate(['/checkout']);
   }
+
   ngOnDestroy() {
     this.loader.stopAll();
     if (this.cartSub) {

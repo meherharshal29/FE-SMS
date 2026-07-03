@@ -20,7 +20,7 @@ interface RentalItem extends Camera {
 @Component({
   selector: 'app-rental',
   standalone: true,
-  imports: [CommonModule, DecimalPipe, RouterModule, NgxUiLoaderModule, FloatingActionsComponent],
+  imports: [CommonModule, DecimalPipe, RouterModule, NgxUiLoaderModule],
   templateUrl: './rental.html',
   styleUrl: './rental.scss'
 })

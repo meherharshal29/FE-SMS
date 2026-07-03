@@ -2,10 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { isPlatformBrowser } from '@angular/common';
 import { Observable, tap, catchError, of, interval, Subscription } from 'rxjs';
-import { environment } from '../../../../environments/environment';
 import { Injectable, inject, PLATFORM_ID, signal, computed, OnDestroy } from '@angular/core';
+import { environment } from '../../../../environments/environment';
 
-// --- Interfaces ---
 export interface AdminUser {
   id: number;
   name: string;
@@ -13,28 +12,15 @@ export interface AdminUser {
   role: 'admin';
 }
 
-/** * Matches the updated Backend Controller structure 
- * Tracks Gear Rentals and Package Bookings separately
- */
 export interface DashboardData {
   totalRevenue: number;
-  monthlyRevenue: number;         // Fixes TS2339
-  pendingPaymentRevenue: number;  // Tracks "Expected" money
+  monthlyRevenue: number;
+  pendingPaymentRevenue: number;
   totalUsers: number;
   totalGear: number;
   totalOrders: number;
-  rentals: {
-    confirmed: number;
-    delivered: number;
-    shipped: number;
-    pending: number;
-    cancelled: number;
-  };
-  bookings: {
-    confirmed: number;
-    pending: number;
-    cancelled: number;
-  };
+  rentals: any;
+  bookings: any;
 }
 
 export interface ManagedUser {
@@ -52,26 +38,29 @@ export interface ManagedUser {
   providedIn: 'root'
 })
 export class AdminService implements OnDestroy {
+
   private http = inject(HttpClient);
   private router = inject(Router);
   private platformId = inject(PLATFORM_ID);
 
   private authUrl = `${environment.apiUrl}/auth/admin`;
   private adminUrl = `${environment.apiUrl}/admin`;
+
   private pollingSub?: Subscription;
 
-  // --- Reactive State Management (Signals) ---
+  // Reactive Signals
   private _currentAdmin = signal<AdminUser | null>(null);
   private _isLoggedIn = signal<boolean>(false);
   private _dashboardStats = signal<DashboardData | null>(null);
   private _managedUsers = signal<ManagedUser[]>([]);
 
-  // --- Public Read-Only Signals ---
+  // Public Readonly Signals
   public currentAdmin = this._currentAdmin.asReadonly();
   public isLoggedIn = computed(() => this._isLoggedIn());
   public dashboardStats = this._dashboardStats.asReadonly();
   public managedUsers = this._managedUsers.asReadonly();
 
+  // Fixed: Added onlineUserCount
   public onlineUserCount = computed(() =>
     this._managedUsers().filter(u => u.isOnline).length
   );
@@ -85,52 +74,36 @@ export class AdminService implements OnDestroy {
   }
 
   private checkInitialAuth(): void {
-    if (isPlatformBrowser(this.platformId)) {
-      const token = localStorage.getItem('adminToken');
-      const savedAdmin = localStorage.getItem('adminUser');
+    if (!isPlatformBrowser(this.platformId)) return;
 
-      if (token && savedAdmin) {
-        try {
-          this._currentAdmin.set(JSON.parse(savedAdmin));
-          this._isLoggedIn.set(true);
-          this.syncAdminProfile().subscribe();
-          this.startPolling();
-        } catch (e) {
-          this.logout();
-        }
+    const token = localStorage.getItem('adminToken');
+    const savedAdmin = localStorage.getItem('adminUser');
+
+    if (token && savedAdmin) {
+      try {
+        this._currentAdmin.set(JSON.parse(savedAdmin));
+        this._isLoggedIn.set(true);
+        this.startPolling();
+        this.syncAdminProfile().subscribe();
+      } catch (e) {
+        this.clearAuth();
       }
     }
   }
 
   private startPolling(): void {
-    if (isPlatformBrowser(this.platformId) && !this.pollingSub) {
-      // Refresh analytics every 30 seconds
-      this.pollingSub = interval(30000).subscribe(() => {
-        if (this._isLoggedIn()) {
-          this.getDashboard().subscribe();
-        }
-      });
-    }
+    if (this.pollingSub) return;
+    this.pollingSub = interval(30000).subscribe(() => {
+      if (this._isLoggedIn()) this.getDashboard().subscribe();
+    });
   }
 
   private stopPolling(): void {
-    if (this.pollingSub) {
-      this.pollingSub.unsubscribe();
-      this.pollingSub = undefined;
-    }
+    this.pollingSub?.unsubscribe();
+    this.pollingSub = undefined;
   }
 
-  syncAdminProfile(): Observable<any> {
-    return this.http.get<any>(`${this.authUrl}/profile`).pipe(
-      tap(res => {
-        if (res.success) this.updateLocalAdmin(res.admin);
-      }),
-      catchError(() => {
-        this.logout();
-        return of({ success: false });
-      })
-    );
-  }
+  // ==================== AUTH METHODS ====================
 
   login(credentials: any): Observable<any> {
     return this.http.post<any>(`${this.authUrl}/login`, credentials).pipe(
@@ -138,65 +111,68 @@ export class AdminService implements OnDestroy {
         if (res.success && res.token) {
           if (isPlatformBrowser(this.platformId)) {
             localStorage.setItem('adminToken', res.token);
+            localStorage.setItem('adminUser', JSON.stringify(res.admin));
           }
-          this.updateLocalAdmin(res.admin);
+          this._currentAdmin.set(res.admin);
+          this._isLoggedIn.set(true);
           this.startPolling();
         }
       })
     );
   }
 
-  logout(): void {
-    this.stopPolling();
-
-    // Trigger backend logout to update isOnline status
-    this.http.post(`${this.adminUrl}/logout`, {}).pipe(
-      catchError(() => of(null))
-    ).subscribe();
-
-    if (isPlatformBrowser(this.platformId)) {
-      localStorage.removeItem('adminToken');
-      localStorage.removeItem('adminUser');
-    }
-
-    this._currentAdmin.set(null);
-    this._isLoggedIn.set(false);
-    this._dashboardStats.set(null);
-    this._managedUsers.set([]);
-    this.router.navigate(['/admin/login']);
-  }
-
-  getDashboard(): Observable<any> {
-    return this.http.get<any>(`${this.adminUrl}/dashboard`).pipe(
+  syncAdminProfile(): Observable<any> {
+    return this.http.get<any>(`${this.authUrl}/profile`).pipe(
       tap(res => {
-        if (res.success) {
-          this._dashboardStats.set(res.stats);
-        }
+        if (res.success && res.admin) this.updateLocalAdmin(res.admin);
       }),
       catchError(() => of({ success: false }))
     );
   }
 
-  updateOrderStatus(orderId: number, status: string): Observable<any> {
-    return this.http.put<any>(`${this.adminUrl}/order-status/${orderId}`, { status }).pipe(
+  logout(): void {
+    this.stopPolling();
+
+    this.http.post(`${this.authUrl}/logout`, {}).pipe(
+      catchError(() => of(null))
+    ).subscribe();
+
+    this.clearAuth();
+    this.router.navigate(['/']);
+  }
+
+  private clearAuth(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.removeItem('adminToken');
+      localStorage.removeItem('adminUser');
+    }
+    this._currentAdmin.set(null);
+    this._isLoggedIn.set(false);
+    this._dashboardStats.set(null);
+    this._managedUsers.set([]);
+  }
+
+  // ==================== DASHBOARD ====================
+
+  getDashboard(): Observable<any> {
+    return this.http.get<any>(`${this.adminUrl}/dashboard`).pipe(
       tap(res => {
-        // Refresh revenue and counts immediately after a status change (e.g. Delivered)
-        if (res.success) {
-          this.getDashboard().subscribe();
-        }
-      })
+        if (res.success) this._dashboardStats.set(res.stats || res.data);
+      }),
+      catchError(() => of({ success: false }))
     );
   }
+
+  // ==================== USER MANAGEMENT ====================
 
   fetchUsers(): Observable<any> {
     return this.http.get<any>(`${this.adminUrl}/users`).pipe(
       tap(res => {
         if (res.success) {
-          // Sort online users to the top
-          const processed = res.users.sort((a: ManagedUser, b: ManagedUser) =>
-            (b.isOnline === a.isOnline) ? 0 : b.isOnline ? 1 : -1
+          const sorted = (res.users || []).sort((a: ManagedUser, b: ManagedUser) =>
+            b.isOnline === a.isOnline ? 0 : b.isOnline ? 1 : -1
           );
-          this._managedUsers.set(processed);
+          this._managedUsers.set(sorted);
         }
       }),
       catchError(() => of({ success: false }))
@@ -225,7 +201,15 @@ export class AdminService implements OnDestroy {
     );
   }
 
-  private updateLocalAdmin(admin: AdminUser) {
+  // ==================== ORDER ====================
+
+  updateOrderStatus(orderId: number, status: string): Observable<any> {
+    return this.http.put<any>(`${this.adminUrl}/order-status/${orderId}`, { status }).pipe(
+      tap(() => this.getDashboard().subscribe())
+    );
+  }
+
+  private updateLocalAdmin(admin: AdminUser): void {
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem('adminUser', JSON.stringify(admin));
     }

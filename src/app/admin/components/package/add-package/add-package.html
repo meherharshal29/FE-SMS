@@ -14,14 +14,8 @@
             <div class="col-md-8">
               <mat-form-field appearance="outline" class="w-100">
                 <mat-label>Package Title</mat-label>
-                <input
-                  matInput
-                  formControlName="title"
-                  placeholder="e.g. Premium Wedding Package"
-                />
-                <mat-error *ngIf="packageForm.get('title')?.hasError('required')"
-                  >Title is required</mat-error
-                >
+                <input matInput formControlName="title" placeholder="e.g. Premium Wedding Package" />
+                <mat-error *ngIf="packageForm.get('title')?.hasError('required')">Title is required</mat-error>
               </mat-form-field>
             </div>
             <div class="col-md-4">
@@ -34,7 +28,7 @@
           </div>
 
           <div class="row">
-            <div class="col-md-12">
+            <div class="col-md-6">
               <mat-form-field appearance="outline" class="w-100">
                 <mat-label>Category</mat-label>
                 <mat-select formControlName="category">
@@ -42,7 +36,7 @@
                 </mat-select>
               </mat-form-field>
             </div>
-            <div class="col-md-12">
+            <div class="col-md-6">
               <mat-form-field appearance="outline" class="w-100">
                 <mat-label>Description</mat-label>
                 <textarea matInput formControlName="description" rows="3"></textarea>
@@ -57,10 +51,7 @@
             <mat-checkbox formControlName="includesDrone">Drone Shoot</mat-checkbox>
             <mat-checkbox formControlName="includesCandid">Candid Photography</mat-checkbox>
             <mat-checkbox formControlName="includesCinematicVideo">Cinematic Video</mat-checkbox>
-            <mat-checkbox formControlName="includesTraditionalVideo"
-              >Traditional Video</mat-checkbox
-            >
-
+            <mat-checkbox formControlName="includesTraditionalVideo">Traditional Video</mat-checkbox>
             <mat-checkbox formControlName="includesPreWedding">Pre-Wedding Shoot</mat-checkbox>
             <mat-checkbox formControlName="includesLiveStreaming">Live Streaming</mat-checkbox>
             <mat-checkbox formControlName="includesCrane">Crane/Jib</mat-checkbox>
@@ -91,19 +82,15 @@
             </div>
           </div>
 
-          <mat-form-field appearance="outline" class="w-100 mt-2">
+          <mat-form-field appearance="outline" class="w-100 mt-3">
             <mat-label>Deliverables (comma separated)</mat-label>
-            <input
-              matInput
-              formControlName="deliverablesInput"
-              placeholder="e.g. Pendrive, Hard Disk, 2 Frames"
-            />
+            <input matInput formControlName="deliverablesInput" placeholder="e.g. Pendrive, Hard Disk, 2 Frames" />
             <mat-hint>Enter items separated by commas</mat-hint>
           </mat-form-field>
 
           <mat-divider class="my-4"></mat-divider>
 
-          <h4 class="text-muted fs-6">Package Gallery</h4>
+          <h4 class="text-muted fs-6">Package Gallery (Max 10 images)</h4>
           <div class="upload-box text-center p-4 border rounded bg-light mb-3">
             <button type="button" mat-raised-button color="primary" (click)="fileInput.click()">
               <mat-icon>cloud_upload</mat-icon> Select Images
@@ -120,41 +107,19 @@
           </div>
 
           <div class="row g-2 mb-4" *ngIf="imagePreviews.length > 0">
-            <div
-              class="col-3 col-md-2 position-relative"
-              *ngFor="let img of imagePreviews; let i = index"
-            >
-              <img
-                [src]="img"
-                class="img-fluid rounded border shadow-sm"
-                style="height: 80px; width: 100%; object-fit: cover"
-              />
-              <button
-                type="button"
-                mat-mini-fab
-                color="warn"
-                class="position-absolute top-0 end-0 scale-50"
-                (click)="removeImage(i)"
-                style="transform: scale(0.6); margin: -5px -5px 0 0"
-              >
+            <div class="col-3 col-md-2 position-relative" *ngFor="let img of imagePreviews; let i = index">
+              <img [src]="img" class="img-fluid rounded border shadow-sm" style="height: 80px; width: 100%; object-fit: cover" />
+              <button type="button" mat-mini-fab color="warn" class="position-absolute top-0 end-0" 
+                      (click)="removeImage(i)" style="transform: scale(0.7); margin: -8px -8px 0 0;">
                 <mat-icon>close</mat-icon>
               </button>
             </div>
           </div>
 
           <div class="d-grid">
-            <button
-              mat-raised-button
-              color="accent"
-              type="submit"
-              [disabled]="isSubmitting || packageForm.invalid"
-              class="py-2 fs-5"
-            >
-              <mat-spinner
-                *ngIf="isSubmitting"
-                diameter="20"
-                class="d-inline-block me-2"
-              ></mat-spinner>
+            <button mat-raised-button color="accent" type="submit" 
+                    [disabled]="isSubmitting || packageForm.invalid" class="py-2 fs-5">
+              <mat-spinner *ngIf="isSubmitting" diameter="20" class="d-inline-block me-2"></mat-spinner>
               {{ isSubmitting ? 'Uploading & Creating...' : 'Create Package' }}
             </button>
           </div>

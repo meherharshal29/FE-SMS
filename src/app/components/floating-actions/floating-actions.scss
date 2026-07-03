@@ -1,3 +1,5 @@
+@use 'sass:color'; // 1. Add this at the very top
+
 $accent-color: #FFA239;
 $whatsapp-green: #25D366;
 $white: #ffffff;
@@ -60,7 +62,8 @@ $dark-surface: #15151c;
     box-shadow: 0 8px 24px rgba($whatsapp-green, 0.3);
 
     &:hover {
-        background-color: darken($whatsapp-green, 5%);
+        // 2. Updated to use the modern color.adjust syntax
+        background-color: color.adjust($whatsapp-green, $lightness: -5%);
         transform: scale(1.08) rotate(8deg); // Creative offset micro-rotation on focus
     }
 }

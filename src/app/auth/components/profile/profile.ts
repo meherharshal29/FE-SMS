@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, PLATFORM_ID, computed, signal } from '@angular/core';
-import { CommonModule, isPlatformBrowser, TitleCasePipe, DatePipe, DecimalPipe } from '@angular/common';
+import { CommonModule, isPlatformBrowser, DatePipe, TitleCasePipe } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { Order, OrderService } from '../../../services/order/order';
 import { AuthService } from '../../services/auth';
@@ -32,23 +32,26 @@ export class ProfileComponent implements OnInit {
   private router = inject(Router);
   private platformId = inject(PLATFORM_ID);
 
-  // --- Reactive State ---
+  // Reactive State
   user = computed(() => this.authService.currentUser() as User | null);
   orders = signal<Order[]>([]);
   bookings = signal<Booking[]>([]);
   isLoading = signal<boolean>(true);
 
-  // --- Derived Stats ---
+  // Order Modal
+  selectedOrder = signal<Order | null>(null);
+  isOrderModalOpen = signal<boolean>(false);
+
+  // Live IST Clock
+  currentIST = signal<string>('');
+
+  // Derived Stats
   confirmedRentalsCount = computed(() =>
-    this.orders().filter(o =>
-      ['confirmed', 'shipped', 'delivered'].includes(o.status.toLowerCase())
-    ).length
+    this.orders().filter(o => ['confirmed', 'shipped', 'delivered'].includes(o.status.toLowerCase())).length
   );
 
   confirmedShootsCount = computed(() =>
-    this.bookings().filter(b =>
-      ['confirmed', 'completed', 'delivered'].includes(b.status.toLowerCase())
-    ).length
+    this.bookings().filter(b => ['confirmed', 'completed', 'delivered'].includes(b.status.toLowerCase())).length
   );
 
   totalExpenditure = computed(() => {
@@ -66,14 +69,36 @@ export class ProfileComponent implements OnInit {
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
       this.loadDashboardData();
+      this.startLiveClock();
     }
+  }
+
+  private startLiveClock(): void {
+    this.updateISTTime();
+    setInterval(() => this.updateISTTime(), 60000); // Update every minute
+  }
+
+  private updateISTTime(): void {
+    const now = new Date();
+    this.currentIST.set(
+      now.toLocaleString('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        weekday: 'short',
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+      })
+    );
   }
 
   loadDashboardData(): void {
     this.isLoading.set(true);
     this.authService.syncProfile().subscribe({
       next: (res) => {
-        if (res && res.success) {
+        if (res?.success) {
           this.fetchUserOrders();
           this.fetchUserBookings();
         } else {
@@ -89,10 +114,7 @@ export class ProfileComponent implements OnInit {
 
   fetchUserOrders(): void {
     this.orderService.getMyOrders().subscribe({
-      next: (data) => {
-        // Data Normalization
-        this.orders.set(Array.isArray(data) ? data : []);
-      },
+      next: (data) => this.orders.set(Array.isArray(data) ? data : []),
       error: () => this.toast.error('Could not load gear rentals')
     });
   }
@@ -100,13 +122,60 @@ export class ProfileComponent implements OnInit {
   fetchUserBookings(): void {
     this.bookingService.getMyBookings().subscribe({
       next: (res) => {
-        // Data Normalization from paginated response or direct array
         const shoots = res?.data || (Array.isArray(res) ? res : []);
         this.bookings.set(shoots);
         this.isLoading.set(false);
       },
       error: () => this.isLoading.set(false)
     });
+  }
+
+  // Order Modal Methods
+  viewOrderDetails(order: Order): void {
+    this.selectedOrder.set(order);
+    this.isOrderModalOpen.set(true);
+  }
+
+  closeOrderModal(): void {
+    this.isOrderModalOpen.set(false);
+    this.selectedOrder.set(null);
+  }
+
+  cancelOrder(orderId: number): void {
+    if (!confirm('Are you sure you want to cancel this order?')) return;
+
+    this.orderService.cancelOrder(orderId).subscribe({
+      next: (res) => {
+        if (res.success) {
+          this.toast.success('Order cancelled successfully');
+          this.fetchUserOrders();
+          this.closeOrderModal();
+        }
+      },
+      error: (err) => this.toast.error(err?.error?.message || 'Failed to cancel order')
+    });
+  }
+
+  // Time Helpers
+  formatIST(dateStr: string | null, format: string = 'medium'): string {
+    if (!dateStr) return 'N/A';
+    return new DatePipe('en-IN').transform(dateStr, format, 'Asia/Kolkata') || 'N/A';
+  }
+
+  getTimeElapsed(startDate: string | null): string {
+    if (!startDate) return '';
+    const start = new Date(startDate);
+    const now = new Date();
+    const diffMs = now.getTime() - start.getTime();
+
+    const hours = Math.floor(diffMs / (1000 * 60 * 60));
+    const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+
+    if (hours >= 24) {
+      const days = Math.floor(hours / 24);
+      return `${days}d ${hours % 24}h ago`;
+    }
+    return `${hours}h ${minutes}m ago`;
   }
 
   getInitials(): string {
@@ -118,24 +187,19 @@ export class ProfileComponent implements OnInit {
       : (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   }
 
-  /**
-   * UI HELPER: Maps status strings to CSS classes
-   * Fixes ngtsc(2345) by allowing undefined
-   */
   getStatusClass(status: string | undefined): string {
     if (!status) return 'status-default';
-
     const s = status.toLowerCase();
     const map: Record<string, string> = {
       'pending': 'status-pending',
       'confirmed': 'status-confirmed',
       'completed': 'status-confirmed',
-      'delivered': 'status-delivered', // Updated for new badge style
+      'delivered': 'status-delivered',
       'shipped': 'status-shipped',
       'cancelled': 'status-cancelled',
-      'cancel': 'status-cancelled'
+      'cancel': 'status-cancelled',
+      'returned': 'status-cancelled'
     };
-
     return map[s] || 'status-default';
   }
 

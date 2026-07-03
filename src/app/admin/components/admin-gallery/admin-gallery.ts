@@ -1,143 +1,134 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
 import { SelectionModel } from '@angular/cdk/collections';
-
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTableDataSource } from '@angular/material/table';
 import { MaterialModule } from '../../../shared/material/material-module';
-
-export interface GalleryItem {
-  id: number;
-  url: string;
-  thumbnailUrl?: string;
-  mediaType: 'photo' | 'video' | 'reel';
-  title: string;
-  category: string;
-}
+import { GalleryItem, GalleryService } from '../../services/gallery/gallery';
 
 @Component({
   selector: 'app-admin-gallery',
   standalone: true,
-  imports: [
-    CommonModule, FormsModule, MaterialModule
-  ],
+  imports: [CommonModule, FormsModule, MaterialModule],
   templateUrl: './admin-gallery.html',
   styleUrl: './admin-gallery.scss'
 })
 export class AdminGalleryComponent implements OnInit {
-  private http = inject(HttpClient);
+  private galleryService = inject(GalleryService);
   private snackBar = inject(MatSnackBar);
-  private readonly API_BASE = 'http://localhost:5000/api/gallery';
+  private cdr = inject(ChangeDetectorRef);
 
-  // --- Common State ---
   loading = false;
   dataSource = new MatTableDataSource<GalleryItem>([]);
   selection = new SelectionModel<GalleryItem>(true, []);
   displayedColumns = ['select', 'preview', 'type', 'title', 'category', 'actions'];
 
-  // --- Photo Upload State ---
+  // Dynamic Photo States
   photoFiles: File[] = [];
   photoPreviews: string[] = [];
-  photoTitles: string[] = ['', '', '', ''];
-  photoCats: string[] = ['Fashion', 'Fashion', 'Fashion', 'Fashion'];
+  photoTitles: string[] = [];
+  photoCats: string[] = [];
 
-  // --- Video Upload State ---
+  // Dynamic Video States
   videoFiles: File[] = [];
-  videoTitles: string[] = ['', ''];
-  videoCats: string[] = ['Cinematography', 'Cinematography'];
-  isReel: string[] = ['false', 'false'];
+  videoTitles: string[] = [];
+  videoCats: string[] = [];
+  isReel: string[] = [];
 
-  ngOnInit() { this.loadGallery(); }
+  ngOnInit() {
+    this.loadGallery();
+  }
 
   loadGallery() {
-    this.http.get<any>(this.API_BASE).subscribe({
-      next: (res) => this.dataSource.data = res.data || res,
-      error: () => this.showNotif('Error loading gallery items', 'error')
+    this.galleryService.getGallery().subscribe({
+      next: (data) => {
+        this.dataSource.data = data;
+        this.cdr.detectChanges();
+      },
+      error: () => this.showNotif('Error loading gallery', 'error')
     });
   }
 
-  // --- Photo Handling ---
-  onPhotoSelect(event: any) {
+  async onPhotoSelect(event: any) {
     const files = event.target.files;
-    if (files) {
-      // FIX: Explicitly cast as File[] to solve TS2322
-      this.photoFiles = (Array.from(files) as File[]).slice(0, 4);
-      this.photoPreviews = [];
+    if (!files?.length) return;
 
-      this.photoFiles.forEach((file, i) => {
+    const selectedFiles = Array.from(files).slice(0, 4) as File[];
+    const previewPromises = selectedFiles.map(file =>
+      new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = (e: any) => this.photoPreviews[i] = e.target.result;
+        reader.onload = (e: any) => resolve(e.target.result);
+        reader.onerror = reject;
         reader.readAsDataURL(file);
-      });
+      })
+    );
+
+    try {
+      this.photoPreviews = await Promise.all(previewPromises);
+      this.photoFiles = selectedFiles;
+      this.photoTitles = selectedFiles.map(() => '');
+      this.photoCats = selectedFiles.map(() => 'Wedding');
+      this.cdr.detectChanges();
+    } catch (error) {
+      this.showNotif('Failed to load previews', 'error');
     }
   }
 
+  onVideoSelect(event: any) {
+    const files = event.target.files;
+    if (!files?.length) return;
+
+    this.videoFiles = Array.from(files).slice(0, 2) as File[];
+    this.videoTitles = this.videoFiles.map(() => '');
+    this.videoCats = this.videoFiles.map(() => 'Cinematography');
+    this.isReel = this.videoFiles.map(() => 'false');
+    this.cdr.detectChanges();
+  }
+
   submitPhotos() {
-    if (this.photoFiles.length === 0) return;
+    if (!this.photoFiles.length) return;
     this.loading = true;
-    const fd = new FormData();
+    this.cdr.detectChanges();
 
-    this.photoFiles.forEach(f => fd.append('photos', f));
-    this.photoFiles.forEach((_, i) => {
-      fd.append('titles', this.photoTitles[i] || 'Untitled Photo');
-      fd.append('categories', this.photoCats[i] || 'General');
-    });
-
-    this.http.post(`${this.API_BASE}/upload-photos`, fd).subscribe({
+    this.galleryService.uploadPhotos(this.photoFiles, this.photoTitles, this.photoCats).subscribe({
       next: () => {
-        this.showNotif('Photos Uploaded Successfully!');
+        this.showNotif('Photos uploaded successfully!');
         this.resetPhotos();
         this.loadGallery();
       },
       error: () => {
-        this.showNotif('Photo Upload Failed', 'error');
+        this.showNotif('Upload failed', 'error');
         this.loading = false;
+        this.cdr.detectChanges();
       }
     });
   }
 
-  // --- Video Handling ---
-  onVideoSelect(event: any) {
-    const files = event.target.files;
-    if (files) {
-      // FIX: Explicitly cast as File[] to solve TS2322
-      this.videoFiles = (Array.from(files) as File[]).slice(0, 2);
-    }
-  }
-
   submitVideos() {
-    if (this.videoFiles.length === 0) return;
+    if (!this.videoFiles.length) return;
     this.loading = true;
-    const fd = new FormData();
+    this.cdr.detectChanges();
 
-    this.videoFiles.forEach(f => fd.append('videos', f));
-    this.videoFiles.forEach((_, i) => {
-      fd.append('titles', this.videoTitles[i] || 'Untitled Video');
-      fd.append('categories', this.videoCats[i] || 'Cinematography');
-      fd.append('isReel', this.isReel[i]);
-    });
-
-    this.http.post(`${this.API_BASE}/upload-videos`, fd).subscribe({
+    this.galleryService.uploadVideos(this.videoFiles, this.videoTitles, this.videoCats, this.isReel).subscribe({
       next: () => {
-        this.showNotif('Videos/Reels Uploaded!');
+        this.showNotif('Videos/Reels uploaded successfully!');
         this.resetVideos();
         this.loadGallery();
       },
       error: () => {
-        this.showNotif('Video Upload Failed', 'error');
+        this.showNotif('Upload failed', 'error');
         this.loading = false;
+        this.cdr.detectChanges();
       }
     });
   }
 
-  // --- Management Logic ---
   deleteSingle(id: number) {
-    if (confirm('Are you sure you want to delete this item?')) {
-      this.http.delete(`${this.API_BASE}/${id}`).subscribe({
+    if (confirm('Delete this item?')) {
+      this.galleryService.deleteItem(id).subscribe({
         next: () => {
-          this.showNotif('Item deleted');
+          this.showNotif('Deleted successfully');
           this.loadGallery();
         }
       });
@@ -145,11 +136,11 @@ export class AdminGalleryComponent implements OnInit {
   }
 
   deleteBulk() {
-    const ids = this.selection.selected.map(s => s.id);
-    if (confirm(`Delete ${ids.length} items permanently?`)) {
-      this.http.post(`${this.API_BASE}/bulk-delete`, { ids }).subscribe({
+    const ids = this.selection.selected.map(item => item.id);
+    if (confirm(`Delete ${ids.length} items?`)) {
+      this.galleryService.bulkDelete(ids).subscribe({
         next: () => {
-          this.showNotif(`${ids.length} items removed`);
+          this.showNotif('Items deleted');
           this.selection.clear();
           this.loadGallery();
         }
@@ -157,24 +148,28 @@ export class AdminGalleryComponent implements OnInit {
     }
   }
 
-  // --- Helpers ---
   private resetPhotos() {
     this.photoFiles = [];
     this.photoPreviews = [];
-    this.photoTitles = ['', '', '', ''];
+    this.photoTitles = [];
+    this.photoCats = [];
     this.loading = false;
+    this.cdr.detectChanges();
   }
 
   private resetVideos() {
     this.videoFiles = [];
-    this.videoTitles = ['', ''];
+    this.videoTitles = [];
+    this.videoCats = [];
+    this.isReel = [];
     this.loading = false;
+    this.cdr.detectChanges();
   }
 
-  private showNotif(m: string, t: 'success' | 'error' = 'success') {
-    this.snackBar.open(m, 'Close', {
+  private showNotif(message: string, type: 'success' | 'error' = 'success') {
+    this.snackBar.open(message, 'Close', {
       duration: 3000,
-      panelClass: t === 'success' ? ['bg-success', 'text-white'] : ['bg-danger', 'text-white']
+      panelClass: type === 'success' ? 'success-snack' : 'error-snack'
     });
   }
 

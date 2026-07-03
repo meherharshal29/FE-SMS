@@ -20,8 +20,8 @@ export class AdminLoginComponent {
   private loader = inject(NgxUiLoaderService);
 
   // Form Signals
-  email = signal<string>('admin@smartmedia.com');
-  password = signal<string>('Admin@123');
+  email = signal<string>('');
+  password = signal<string>('');
   showPassword = signal<boolean>(false);
   isLoading = signal<boolean>(false);
 

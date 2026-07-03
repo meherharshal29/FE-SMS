@@ -12,14 +12,7 @@ import { LoaderComponent } from "../loader/loader";
 @Component({
   selector: 'app-checkout',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    RouterModule,
-    NgxUiLoaderModule,
-    Footer,
-    LoaderComponent
-  ],
+  imports: [CommonModule, FormsModule, RouterModule, NgxUiLoaderModule, Footer, LoaderComponent],
   templateUrl: './checkout.html',
   styleUrls: ['./checkout.scss']
 })
@@ -30,23 +23,16 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   private toast = inject(ToastrService);
   private loader = inject(NgxUiLoaderService);
 
-  // --- Form Signals ---
   address = signal('');
   city = signal('');
   adharNo = signal('');
   paymentMethod = signal<'upi' | 'card' | 'net_banking' | 'cod'>('cod');
 
-  // --- State Signals ---
   cartItems = signal<any[]>([]);
   cartSubtotal = signal<number>(0);
-
-  // Fulfillment method synced from local storage context
   fulfillmentMethod = signal<'pickup' | 'delivery'>('pickup');
 
-  // Computed delivery pricing metrics
   deliveryCharge = computed(() => this.fulfillmentMethod() === 'delivery' ? 100 : 0);
-
-  // Auto-calculated grand final amount due
   totalAmount = computed(() => this.cartSubtotal() + this.deliveryCharge());
 
   ngOnInit() {
@@ -55,9 +41,6 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     this.loadUserSuggestions();
   }
 
-  /**
-   * Reads validation state choices saved from the cart view process
-   */
   private detectFulfillmentPreference() {
     const savedMethod = localStorage.getItem('selectedFulfillment');
     if (savedMethod === 'delivery' || savedMethod === 'pickup') {
@@ -65,9 +48,6 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     }
   }
 
-  /**
-   * Fetches the user's previously saved profiles
-   */
   loadUserSuggestions() {
     this.orderService.getSuggestions().subscribe({
       next: (res) => {
@@ -81,17 +61,14 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     });
   }
 
-  /**
-   * Loads active item rows contained within the checkout bounds
-   */
   loadCheckoutData() {
     this.cartService.getUserCart().subscribe({
       next: (res) => {
         if (res.success) {
-          this.cartItems.set(res.data);
-          this.cartSubtotal.set(res.cartSubtotal);
+          this.cartItems.set(res.data || []);
+          this.cartSubtotal.set(this.cartService.cartSubtotal());
 
-          if (res.data.length === 0) {
+          if (!res.data || res.data.length === 0) {
             this.toast.info('Your cart is empty');
             this.router.navigate(['/rental-all-item']);
           }
@@ -101,43 +78,28 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     });
   }
 
-  /**
-   * Direct manual toggle configuration if a client prefers changes directly inside checkout
-   */
   changeFulfillmentMethod(method: 'pickup' | 'delivery') {
     this.fulfillmentMethod.set(method);
     localStorage.setItem('selectedFulfillment', method);
   }
 
-  /**
-   * Performs form verification checks and transfers order payloads
-   */
   confirmAndPay() {
-    // 1. Validate Aadhaar Identification Field
-    if (!this.adharNo() || !this.adharNo().trim()) {
+    const identificationValue = this.adharNo().trim();
+
+    if (!identificationValue) {
       this.toast.warning('Aadhaar Card Number is required');
       return;
     }
-    if (this.adharNo().trim().length !== 12 || !/^\d+$/.test(this.adharNo().trim())) {
-      this.toast.warning('Please enter a valid 12-digit Aadhaar identification card string');
+    if (identificationValue.length !== 12 || !/^\d+$/.test(identificationValue)) {
+      this.toast.warning('Please enter a valid 12-digit Aadhaar identification number');
       return;
     }
-
-    // 2. Validate City Field
-    if (!this.city() || !this.city().trim()) {
+    if (!this.city().trim()) {
       this.toast.warning('City selection field is required');
       return;
     }
-
-    // 3. Validate Address Field
-    if (!this.address() || !this.address().trim()) {
-      this.toast.warning('Please provide a complete destination or billing address profile');
-      return;
-    }
-
-    // 4. Validate Payment Method Selection
-    if (!this.paymentMethod()) {
-      this.toast.warning('Please select a secure payment mode to proceed');
+    if (!this.address().trim()) {
+      this.toast.warning('Please provide a complete destination address profile');
       return;
     }
 
@@ -146,8 +108,8 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     const checkoutPayload = {
       address: this.address().trim(),
       city: this.city().trim(),
-      adharNumber: this.adharNo().trim(), // Explicit parameter matching for backend schema properties
-      adharNo: this.adharNo().trim(),
+      adharNumber: identificationValue,
+      adharNo: identificationValue,
       paymentMethod: this.paymentMethod(),
       fulfillmentMethod: this.fulfillmentMethod(),
       deliveryCharge: this.deliveryCharge()
@@ -158,18 +120,18 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         this.loader.stop();
         if (res.success) {
           const successMsg = this.paymentMethod() === 'cod'
-            ? 'Order placed! Please ensure payment is ready at handover checkpoint.'
-            : 'Rental confirmed! Your shift reservation assignment is successful.';
+            ? 'Order placed successfully! Cash on delivery assignment confirmed.'
+            : 'Rental transaction completed successfully!';
 
           this.toast.success(successMsg);
-          localStorage.removeItem('selectedFulfillment'); // Clean transactional cache safely
+          localStorage.removeItem('selectedFulfillment');
+          this.cartService.clearCartSignal(); // Clear internal layout models
           this.router.navigate(['/order-history']);
         }
       },
       error: (err) => {
         this.loader.stop();
-        const errorMsg = err.error?.message || 'Transaction processing failed. Please verify credentials.';
-        this.toast.error(errorMsg);
+        this.toast.error(err.error?.message || 'Transaction processing failed.');
       }
     });
   }

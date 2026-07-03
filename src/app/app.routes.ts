@@ -1,19 +1,28 @@
 import { Routes } from '@angular/router';
-import { RentalDetailsComponent } from './components/rental-details/rental-details';
-import { authGuard } from './guard/auth-guard';
-import { RentalAllItemsComponent } from './components/rental-all-items/rental-all-items';
-import { CartComponent } from './components/cart/cart';
-import { WeddingPackage } from './components/wedding-package/wedding-package';
-import { WeddingPackageDetails } from './components/wedding-package-details/wedding-package-details';
+
+// Public Components
 import { HomeComponent } from './components/home/home';
 import { AboutComponent } from './components/about/about';
+import { LiveComponent } from './components/live/live';
+import { RentalAllItemsComponent } from './components/rental-all-items/rental-all-items';
+import { RentalDetailsComponent } from './components/rental-details/rental-details';
+import { WeddingPackage } from './components/wedding-package/wedding-package';
+import { WeddingPackageDetails } from './components/wedding-package-details/wedding-package-details';
 import { StudioGalleryComponent } from './components/studio-gallary/studio-gallary';
+
+// Protected Components
+import { CartComponent } from './components/cart/cart';
 import { CheckoutComponent } from './components/checkout/checkout';
 import { BookShootComponent } from './components/book-shoot/book-shoot';
-import { LiveComponent } from './components/live/live';
+
+// 404 Page
+
+// Guards
+import { authGuard } from './guard/auth-guard';
+import { PageNotFound } from './components/page-not-found/page-not-found';
 
 export const routes: Routes = [
-    // Public Routes
+    // ==================== PUBLIC ROUTES ====================
     {
         path: '',
         component: HomeComponent,
@@ -28,7 +37,6 @@ export const routes: Routes = [
         path: 'live',
         component: LiveComponent,
         title: 'SMS | Live'
-
     },
     {
         path: 'rental-all-item',
@@ -56,23 +64,17 @@ export const routes: Routes = [
         title: 'SMS | Package Details'
     },
     {
-        path: 'gallery',
+        path: 'studio',
         component: StudioGalleryComponent,
-        title: 'SMS | Gallery'
+        title: 'SMS | Studio Gallery'
     },
 
-    // Protected Routes
+    // ==================== PROTECTED ROUTES ====================
     {
         path: 'cart',
         component: CartComponent,
         title: 'SMS | Shopping Cart',
         canActivate: [authGuard]
-    },
-    {
-        path: 'rental-details/:id',
-        component: RentalDetailsComponent,
-        title: 'SMS | Rental Details',
-        // canActivate: [authGuard]
     },
     {
         path: 'checkout',
@@ -87,7 +89,7 @@ export const routes: Routes = [
         canActivate: [authGuard]
     },
 
-    // Authentication Module
+    // ==================== AUTHENTICATION ====================
     {
         path: 'auth',
         title: 'SMS | Authentication',
@@ -95,17 +97,10 @@ export const routes: Routes = [
             import('./auth/auth-module').then(m => m.AuthModule)
     },
 
-    // Admin Module
-    {
-        path: 'admin',
-        title: 'SMS | Admin Dashboard',
-        loadChildren: () =>
-            import('./admin/admin-module').then(m => m.AdminModule)
-    },
-
-    // Wildcard Route
+    // ==================== 404 - PAGE NOT FOUND ====================
     {
         path: '**',
-        redirectTo: ''
+        component: PageNotFound,
+        title: 'SMS | Page Not Found'
     }
 ];

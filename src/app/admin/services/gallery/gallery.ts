@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 
@@ -17,55 +17,55 @@ export class GalleryService {
   private http = inject(HttpClient);
   private readonly API_URL = `${environment.apiUrl}/gallery`;
 
-  /**
-   * Fetch all items from the database
-   */
-  getGallery(): Observable<GalleryItem[]> {
-    return this.http.get<{ success: boolean; data: GalleryItem[] }>(this.API_URL).pipe(
-      map(res => res.success ? res.data : [])
-    );
+  private getAuthHeaders(): HttpHeaders {
+    const token = localStorage.getItem('token');
+    return new HttpHeaders({
+      'Authorization': token ? `Bearer ${token}` : '',
+    });
   }
 
-  /**
-   * Upload Photos (Key: photos)
-   * Max 4 images allowed by backend
-   */
+  getGallery(): Observable<GalleryItem[]> {
+    return this.http.get<{ success: boolean; data: GalleryItem[] }>(this.API_URL, {
+      headers: this.getAuthHeaders()
+    }).pipe(map(res => res.success ? res.data : []));
+  }
+
   uploadPhotos(files: File[], titles: string[], categories: string[]): Observable<any> {
     const formData = new FormData();
+    files.forEach((file, index) => {
+      formData.append('photos[]', file);
+      formData.append('titles[]', titles[index] || 'Untitled Photo');
+      formData.append('categories[]', categories[index] || 'General');
+    });
 
-    files.forEach(file => formData.append('photos', file));
-    titles.forEach(title => formData.append('titles', title));
-    categories.forEach(cat => formData.append('categories', cat));
-
-    return this.http.post(`${this.API_URL}/upload-photos`, formData);
+    return this.http.post(`${this.API_URL}/upload-photos`, formData, {
+      headers: this.getAuthHeaders()
+    });
   }
 
-  /**
-   * Upload Videos or Reels (Key: videos)
-   * @param isReelArray Array of strings ('true' or 'false')
-   */
-  uploadVideos(files: File[], titles: string[], categories: string[], isReelArray: string[]): Observable<any> {
+  uploadVideos(files: File[], titles: string[], categories: string[], isReel: string[]): Observable<any> {
     const formData = new FormData();
+    files.forEach((file, index) => {
+      formData.append('videos[]', file);
+      formData.append('titles[]', titles[index] || 'Untitled Video');
+      formData.append('categories[]', categories[index] || 'Cinematography');
+      formData.append('isReel[]', isReel[index] || 'false');
+    });
 
-    files.forEach(file => formData.append('videos', file));
-    titles.forEach(title => formData.append('titles', title));
-    categories.forEach(cat => formData.append('categories', cat));
-    isReelArray.forEach(val => formData.append('isReel', val));
-
-    return this.http.post(`${this.API_URL}/upload-videos`, formData);
+    return this.http.post(`${this.API_URL}/upload-videos`, formData, {
+      headers: this.getAuthHeaders()
+    });
   }
 
-  /**
-   * Delete single item
-   */
   deleteItem(id: number): Observable<any> {
-    return this.http.delete(`${this.API_URL}/${id}`);
+    return this.http.delete(`${this.API_URL}/delete/${id}`, {
+      headers: this.getAuthHeaders()
+    });
   }
 
-  /**
-   * Bulk Delete items
-   */
-  deleteMultiple(ids: number[]): Observable<any> {
-    return this.http.post(`${this.API_URL}/bulk-delete`, { ids });
+  bulkDelete(ids: number[]): Observable<any> {
+    return this.http.post(`${this.API_URL}/bulk-delete`, { ids }, {
+      headers: this.getAuthHeaders()
+    });
   }
 }
