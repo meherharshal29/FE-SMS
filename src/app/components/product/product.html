@@ -5,28 +5,39 @@
         <span class="sub-title text-uppercase fw-bold">Service Categories</span>
         <h2 class="main-title fw-bold m-0">Professional Media Solutions</h2>
       </div>
-      <div class="col-4 col-md-4 text-end">
-        <a routerLink="/rentals" class="shop-all-link">
-          <span class="d-none d-sm-inline">View All Services →</span>
-          <span class="d-inline d-sm-none">All →</span>
-        </a>
-      </div>
     </div>
 
     <div class="carousel-track">
       @for (item of collections(); track item.title) {
         <div class="carousel-item-card">
           <a
-            [routerLink]="item.link"
+            [routerLink]="item.comingSoon ? null : item.link"
             class="collection-card d-block rounded-1 overflow-hidden position-relative shadow-sm text-decoration-none"
+            [class.is-locked]="item.comingSoon"
+            (click)="item.comingSoon && $event.preventDefault()"
+            [attr.aria-disabled]="item.comingSoon ? true : null"
+            [attr.tabindex]="item.comingSoon ? -1 : null"
           >
+            @if (item.comingSoon) {
+              <span class="coming-soon-badge">
+                <span class="dot"></span>
+                Coming Soon
+              </span>
+            }
+
             <div class="card-img-wrapper">
               <img [src]="item.image" [alt]="item.title" class="img-fluid" />
               <div class="gradient-overlay"></div>
+              @if (item.comingSoon) {
+                <div class="locked-overlay"></div>
+              }
             </div>
 
             <div class="card-content text-center text-white p-4">
               <h4 class="fw-bold m-0">{{ item.title }}</h4>
+              @if (item.comingSoon) {
+                <span class="coming-soon-subtext">Launching Soon</span>
+              }
             </div>
           </a>
         </div>

@@ -11,23 +11,21 @@ export class LoaderService {
 
     private intervalId: any;
 
-    // 1. Start the 0-95% Counter (Waiting for API)
+    // 1. Start the 0-95% Counter (Waiting for API response)
     start() {
         this.reset();
         this.isLoading.set(true);
 
-        if (this.intervalId) clearInterval(this.intervalId);
-
         this.intervalId = setInterval(() => {
             this.progress.update(current => {
-                // Stop at 95% and wait for the API to finish
+                // Hold at 95% until explicitly completed by the API call
                 if (current >= 95) return 95;
 
-                // Fast start, slow end logic
-                const increment = current < 50 ? 2 : (current < 80 ? 0.5 : 0.2);
-                return current + increment;
+                // Fast start, slow end easing logic
+                const increment = current < 50 ? 4 : (current < 80 ? 1 : 0.3);
+                return parseFloat((current + increment).toFixed(1));
             });
-        }, 40);
+        }, 30);
     }
 
     // 2. Smoothly Count the rest of the way (95% -> 100%)
@@ -35,24 +33,28 @@ export class LoaderService {
         if (this.intervalId) clearInterval(this.intervalId);
 
         return new Promise((resolve) => {
-            const finishInterval = setInterval(() => {
+            // Fast interval updates (15ms) for a snappy finish look
+            this.intervalId = setInterval(() => {
                 this.progress.update(current => {
-
-                    // Stop when we reach 100
                     if (current >= 100) {
-                        clearInterval(finishInterval);
-                        resolve(); // Tell the component we are done!
+                        clearInterval(this.intervalId);
+                        this.isSuccess.set(true);
+
+                        // Give the user a brief moment (400ms) to see 100% success state before completing
+                        setTimeout(() => {
+                            resolve();
+                        }, 1000);
+
                         return 100;
                     }
 
-                    // Count up quickly to finish
                     return current + 2;
                 });
-            }, 40); // Very fast updates (10ms) for smooth finish
+            }, 15);
         });
     }
 
-    // 3. Reset everything
+    // 3. Reset everything back to baseline states
     reset() {
         this.isLoading.set(false);
         this.progress.set(0);

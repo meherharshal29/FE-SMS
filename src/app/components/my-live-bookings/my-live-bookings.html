@@ -1,0 +1,137 @@
+<div class="bookings-page">
+  <div class="container py-5">
+    <!-- Header Controls Context -->
+    <div
+      class="bookings-header d-flex flex-wrap gap-3 align-items-center justify-content-between mt-5 mb-4"
+    >
+      <div>
+        <span class="bookings-header__eyebrow">Customer Portal</span>
+        <h2 class="bookings-header__title">My Live Bookings</h2>
+      </div>
+      <button class="btn-browse" routerLink="/live-packages">
+        <mat-icon>apps</mat-icon>
+        Browse Live Packages
+      </button>
+    </div>
+
+    <!-- Error Alert Framework Notifications -->
+    <div class="alert-bookings mb-4" *ngIf="error">
+      <mat-icon>error</mat-icon>
+      <span>{{ error }}</span>
+    </div>
+
+    <!-- Dynamic Content Workspaces -->
+    <div class="row g-4" *ngIf="!isLoading">
+      <!-- Empty State Fallback View Framework -->
+      <div class="col-12 text-center py-5 empty-state-container" *ngIf="bookings.length === 0">
+        <div class="empty-state-icon-wrapper mb-3 mx-auto">
+          <mat-icon>event_busy</mat-icon>
+        </div>
+        <h4>No Live Bookings Found</h4>
+        <p class="text-muted mx-auto" style="max-width: 400px">
+          You haven't scheduled or confirmed any real-time media live production configurations yet.
+        </p>
+        <button class="btn-confirm mt-2" routerLink="/live-packages">
+          <span>Explore Live Packages</span>
+          <mat-icon>arrow_forward</mat-icon>
+        </button>
+      </div>
+
+      <!-- Data Core Repeat Iteration Cards Block -->
+      <ng-container *ngIf="bookings.length > 0">
+        <div class="col-12" *ngFor="let booking of bookings; trackBy: trackByBooking">
+          <div class="booking-item-card">
+            <div class="card-body p-4">
+              <div class="row g-4 align-items-center">
+                <!-- Package Media Workspace Thumbnail Profile Section -->
+                <div class="col-md-3 col-lg-2">
+                  <div class="booking-item-card__media-wrapper">
+                    <img
+                      [src]="
+                        booking.image ||
+                        booking.packageImage ||
+                        'assets/images/placeholder-live.jpg'
+                      "
+                      class="booking-item-card__img"
+                      [alt]="booking.packageName || booking.name"
+                      loading="lazy"
+                    />
+                    <span class="booking-item-card__media-tag">
+                      <span class="booking-item-card__media-dot"></span> LIVE
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Central Content Operational Values Mapping Grid -->
+                <div class="col-md-5 col-lg-6">
+                  <div class="d-flex flex-column gap-2">
+                    <h4 class="booking-item-card__title mb-0">
+                      {{ booking.packageName || booking.name }}
+                    </h4>
+
+                    <div
+                      class="booking-item-card__date-badge d-inline-flex align-items-center gap-2"
+                    >
+                      <mat-icon>calendar_today</mat-icon>
+                      <span>{{ formatDate(booking.bookingDate) }}</span>
+                    </div>
+
+                    <div class="booking-item-card__location-block mt-1 d-flex flex-column gap-1">
+                      <div class="d-flex align-items-center gap-2 text-muted fs-7">
+                        <mat-icon class="icon-marker">location_on</mat-icon>
+                        <span class="text-truncate">{{ booking.address }}</span>
+                      </div>
+                      <div class="d-flex align-items-center gap-2 text-muted fs-7 ps-4">
+                        <span
+                          >City: <strong>{{ booking.city }}</strong></span
+                        >
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Pricing / Workflow Status Context Badges Section -->
+                <div
+                  class="col-md-4 col-lg-4 text-md-end d-flex flex-column align-items-md-end justify-content-between gap-3"
+                >
+                  <div class="status-pill-container">
+                    <span
+                      class="status-pill"
+                      [ngClass]="'status-pill--' + (booking.status | lowercase)"
+                    >
+                      <span class="status-pill__dot"></span>
+                      {{ booking.status | titlecase }}
+                    </span>
+                  </div>
+
+                  <div class="d-flex flex-column gap-1">
+                    <h3 class="booking-item-card__price mb-0">₹{{ booking.totalPrice }}</h3>
+                    <div
+                      class="payment-method-tag d-inline-flex align-items-center justify-content-md-end gap-1"
+                    >
+                      <mat-icon>credit_card</mat-icon>
+                      <span
+                        >Payment: <strong>{{ booking.paymentMethod | uppercase }}</strong></span
+                      >
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Collapsible Internal Optional Customer Remarks Trackers -->
+              <div *ngIf="booking.notes" class="booking-item-card__notes-section mt-4 pt-3">
+                <div class="d-flex align-items-start gap-2">
+                  <mat-icon class="notes-icon text-muted">sticky_note_2</mat-icon>
+                  <div class="fs-7">
+                    <strong class="text-light">Special Requirements Notes:</strong>
+                    <p class="text-muted mt-1 mb-0 italicized-notes">"{{ booking.notes }}"</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+</div>

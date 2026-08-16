@@ -3,8 +3,6 @@ import { inject, Injectable } from '@angular/core';
 import { Observable, map, catchError, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
-// --- Interfaces ---
-
 export interface CameraSpecifications {
     resolution?: string;
     sensorType?: string;
@@ -57,31 +55,29 @@ interface ApiResponse<T> {
 })
 export class CameraService {
     private http = inject(HttpClient);
+
     private readonly apiUrl: string;
     private readonly categoryUrl: string;
     private readonly backendUrl: string;
 
     constructor() {
-        // 👇 FAILSAFE OVERRIDE: Agar configuration links missing ho toh direct live environment subfolder map lag jayega
+        // Base URLs with fallback and typo protection
         let baseApi = environment.apiUrl || 'https://smartmedialivesolution.com/sms-api/api';
         let baseServer = environment.serverUrl || 'https://smartmedialivesolution.com/sms-api/';
 
-        // Strict filters targeting typos
-        if (!baseApi.includes('/sms-api/') || baseApi.includes('smartmediasolution.com/')) {
+        if (!baseApi.includes('/sms-api/') || baseApi.includes('smartmediasolution.com')) {
             baseApi = 'https://smartmedialivesolution.com/sms-api/api';
         }
-        if (!baseServer.includes('/sms-api/') || baseServer.includes('smartmediasolution.com/')) {
+        if (!baseServer.includes('/sms-api/') || baseServer.includes('smartmediasolution.com')) {
             baseServer = 'https://smartmedialivesolution.com/sms-api/';
         }
 
         this.apiUrl = `${baseApi}/cameras`;
         this.categoryUrl = `${baseApi}/categories`;
-        this.backendUrl = baseServer;
+        this.backendUrl = baseServer.endsWith('/') ? baseServer : `${baseServer}/`;
     }
 
-    /**
-     * Helper: Generate Admin Auth Headers
-     */
+    /** Admin Auth Headers */
     private getAuthHeaders(): HttpHeaders {
         const token = localStorage.getItem('adminToken');
         return new HttpHeaders({
@@ -89,21 +85,21 @@ export class CameraService {
         });
     }
 
-    /**
-     * Helper: Normalize Camera Data
-     */
+    /** Transform camera data (images + specifications) */
     private transformCameraData(camera: Camera): Camera {
+        // Handle images
         if (camera.images && Array.isArray(camera.images) && camera.images.length > 0) {
             camera.images.forEach(img => {
                 img.url = this.getPrivateImageUrl(img.url);
             });
 
-            const primary = camera.images.find(i => i.isPrimary);
+            const primary = camera.images.find(i => i.isPrimary === true);
             camera.displayImage = primary ? primary.url : camera.images[0].url;
         } else {
-            camera.displayImage = this.getPrivateImageUrl(undefined);
+            camera.displayImage = 'https://placehold.co/600x600?text=No+Image';
         }
 
+        // Parse specifications if string
         if (typeof camera.specifications === 'string') {
             try {
                 camera.specifications = JSON.parse(camera.specifications);
@@ -111,11 +107,12 @@ export class CameraService {
                 camera.specifications = {};
             }
         }
+
         return camera;
     }
 
     // ==========================================
-    // 1. CATEGORY METHODS
+    // CATEGORY METHODS
     // ==========================================
 
     getCategories(): Observable<ApiResponse<Category[]>> {
@@ -123,7 +120,7 @@ export class CameraService {
     }
 
     // ==========================================
-    // 2. CAMERA CRUD METHODS
+    // CAMERA CRUD METHODS
     // ==========================================
 
     getAllCameras(filters: any = {}): Observable<ApiResponse<Camera[]>> {
@@ -167,9 +164,10 @@ export class CameraService {
         );
     }
 
+    /** Fixed: Matches backend route `/update/{id}` */
     updateCamera(id: string | number, formData: FormData): Observable<ApiResponse<any>> {
         return this.http.put<ApiResponse<any>>(
-            `${this.apiUrl}/update-full/${id}`,
+            `${this.apiUrl}/update/${id}`,
             formData,
             { headers: this.getAuthHeaders() }
         );
@@ -183,13 +181,17 @@ export class CameraService {
     }
 
     // ==========================================
-    // 3. UTILITY METHODS
+    // UTILITY
     // ==========================================
 
     getPrivateImageUrl(relativePath: string | undefined): string {
-        if (!relativePath) return 'https://placehold.co/600x600?text=No+Image';
+        if (!relativePath) {
+            return 'https://placehold.co/600x600?text=No+Image';
+        }
 
-        if (relativePath.startsWith('http')) return relativePath;
+        if (relativePath.startsWith('http')) {
+            return relativePath;
+        }
 
         let cleanPath = relativePath.replace(/\\/g, '/');
         if (cleanPath.includes('uploads/')) {
@@ -197,8 +199,6 @@ export class CameraService {
         }
 
         const finalPath = cleanPath.startsWith('/') ? cleanPath.substring(1) : cleanPath;
-        const base = this.backendUrl.endsWith('/') ? this.backendUrl.slice(0, -1) : this.backendUrl;
-
-        return `${base}/${finalPath}`;
+        return `${this.backendUrl}${finalPath}`;
     }
 }

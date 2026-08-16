@@ -1,10 +1,9 @@
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { MaterialModule } from '../../../../shared/material/material-module';
 import { BookingService } from '../../../services/booking/booking';
 
-// Define strict Status type
 export type BookingStatus = 'Pending' | 'Confirmed' | 'Completed' | 'Cancelled';
 
 export interface Booking {
@@ -45,7 +44,7 @@ export class AdminBookingsComponent implements OnInit {
 
   // Publicly exposed signals for the template
   public bookings = computed(() => this._bookings());
-  public onlineCount = computed(() => this._bookings().length); // Example of computed value
+  public onlineCount = computed(() => this._bookings().length);
 
   public displayedColumns: string[] = ['client', 'package', 'event', 'status', 'actions'];
 
@@ -54,8 +53,7 @@ export class AdminBookingsComponent implements OnInit {
   }
 
   /**
-   * Loads bookings from the server and sanitizes the data structure
-   * to prevent TS2322 assignment errors.
+   * Loads bookings from the server and sanitizes the data structure.
    */
   loadAllBookings(): void {
     this.isLoading.set(true);
@@ -76,11 +74,11 @@ export class AdminBookingsComponent implements OnInit {
             },
             eventDate: b.eventDate,
             eventLocation: b.eventLocation,
-            specialRequirements: b.specialRequirements, // Added missing mapping
+            specialRequirements: b.specialRequirements || '',
             status: b.status as BookingStatus,
           }));
 
-          // Sort by ID descending (newest first)
+          // Newest first
           this._bookings.set(sanitized.sort((a, b) => b.id - a.id));
         }
         this.isLoading.set(false);
@@ -94,27 +92,35 @@ export class AdminBookingsComponent implements OnInit {
   }
 
   /**
-   * Updates booking status with optimistic UI update
+   * Updates booking status with robust optimistic UI updates and auto-rollback on failure.
    */
   updateStatus(id: number, status: BookingStatus): void {
+    // Save previous state in case we need to roll back
+    const previousBookings = this._bookings();
+
+    // 1. Optimistic Update: Modify the UI instantly for snappy interaction
+    this._bookings.update(list =>
+      list.map(b => b.id === id ? { ...b, status } : b)
+    );
+
+    // 2. Dispatch network patch request to backend
     this.bookingService.updateBookingStatus(id, status).subscribe({
       next: (res) => {
-        this.snackBar.open(`Booking #${id} updated to ${status}`, 'Success', { duration: 2000 });
-
-        // Optimistic Update: Update local signal immediately
-        this._bookings.update(list =>
-          list.map(b => b.id === id ? { ...b, status } : b)
-        );
+        this.snackBar.open(`Booking #${id} successfully updated to ${status}`, 'Success', { duration: 2000 });
       },
       error: (err) => {
-        const errorMsg = err.error?.message || 'Update failed';
-        this.snackBar.open(errorMsg, 'Error', { duration: 3000 });
+        // 3. Rollback: If server rejects request, revert UI state smoothly
+        this._bookings.set(previousBookings);
+
+        console.error('Status sync error:', err);
+        const errorMsg = err.error?.message || err.message || 'Update failed';
+        this.snackBar.open(`Failed to change status: ${errorMsg}`, 'Error', { duration: 3500 });
       }
     });
   }
 
   /**
-   * Helper for CSS class binding
+   * Helper for template class binding
    */
   getStatusClass(status: string): string {
     return `status-${status?.toLowerCase() || 'pending'}`;

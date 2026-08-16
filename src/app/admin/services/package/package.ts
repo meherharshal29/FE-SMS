@@ -13,9 +13,10 @@ export class PackageService {
 
   private getAuthHeaders() {
     const token = localStorage.getItem('adminToken') || localStorage.getItem('token');
+
     return {
       headers: new HttpHeaders({
-        'Authorization': `Bearer ${token}`
+        'Authorization': token ? `Bearer ${token}` : ''
       })
     };
   }
@@ -36,24 +37,34 @@ export class PackageService {
   }
 
   updatePackage(id: number | string, data: FormData): Observable<any> {
-    return this.http.put(`${this.apiUrl}/${id}`, data, this.getAuthHeaders()).pipe(catchError(this.handleError));
+    return this.http.post(`${this.apiUrl}/update/${id}`, data, this.getAuthHeaders())
+      .pipe(catchError(this.handleError));
   }
 
   deletePackage(id: number | string): Observable<any> {
-    return this.http.delete(`${this.apiUrl}/${id}`, this.getAuthHeaders()).pipe(catchError(this.handleError));
+    return this.http.delete(`${this.apiUrl}/delete/${id}`, this.getAuthHeaders())
+      .pipe(catchError(this.handleError));
   }
 
-  deletePackageImage(imageId: number | string): Observable<any> {
-    return this.http.delete(`${this.apiUrl}/images/${imageId}`, this.getAuthHeaders()).pipe(catchError(this.handleError));
+  // Optional: Delete single image
+  deletePackageImage(packageId: number, imageId: number): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/${packageId}/images/${imageId}`, this.getAuthHeaders())
+      .pipe(catchError(this.handleError));
   }
 
   private handleError(error: HttpErrorResponse) {
+    console.error('API Error:', error);
+
     let errorMsg = 'An unknown error occurred!';
+
     if (error.error instanceof ErrorEvent) {
+      // Client-side error
       errorMsg = error.error.message;
     } else {
-      errorMsg = error.error?.message || `Error Code: ${error.status}`;
+      // Server-side error
+      errorMsg = error.error?.message || `Server Error: ${error.status}`;
     }
+
     return throwError(() => new Error(errorMsg));
   }
 }

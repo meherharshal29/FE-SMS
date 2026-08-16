@@ -5,7 +5,7 @@
   >
     <div class="hero-overlay">
       <div class="hero-content">
-        <button routerLink="/" class="btn-back" type="button">
+        <button routerLink="/packages" class="btn-back" type="button">
           <i class="bi bi-arrow-left me-1"></i> Back to Collections
         </button>
         <h1>{{ package().title }}</h1>
@@ -20,14 +20,14 @@
         <h3 class="section-title">The Package Details</h3>
         <div class="inclusions-grid">
           <div class="inclusion-item" *ngFor="let item of package().allInclusions">
-            <span class="check">✦</span> {{ item }}
+            <span class="check">✦</span> <span class="inc-text">{{ item }}</span>
           </div>
         </div>
       </section>
 
       <section class="gallery-section" *ngIf="package().images?.length > 0">
         <h3 class="section-title">Captured Moments</h3>
-        <div class="magazine-grid">
+        <div class="magazine-grid" [class.few-items]="package().images.length < 3">
           <div
             class="mag-item"
             *ngFor="let img of package().images; let i = index"
@@ -58,9 +58,10 @@
           <p class="meta-text"><i class="bi bi-book me-2"></i>{{ package().albumDisplay }}</p>
         </div>
 
-        <p class="description">
+        <p class="description w-100">
           {{
             package().description ||
+              package().describtion ||
               'Best Quality Photoshoot. Secure your date for a premium cinematic experience designed for ' +
                 package().category +
                 '.'
@@ -123,6 +124,7 @@
   >
     <i class="bi bi-arrow-up-short"></i>
   </button>
+
   <a
     href="https://wa.me/919834996139"
     target="_blank"

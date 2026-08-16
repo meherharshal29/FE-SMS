@@ -1,5 +1,6 @@
 <section class="rental-collection">
   <div class="collection-container">
+    <!-- Header -->
     <header class="collection-header">
       <div class="header-content">
         <p class="header-subtitle">PREMIUM SELECTION</p>
@@ -13,11 +14,31 @@
       </div>
     </header>
 
+    <!-- Search Bar -->
+    <div class="search-container">
+      <div class="search-wrapper">
+        <i class="bi bi-search search-icon"></i>
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Search cameras, lenses, lights, accessories..."
+          [(ngModel)]="searchTerm"
+          (input)="onSearchInput()"
+        />
+        @if (searchTerm()) {
+          <button class="clear-search" (click)="clearSearch()" aria-label="Clear search">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Category Filters -->
     <nav class="category-filters">
       <div class="filters-scroll">
         <button
           class="filter-button"
-          [class.is-active]="selectedCategory() === null"
+          [class.is-active]="selectedCategory() === null && !searchTerm"
           (click)="fetchData(null)"
           type="button"
         >
@@ -27,7 +48,7 @@
         @for (cat of categories(); track cat.id) {
           <button
             class="filter-button"
-            [class.is-active]="selectedCategory() === cat.id"
+            [class.is-active]="selectedCategory() === cat.id && !searchTerm"
             (click)="fetchData(cat.id)"
             type="button"
           >
@@ -37,6 +58,7 @@
       </div>
     </nav>
 
+    <!-- Products -->
     <div class="products-grid-wrapper">
       @if (isLoading()) {
         <div class="loading-state">
@@ -53,21 +75,13 @@
         </div>
       } @else {
         <div class="products-grid">
-          @for (item of rentals(); track item.id) {
+          @for (item of filteredRentals(); track item.id) {
             <article class="product-card">
               <div class="card-image">
                 <div class="card-badges">
                   @if (item.discount) {
                     <span class="badge-discount">-{{ item.discount }}%</span>
                   }
-                  <button
-                    class="badge-wishlist"
-                    (click)="onWishlist($event, item)"
-                    type="button"
-                    [attr.aria-label]="'Add ' + item.name + ' to wishlist'"
-                  >
-                    <i [class]="item.isWishlisted ? 'bi bi-heart-fill' : 'bi bi-heart'"></i>
-                  </button>
                 </div>
 
                 <img
@@ -111,10 +125,13 @@
             </article>
           } @empty {
             <div class="empty-state">
-              <i class="bi bi-box-seam empty-icon"></i>
-              <p class="empty-message">No items found in this category.</p>
-              <button class="view-all-button" (click)="fetchData(null)" type="button">
-                View All Items
+              <i class="bi bi-search empty-icon"></i>
+              <p class="empty-message">
+                No results found for "<strong>{{ searchTerm || 'this category' }}</strong
+                >"
+              </p>
+              <button class="view-all-button" (click)="clearSearch()" type="button">
+                Clear Search & View All
               </button>
             </div>
           }

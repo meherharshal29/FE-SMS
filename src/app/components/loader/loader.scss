@@ -30,7 +30,7 @@
     margin-bottom: 3rem;
 
     span {
-        color: #667eea;
+        color: #FFA239;
     }
 }
 
@@ -59,9 +59,9 @@
 
 .progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(90deg, #FFA239 0%, #FFA239 100%);
     transition: width 0.1s linear;
-    box-shadow: 0 0 15px #667eea;
+    box-shadow: 0 0 15px #FFA239;
 }
 
 /* --- STATE 2: SUCCESS CHECKMARK --- */

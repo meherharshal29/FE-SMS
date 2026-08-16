@@ -1,0 +1,215 @@
+<div class="container-fluid">
+  <div class="row justify-content-start">
+    <div class="col-lg-9 col-xl-8">
+      <!-- Card wrapper container using Bootstrap styling cards -->
+      <div class="card shadow-sm border-0 bg-white rounded-3 p-4 p-md-5">
+        <div class="d-flex align-items-center justify-content-between border-bottom pb-3">
+          <div>
+            <!-- Conditionally renders titles depending on active execution matrix -->
+            <h2 class="h3 text-dark mb-1 font-weight-bold">
+              {{ isEditMode ? 'Modify Live Package Summary' : 'Publish New Live Package' }}
+            </h2>
+            <p class="text-muted mb-0 small">
+              {{
+                isEditMode
+                  ? 'Alter database attributes associated with this catalog register package asset node.'
+                  : 'Create a new service catalog package option inside the database records.'
+              }}
+            </p>
+          </div>
+        </div>
+
+        <!-- Alert Notification Banners -->
+        <div
+          *ngIf="successMessage"
+          class="alert alert-success border-0 rounded-3 mb-4 shadow-sm animate-fade-in"
+          role="alert"
+        >
+          <mat-icon class="align-middle me-2">check_circle</mat-icon>
+          <span class="align-middle">{{ successMessage }}</span>
+        </div>
+
+        <div
+          *ngIf="errorMessage"
+          class="alert alert-danger border-0 rounded-3 mb-4 shadow-sm animate-fade-in"
+          role="alert"
+        >
+          <mat-icon class="align-middle me-2">error</mat-icon>
+          <span class="align-middle">{{ errorMessage }}</span>
+        </div>
+
+        <!-- Material Driven Form Element -->
+        <form [formGroup]="packageForm" (ngSubmit)="onSubmit()" class="needs-validation">
+          <!-- Full Width Input Rows -->
+          <div class="row mb-3">
+            <div class="col-12">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Package Display Identity Name</mat-label>
+                <input
+                  matInput
+                  type="text"
+                  formControlName="name"
+                  placeholder="e.g. Premium Concert Stream Set"
+                />
+                <mat-icon matPrefix class="text-secondary me-2">branding_watermark</mat-icon>
+                <mat-error *ngIf="packageForm.get('name')?.hasError('required')"
+                  >Identity label is mandatory.</mat-error
+                >
+                <mat-error *ngIf="packageForm.get('name')?.hasError('minlength')"
+                  >Must pass minimum length limit (3 chars).</mat-error
+                >
+              </mat-form-field>
+            </div>
+          </div>
+
+          <!-- Bootstrap Three-Column Content Matrix Rows -->
+          <div class="row mb-3">
+            <div class="col-md-4 mb-3 mb-md-0">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Base Price ($)</mat-label>
+                <input matInput type="number" formControlName="price" placeholder="0.00" min="0" />
+                <mat-icon matPrefix class="text-secondary me-2">payments</mat-icon>
+                <mat-error *ngIf="packageForm.get('price')?.invalid"
+                  >Provide a valid positive valuation.</mat-error
+                >
+              </mat-form-field>
+            </div>
+
+            <div class="col-md-4 mb-3 mb-md-0">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Duration (Hours)</mat-label>
+                <input
+                  matInput
+                  type="number"
+                  formControlName="duration_hours"
+                  placeholder="4"
+                  min="1"
+                />
+                <mat-icon matPrefix class="text-secondary me-2">schedule</mat-icon>
+                <mat-error *ngIf="packageForm.get('duration_hours')?.invalid"
+                  >Invalid frame duration parameter.</mat-error
+                >
+              </mat-form-field>
+            </div>
+
+            <div class="col-md-4">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Occupancy Limit</mat-label>
+                <input
+                  matInput
+                  type="number"
+                  formControlName="max_people"
+                  placeholder="150"
+                  min="1"
+                />
+                <mat-icon matPrefix class="text-secondary me-2">groups</mat-icon>
+                <mat-error *ngIf="packageForm.get('max_people')?.invalid"
+                  >Headcount parameter limit bounds failed.</mat-error
+                >
+              </mat-form-field>
+            </div>
+          </div>
+
+          <!-- Image Reference Resource Link Input Row -->
+          <div class="row mb-3">
+            <div class="col-12">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Static Asset Image Link Address</mat-label>
+                <input
+                  matInput
+                  type="url"
+                  formControlName="image"
+                  placeholder="https://domain.com/storage/banners/package.jpg"
+                />
+                <mat-icon matPrefix class="text-secondary me-2">image</mat-icon>
+                <mat-error *ngIf="packageForm.get('image')?.invalid"
+                  >Valid visual asset link target location is required.</mat-error
+                >
+              </mat-form-field>
+            </div>
+          </div>
+
+          <!-- Live Dynamic Image Preview Node Display Block Component -->
+          <div class="row mb-4" *ngIf="packageForm.get('image')?.value">
+            <div class="col-12">
+              <div class="p-2 border rounded bg-light text-center">
+                <small class="text-muted d-block mb-2"
+                  >Live Graphic Resource Reference Preview Context</small
+                >
+                <img
+                  [src]="packageForm.get('image')?.value"
+                  alt="Catalog Stream Preview"
+                  class="rounded shadow-sm image-preview-thumbnail"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Textarea Content Block Row -->
+          <div class="row mb-3">
+            <div class="col-12">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Detailed Service Inclusions Summary</mat-label>
+                <textarea
+                  matInput
+                  formControlName="description"
+                  rows="5"
+                  placeholder="Enumerate hardware layouts, sound setups, and lighting metrics..."
+                ></textarea>
+                <mat-error *ngIf="packageForm.get('description')?.hasError('required')"
+                  >Context summary description details are missing.</mat-error
+                >
+                <mat-error *ngIf="packageForm.get('description')?.hasError('minlength')"
+                  >Inclusion details must contain at least 10 letters.</mat-error
+                >
+              </mat-form-field>
+            </div>
+          </div>
+
+          <!-- Select Status Option Strip Input Row -->
+          <div class="row mb-4">
+            <div class="col-12 col-md-6">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Initial Listing Index Filter Visibility</mat-label>
+                <mat-select formControlName="is_active">
+                  <mat-option [value]="1">Active / Listed Public Immediately</mat-option>
+                  <mat-option [value]="0">Draft / Internal Catalog Hidden</mat-option>
+                </mat-select>
+                <mat-icon matPrefix class="text-secondary me-2">visibility</mat-icon>
+              </mat-form-field>
+            </div>
+          </div>
+
+          <!-- Footer Action Button Alignment Group Block -->
+          <div class="d-flex justify-content-end gap-3 pt-3 border-top">
+            <button
+              mat-stroked-button
+              type="button"
+              class="px-4 py-2 border-secondary text-secondary"
+              [disabled]="isSubmitting"
+              [routerLink]="['/live-packages']"
+            >
+              Discard Changes
+            </button>
+
+            <button
+              mat-raised-button
+              color="primary"
+              type="submit"
+              class="px-4 py-2 font-weight-bold"
+              [disabled]="packageForm.invalid || isSubmitting"
+            >
+              <span *ngIf="!isSubmitting">
+                {{ isEditMode ? 'Commit Adjusted Inclusions' : 'Submit' }}
+              </span>
+              <span *ngIf="isSubmitting">
+                <mat-spinner diameter="20" class="d-inline-block align-middle me-2"></mat-spinner>
+                Processing Request...
+              </span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

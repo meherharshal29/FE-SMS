@@ -2,7 +2,11 @@
   <div class="container border rounded-3 overflow-hidden shadow-sm">
     <div class="row g-0">
       @for (item of promoList(); track item.title; let last = $last) {
-        <div class="col-12 col-md-4 promo-card" [class.border-end]="!last">
+        <a
+          [routerLink]="item.link"
+          class="col-12 col-md-4 promo-card text-decoration-none"
+          [class.border-end]="!last"
+        >
           <div class="p-5 text-center h-100 d-flex flex-column align-items-center">
             <div class="image-wrapper mb-4">
               <img [src]="item.image" [alt]="item.title" class="img-fluid promo-img" />
@@ -21,7 +25,7 @@
               </div>
             </div>
           </div>
-        </div>
+        </a>
       }
     </div>
   </div>

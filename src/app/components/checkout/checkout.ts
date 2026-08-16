@@ -1,18 +1,25 @@
 import { Component, inject, signal, computed, OnInit, OnDestroy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { NgxUiLoaderService, NgxUiLoaderModule } from 'ngx-ui-loader';
+
 import { CartService } from '../../services/cart/cart';
 import { OrderService } from '../../services/order/order';
-import { Footer } from "../../common/footer/footer";
 import { LoaderComponent } from "../loader/loader";
 
 @Component({
   selector: 'app-checkout',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, NgxUiLoaderModule, Footer, LoaderComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterModule,
+    DecimalPipe,
+    NgxUiLoaderModule,
+
+  ],
   templateUrl: './checkout.html',
   styleUrls: ['./checkout.scss']
 })
@@ -23,17 +30,33 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   private toast = inject(ToastrService);
   private loader = inject(NgxUiLoaderService);
 
-  address = signal('');
-  city = signal('');
-  adharNo = signal('');
+  // Form Signals
+  address = signal<string>('');
+  city = signal<string>('');
+  adharNo = signal<string>('');
   paymentMethod = signal<'upi' | 'card' | 'net_banking' | 'cod'>('cod');
-
-  cartItems = signal<any[]>([]);
-  cartSubtotal = signal<number>(0);
   fulfillmentMethod = signal<'pickup' | 'delivery'>('pickup');
 
+  // State Signals
+  cartItems = signal<any[]>([]);
+  cartSubtotal = signal<number>(0);
+
+  // Computed Values
   deliveryCharge = computed(() => this.fulfillmentMethod() === 'delivery' ? 100 : 0);
   totalAmount = computed(() => this.cartSubtotal() + this.deliveryCharge());
+
+  // Form Validation Signal
+  isFormValid = computed(() => {
+    const adhar = this.adharNo().trim();
+    const cityVal = this.city().trim();
+    const addr = this.address().trim();
+
+    const isAdharValid = adhar.length === 12 && /^\d{12}$/.test(adhar);
+    const isCityValid = cityVal.length >= 2;
+    const isAddressValid = addr.length >= 10;
+
+    return isAdharValid && isCityValid && isAddressValid;
+  });
 
   ngOnInit() {
     this.detectFulfillmentPreference();
@@ -42,13 +65,13 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   }
 
   private detectFulfillmentPreference() {
-    const savedMethod = localStorage.getItem('selectedFulfillment');
-    if (savedMethod === 'delivery' || savedMethod === 'pickup') {
-      this.fulfillmentMethod.set(savedMethod);
+    const saved = localStorage.getItem('selectedFulfillment');
+    if (saved === 'delivery' || saved === 'pickup') {
+      this.fulfillmentMethod.set(saved as 'pickup' | 'delivery');
     }
   }
 
-  loadUserSuggestions() {
+  private loadUserSuggestions() {
     this.orderService.getSuggestions().subscribe({
       next: (res) => {
         if (res.success && res.data) {
@@ -57,24 +80,27 @@ export class CheckoutComponent implements OnInit, OnDestroy {
           this.adharNo.set(res.data.adharNo || '');
         }
       },
-      error: (err) => console.error('Error fetching suggestions', err)
+      error: () => this.toast.info('No saved details found')
     });
   }
 
-  loadCheckoutData() {
+  private loadCheckoutData() {
     this.cartService.getUserCart().subscribe({
       next: (res) => {
         if (res.success) {
           this.cartItems.set(res.data || []);
-          this.cartSubtotal.set(this.cartService.cartSubtotal());
+          this.cartSubtotal.set(res.cartSubtotal || 0);
 
-          if (!res.data || res.data.length === 0) {
+          if (this.cartItems().length === 0) {
             this.toast.info('Your cart is empty');
             this.router.navigate(['/rental-all-item']);
           }
         }
       },
-      error: () => this.toast.error('Failed to load checkout details')
+      error: () => {
+        this.toast.error('Failed to load cart');
+        this.router.navigate(['/rental-all-item']);
+      }
     });
   }
 
@@ -84,54 +110,56 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   }
 
   confirmAndPay() {
-    const identificationValue = this.adharNo().trim();
-
-    if (!identificationValue) {
-      this.toast.warning('Aadhaar Card Number is required');
-      return;
-    }
-    if (identificationValue.length !== 12 || !/^\d+$/.test(identificationValue)) {
-      this.toast.warning('Please enter a valid 12-digit Aadhaar identification number');
-      return;
-    }
-    if (!this.city().trim()) {
-      this.toast.warning('City selection field is required');
-      return;
-    }
-    if (!this.address().trim()) {
-      this.toast.warning('Please provide a complete destination address profile');
+    // 1. Final Validation
+    if (!this.isFormValid()) {
+      if (this.adharNo().trim().length !== 12 || !/^\d{12}$/.test(this.adharNo().trim())) {
+        this.toast.warning('Please enter a valid 12-digit Aadhaar number');
+      } else if (!this.city().trim()) {
+        this.toast.warning('City is required');
+      } else if (!this.address().trim()) {
+        this.toast.warning('Complete address is required');
+      }
       return;
     }
 
     this.loader.start();
 
+    // 🔥 FIXED PAYLOAD - Match your backend expectation
     const checkoutPayload = {
       address: this.address().trim(),
       city: this.city().trim(),
-      adharNumber: identificationValue,
-      adharNo: identificationValue,
+      adharNumber: this.adharNo().trim(),        // ← Most common field name
+      aadharNo: this.adharNo().trim(),           // ← Sometimes backend uses this
       paymentMethod: this.paymentMethod(),
       fulfillmentMethod: this.fulfillmentMethod(),
-      deliveryCharge: this.deliveryCharge()
+      deliveryCharge: this.deliveryCharge(),
+      totalAmount: this.totalAmount()
     };
 
     this.orderService.checkout(checkoutPayload).subscribe({
       next: (res) => {
         this.loader.stop();
         if (res.success) {
-          const successMsg = this.paymentMethod() === 'cod'
-            ? 'Order placed successfully! Cash on delivery assignment confirmed.'
-            : 'Rental transaction completed successfully!';
+          const msg = this.paymentMethod() === 'cod'
+            ? 'Order placed successfully! Pay at delivery.'
+            : 'Payment successful! Your rental is confirmed.';
 
-          this.toast.success(successMsg);
+          this.toast.success(msg);
           localStorage.removeItem('selectedFulfillment');
-          this.cartService.clearCartSignal(); // Clear internal layout models
-          this.router.navigate(['/order-history']);
+          this.router.navigate(['/auth/order-history']);
+        } else {
+          this.toast.error(res.message || 'Checkout failed');
         }
       },
       error: (err) => {
         this.loader.stop();
-        this.toast.error(err.error?.message || 'Transaction processing failed.');
+        console.error('Checkout Error:', err);
+
+        const errorMsg = err.error?.message
+          || err.error?.error
+          || 'Failed to process order. Please try again.';
+
+        this.toast.error(errorMsg);
       }
     });
   }

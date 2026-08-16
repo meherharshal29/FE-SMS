@@ -1,3 +1,4 @@
+<ngx-ui-loader></ngx-ui-loader>
 <nav class="main-header" [class.scrolled]="isScrolled()">
   <div class="navbar-wrapper container-fluid">
     <!-- LEFT -->
@@ -17,7 +18,6 @@
             <a routerLink="{{ item.link }}" class="nav-item-link">{{ item.label }}</a>
           </li>
         }
-        <!-- <li><a routerLink="/contact" class="nav-item-link">CONTACT US</a></li> -->
       </ul>
     </div>
 
@@ -117,12 +117,6 @@
       </li>
       <li>
         <a routerLink="/packages" (click)="toggleDrawer()"><i class="bi bi-gift"></i> PACKAGES</a>
-      </li>
-
-      <li>
-        <a routerLink="/contact" (click)="toggleDrawer()"
-          ><i class="bi bi-envelope"></i> CONTACT US</a
-        >
       </li>
     </ul>
 

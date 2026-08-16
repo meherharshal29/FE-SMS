@@ -1,135 +1,364 @@
 // ============================================
-// SYSTEM PALETTE VARIABLES
+// SYSTEM PALETTE VARIABLES (same brand accents as before)
 // ============================================
 $primary-blue: #eea552;
-$primary-blue-dark: #eea552;
+$primary-blue-dark: #d98f3a;
 $purple: #FFA239;
+
 $gray-50: #f9fafb;
 $gray-100: #f3f4f6;
 $gray-200: #e5e7eb;
+$gray-300: #d1d5db;
 $gray-400: #9ca3af;
+$gray-500: #6b7280;
 $gray-600: #4b5563;
+$gray-700: #374151;
 $gray-900: #111827;
 $white: #ffffff;
+
+$success: #059669;
 
 $shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
 $shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
 $transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 
+$radius-sm: 10px;
+$radius-md: 14px;
+$radius-lg: 20px;
+
+// Breakpoints
+$breakpoint-sm: 576px;
+$breakpoint-md: 768px;
+$breakpoint-lg: 992px;
+
+// Height reserved for the app's fixed top navbar.
+$navbar-offset: 84px;
+
+// Height reserved at the bottom of the screen for the fixed footer
+// (secure-note + confirm button). Bumped up on desktop because the
+// footer gets more padding there. Used as scroll-padding so content
+// never sits underneath the fixed bar.
+$footer-space-mobile: 132px;
+$footer-space-desktop: 158px;
+$summary-panel-width: 380px;
+
 // ============================================
-// COMPONENT HOST SYSTEM WRAPPERS
+// HOST / SHELL
 // ============================================
+// MOBILE / TABLET (< $breakpoint-lg): the shell is a normal, naturally
+// tall block. The BROWSER handles the one and only scrollbar for the
+// whole checkout page.
+//
+// DESKTOP (>= $breakpoint-lg): the shell locks to the viewport height
+// and each panel scrolls independently.
+//
+// The secure-note + confirm button are NOT part of this flow at all —
+// they live in .checkout-fixed-footer, a position:fixed bar anchored
+// to the bottom of the screen on every breakpoint, so they never
+// scroll and are always visible.
 :host {
     display: block;
-    min-height: 100vh;
     background: linear-gradient(135deg, $gray-50 0%, $white 100%);
     color: $gray-900;
 }
 
-.checkout-page {
-    padding-bottom: 80px;
-    animation: fadeIn 0.4s ease-out;
+.checkout-shell {
+    padding-top: $navbar-offset;
+    display: flex;
+    flex-direction: column;
+    animation: fadeIn 0.35s ease-out;
+
+    // mobile/tablet: let the page grow and the browser scroll it
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+
+    @media (min-width: $breakpoint-lg) {
+        // desktop: lock to viewport, panels scroll internally instead
+        height: 100dvh;
+        overflow: hidden;
+    }
 }
 
+// NOTE: opacity-only (no transform). A transform on an ancestor creates
+// a new containing block for position:fixed children, which would make
+// .checkout-fixed-footer fixed relative to .checkout-shell instead of
+// the viewport for the duration of the animation. Keeping this to
+// opacity avoids that entirely.
 @keyframes fadeIn {
     from {
         opacity: 0;
-        transform: translateY(8px);
     }
 
     to {
         opacity: 1;
-        transform: translateY(0);
     }
 }
 
 // ============================================
-// CHECKOUT DISPLAY CONTAINER CARDS
+// COMPACT TOP BAR
 // ============================================
-.checkout-card,
-.summary-card {
-    border-radius: 20px;
+.checkout-topbar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 24px;
     background: $white;
-    border: 1px solid $gray-200;
-    transition: $transition;
-    overflow: hidden;
+    border-bottom: 1px solid $gray-200;
+    flex-shrink: 0;
+
+    @media (max-width: $breakpoint-sm) {
+        padding: 12px 16px;
+        gap: 10px;
+    }
+
+    &__icon {
+        width: 38px;
+        height: 38px;
+        flex-shrink: 0;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba($purple, 0.12);
+        color: $primary-blue-dark;
+        font-size: 1.1rem;
+
+        @media (max-width: $breakpoint-sm) {
+            width: 32px;
+            height: 32px;
+            font-size: 0.95rem;
+        }
+    }
+
+    &__copy {
+        min-width: 0;
+
+        h1 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            color: $gray-900;
+            margin: 0;
+
+            @media (max-width: $breakpoint-sm) {
+                font-size: 1rem;
+            }
+        }
+
+        p {
+            font-size: 0.78rem;
+            color: $gray-500;
+            margin: 0;
+
+            @media (max-width: $breakpoint-sm) {
+                display: none;
+            }
+        }
+    }
+}
+
+// ============================================
+// BODY — two panels, split on desktop, stacked+flowing on mobile
+// ============================================
+.checkout-body {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+
+    // mobile/tablet: grows with content, page scrolls it. Bottom
+    // padding reserves room so the last bit of content isn't hidden
+    // under the fixed footer.
+    min-height: auto;
+    padding-bottom: $footer-space-mobile;
+
+    @media (min-width: $breakpoint-lg) {
+        flex-direction: row;
+        min-height: 0; // required so children can be scroll containers
+        padding-bottom: 0; // desktop handles footer space per-panel instead
+    }
+}
+
+// Shared thin-scrollbar mixin behaviour
+@mixin thin-scrollbar {
+    &::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: $gray-300;
+        border-radius: 10px;
+
+        &:hover {
+            background: $primary-blue;
+        }
+    }
+}
+
+// ============================================
+// LEFT PANEL — FORM
+// ============================================
+.checkout-form-panel {
+    flex: 1 1 auto;
+    padding: 20px 20px 24px;
+
+    // mobile/tablet: part of normal document flow, page scrolls it
+    overflow-y: visible;
+    min-height: auto;
+
+    @media (min-width: $breakpoint-md) {
+        padding: 28px 32px;
+    }
+
+    @media (min-width: $breakpoint-lg) {
+        padding: 36px 44px;
+        // desktop only: this panel becomes its own scroll container.
+        // Extra bottom padding so its last field isn't hidden behind
+        // the fixed footer (footer only covers the summary column's
+        // width, but on narrow desktop windows this stays safe too).
+        overflow-y: auto;
+        min-height: 0;
+        padding-bottom: 24px;
+        @include thin-scrollbar;
+    }
 }
 
 .section-title {
-    font-size: 1.35rem;
+    font-size: 1.15rem;
     font-weight: 800;
     letter-spacing: -0.02em;
     color: $gray-900;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
 
-    i {
-        color: $purple;
-        font-size: 1.5rem;
+    @media (max-width: $breakpoint-sm) {
+        font-size: 1.05rem;
+    }
+}
+
+.section-icon {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba($purple, 0.12);
+    color: $primary-blue-dark;
+    font-size: 1.05rem;
+}
+
+.section-hint {
+    color: $gray-500;
+    font-size: 0.82rem;
+    margin-left: 48px;
+
+    @media (max-width: $breakpoint-sm) {
+        margin-left: 0;
+        margin-top: 4px;
     }
 }
 
 // ============================================
-// FULLFILLMENT METHOD SELECTION BAR
+// FULFILLMENT METHOD SELECTION
 // ============================================
 .fulfillment-toggle-row {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
     margin-top: 8px;
 
+    @media (min-width: $breakpoint-sm) {
+        flex-direction: row;
+    }
+
     .toggle-option {
+        flex: 1;
         display: flex;
         align-items: center;
-        padding: 14px 20px;
+        padding: 12px 16px;
         background: $gray-50;
         border: 1.5px solid $gray-200;
-        border-radius: 14px;
+        border-radius: $radius-md;
         cursor: pointer;
         transition: $transition;
-        gap: 16px;
-
-        i {
-            font-size: 1.5rem;
-            color: $gray-400;
-            transition: color 0.2s;
-        }
-
-        .option-title {
-            font-size: 0.95rem;
-            font-weight: 700;
-            color: $gray-900;
-        }
-
-        small {
-            font-size: 0.75rem;
-            color: $gray-600;
-        }
-
-        .price-tag {
-            font-size: 0.9rem;
-            color: $gray-900;
-        }
+        gap: 12px;
+        min-width: 0;
 
         &:hover {
-            border-color: rgba($purple, 0.3);
-            background: rgba($purple, 0.01);
+            border-color: rgba($purple, 0.35);
+            background: rgba($purple, 0.03);
+        }
+
+        &:focus-visible {
+            outline: 2px solid $primary-blue-dark;
+            outline-offset: 2px;
         }
 
         &.active {
             border-color: $purple;
-            background: rgba($purple, 0.04);
-            box-shadow: 0 4px 12px rgba($purple, 0.08);
+            background: rgba($purple, 0.06);
+            box-shadow: 0 4px 12px rgba($purple, 0.1);
 
-            i {
-                color: $purple;
+            .icon-circle {
+                background: $purple;
+                color: $white;
             }
 
             .option-title {
-                color: $purple;
+                color: $primary-blue-dark;
             }
         }
+    }
+}
+
+.icon-circle {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: $white;
+    border: 1.5px solid $gray-200;
+    color: $gray-400;
+    font-size: 1.1rem;
+    transition: $transition;
+}
+
+.option-copy {
+    min-width: 0;
+}
+
+.option-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: $gray-900;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.price-tag {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: $gray-700;
+    background: $gray-100;
+    padding: 4px 10px;
+    border-radius: 30px;
+    white-space: nowrap;
+    flex-shrink: 0;
+
+    &--free {
+        color: $success;
+        background: rgba($success, 0.1);
     }
 }
 
@@ -137,7 +366,7 @@ $transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 // INPUT FORM STYLING
 // ============================================
 .form-label {
-    font-size: 0.875rem;
+    font-size: 0.82rem;
     font-weight: 700;
     color: $gray-600;
     margin-bottom: 6px;
@@ -145,12 +374,13 @@ $transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 
 .form-control {
     border-radius: 12px;
-    padding: 12px 16px;
+    padding: 11px 16px;
     border: 1.5px solid $gray-200;
     background-color: $gray-50;
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     color: $gray-900;
     transition: $transition;
+    width: 100%;
 
     &::placeholder {
         color: $gray-400;
@@ -164,206 +394,334 @@ $transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     }
 }
 
-// ============================================
-// PAYMENT SELECTION GRID (REFINED FOR 2 ITEMS)
-// ============================================
-.payment-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
-    margin-top: 10px;
+.input-with-icon {
+    position: relative;
 
-    @media (max-width: 576px) {
-        grid-template-columns: 1fr;
+    i {
+        position: absolute;
+        top: 50%;
+        left: 16px;
+        transform: translateY(-50%);
+        color: $gray-400;
+        font-size: 0.95rem;
+        pointer-events: none;
+    }
+
+    .form-control {
+        padding-left: 42px;
+    }
+
+    &:focus-within i {
+        color: $primary-blue-dark;
     }
 }
 
+.field-hint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: $gray-500;
+    font-size: 0.72rem;
+    margin-top: 6px;
+
+    i {
+        color: $gray-400;
+        font-size: 0.72rem;
+    }
+}
+
+.policy-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: $gray-600;
+    background: rgba(245, 158, 11, 0.05);
+    border: 1px solid rgba(245, 158, 11, 0.2);
+    border-radius: $radius-sm;
+    padding: 10px 12px;
+
+    i {
+        color: $primary-blue-dark;
+        margin-top: 1px;
+        flex-shrink: 0;
+    }
+}
+
+// ============================================
+// RIGHT PANEL — ORDER SUMMARY + PAYMENT
+// ============================================
+.checkout-summary-panel {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    background: $white;
+    border-top: 1px solid $gray-200;
+    padding: 18px 20px 16px;
+
+    // mobile/tablet: normal flow, no internal height constraint
+    min-height: auto;
+
+    @media (min-width: $breakpoint-lg) {
+        flex: 0 0 #{$summary-panel-width};
+        min-height: 0;
+        border-top: none;
+        border-left: 1px solid $gray-200;
+        padding: 32px 28px 24px;
+        box-shadow: -8px 0 24px rgba(0, 0, 0, 0.02);
+    }
+
+    &__scroll {
+        // mobile/tablet: just a normal block, page scrolls it
+        overflow-y: visible;
+
+        @media (min-width: $breakpoint-lg) {
+            // desktop only: becomes its own internal scroll container.
+            // Bottom padding reserves room for the fixed footer so the
+            // last payment option isn't hidden behind it.
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            padding-bottom: $footer-space-desktop;
+            @include thin-scrollbar;
+        }
+    }
+}
+
+.summary-heading {
+    font-size: 1rem;
+    font-weight: 800;
+    color: $gray-900;
+    margin-bottom: 14px;
+}
+
+.summary-details {
+    font-size: 0.9rem;
+    color: $gray-700;
+}
+
+.summary-divider {
+    height: 1px;
+    background: $gray-200;
+    margin: 12px 0;
+}
+
+// ============================================
+// PAYMENT
+// ============================================
+.payment-block {
+    margin-top: 18px;
+
+    &__title {
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: $gray-500;
+        margin-bottom: 10px;
+    }
+}
+
+.payment-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
 .payment-option {
-    position: relative;
-    padding: 28px 20px;
-    border: 2px solid $gray-100;
-    border-radius: 16px;
+    padding: 14px 10px;
+    border: 1.5px solid $gray-200;
+    border-radius: $radius-sm;
     text-align: center;
     cursor: pointer;
-    background: $white;
+    background: $gray-50;
     transition: $transition;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    min-height: 120px;
+    gap: 6px;
+    min-width: 0;
+    position: relative;
 
     i {
-        font-size: 2.4rem;
+        font-size: 1.35rem;
         color: $gray-400;
         transition: $transition;
     }
 
     span {
-        font-size: 1rem;
+        font-size: 0.75rem;
         font-weight: 700;
         color: $gray-600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
     }
 
-    &:hover:not(.coming-soon) {
+    &:hover {
         border-color: rgba($purple, 0.4);
-        background: rgba($purple, 0.02);
+        background: rgba($purple, 0.03);
 
         i {
             color: $purple;
         }
     }
 
-    &.active:not(.coming-soon) {
+    &:focus-visible {
+        outline: 2px solid $primary-blue-dark;
+        outline-offset: 2px;
+    }
+
+    &.active {
         border-color: $purple;
-        background: rgba($purple, 0.06);
-        box-shadow: 0 6px 16px rgba($purple, 0.1);
+        background: rgba($purple, 0.08);
+        box-shadow: 0 4px 10px rgba($purple, 0.1);
 
         i {
             color: $purple;
-            transform: scale(1.05);
         }
 
         span {
             color: $primary-blue-dark;
         }
     }
+
+    &.disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+}
+
+.coming-soon-badge {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    font-size: 0.6rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: $gray-500;
+    background: $gray-100;
+    padding: 2px 6px;
+    border-radius: 20px;
 }
 
 // ============================================
-// ONLINE PAYMENT "COMING SOON" GLASS BLUR
+// FIXED FOOTER — SECURE NOTE + CONFIRM BUTTON
 // ============================================
-.payment-option.coming-soon {
-    cursor: not-allowed;
+// This bar is position:fixed on EVERY breakpoint, so it never scrolls
+// and is always visible, regardless of how tall the form/summary
+// content gets. On mobile it spans the full screen width; on desktop
+// it's aligned to sit under the 380px summary column only.
+.checkout-fixed-footer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: $white;
+    border-top: 1px solid $gray-200;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -8px 20px rgba(0, 0, 0, 0.04);
+
+    @media (min-width: $breakpoint-lg) {
+        left: auto;
+        width: #{$summary-panel-width};
+        border-left: 1px solid $gray-200;
+        padding: 16px 28px calc(16px + env(safe-area-inset-bottom, 0px));
+        box-shadow: -8px 0 24px rgba(0, 0, 0, 0.02);
+    }
+}
+
+.secure-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.72rem;
+    color: $gray-500;
     background: $gray-50;
-    border-color: $gray-200;
+    border: 1px solid $gray-200;
+    border-radius: $radius-sm;
+    padding: 9px 10px;
+    flex-shrink: 0;
 
-    i,
-    span {
-        filter: blur(2px) grayscale(100%);
-        opacity: 0.35;
-    }
-
-    .disabled-lock-layer {
-        position: absolute;
-        inset: 0;
-        background: rgba(255, 255, 255, 0.45);
-        backdrop-filter: blur(2.5px);
-        border-radius: 14px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        z-index: 5;
-        pointer-events: none;
-    }
-
-    .coming-soon-badge {
-        background: linear-gradient(135deg, #374151 0%, #111827 100%);
-        color: #ffffff;
-        font-size: 0.75rem;
-        font-weight: 800;
-        letter-spacing: 0.8px;
-        text-transform: uppercase;
-        padding: 6px 14px;
-        border-radius: 30px;
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        animation: pulseFade 2s infinite ease-in-out;
-
-        i {
-            filter: none !important;
-            opacity: 1 !important;
-            font-size: 0.8rem;
-            color: #f59e0b;
-        }
+    i {
+        color: $success;
+        font-size: 0.85rem;
+        flex-shrink: 0;
     }
 }
 
-@keyframes pulseFade {
-
-    0%,
-    100% {
-        transform: scale(1);
-        opacity: 0.95;
-    }
-
-    50% {
-        transform: scale(1.03);
-        opacity: 1;
-    }
-}
-
-// ============================================
-// ORDER SUMMARY
-// ============================================
-.summary-card {
-    border-top: 6px solid $purple;
-    position: sticky;
-    top: 100px;
-    background: #ffffff;
-}
-
-.summary-details {
-    font-size: 0.95rem;
-}
-
-.summary-divider {
-    height: 1px;
-    background: $gray-200;
-    margin: 16px 0;
-}
-
-// ============================================
-// POLICY NOTICES
-// ============================================
-.policy-notice-card {
-    background: rgba(245, 158, 11, 0.04);
-    border-color: rgba(245, 158, 11, 0.25) !important;
-
-    .policy-bullets {
-        font-size: 0.725rem;
-        line-height: 1.4;
-        color: $gray-600;
-
-        li strong {
-            color: $gray-900;
-        }
-    }
-}
-
-// ============================================
-// BUTTONS & ACTIONS
-// ============================================
-.btn-primary {
+.btn-primary.confirm-btn {
     background: linear-gradient(135deg, $primary-blue 0%, $purple 100%);
     border: none;
-    padding: 16px;
-    font-size: 1.05rem;
-    letter-spacing: 0.02em;
+    padding: 14px;
+    font-size: 0.95rem;
+    letter-spacing: 0.01em;
+    border-radius: 14px;
     box-shadow: 0 8px 20px rgba($purple, 0.25);
     transition: $transition;
+    flex-shrink: 0;
+    white-space: normal;
+    line-height: 1.3;
 
-    &:hover {
+    &:hover:not(:disabled) {
         transform: translateY(-1px);
         box-shadow: 0 10px 24px rgba($purple, 0.3);
     }
-}
 
-// ============================================
-// RESPONSIVENESS MATRIX
-// ============================================
-@media (max-width: 991px) {
-    .summary-card {
-        position: static !important;
-        margin-top: 20px;
+    &:focus-visible {
+        outline: 2px solid $gray-900;
+        outline-offset: 2px;
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        box-shadow: none;
+        transform: none;
     }
 }
 
-@media (max-width: 576px) {
-    .checkout-card {
-        padding: 1.25rem !important;
+// ============================================
+// RESPONSIVENESS — small phones
+// ============================================
+@media (max-width: $breakpoint-sm) {
+    .checkout-summary-panel {
+        padding: 14px 16px 14px;
+    }
+
+    .checkout-form-panel {
+        padding: 16px 16px 20px;
+    }
+}
+
+// Very short viewports on DESKTOP only (landscape laptops etc.)
+@media (max-height: 640px) and (min-width: $breakpoint-lg) {
+    .checkout-topbar {
+        padding-top: 8px;
+        padding-bottom: 8px;
+    }
+
+    .summary-heading {
+        margin-bottom: 8px;
+    }
+
+    .payment-block {
+        margin-top: 10px;
+    }
+
+    .checkout-fixed-footer {
+        padding: 10px 28px calc(10px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .btn-primary.confirm-btn {
+        padding: 11px;
     }
 }

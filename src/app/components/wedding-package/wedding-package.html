@@ -5,6 +5,26 @@
       <h1>Our Collections</h1>
     </div>
 
+    <div class="search-bar-wrapper">
+      <i class="bi bi-search search-icon"></i>
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Search collections..."
+        [value]="searchTerm()"
+        (input)="onSearchChange($event)"
+      />
+      <button
+        *ngIf="searchTerm()"
+        class="clear-search-btn"
+        type="button"
+        (click)="clearSearch()"
+        aria-label="Clear search"
+      >
+        <i class="bi bi-x"></i>
+      </button>
+    </div>
+
     <div class="filter-tabs-wrapper">
       <div class="filter-tabs">
         <button
@@ -23,14 +43,25 @@
     <p>Loading collections...</p>
   </div>
 
-  <div *ngIf="!isLoading() && packages().length === 0" class="empty-state">
+  <div *ngIf="!isLoading() && filteredPackages().length === 0" class="empty-state">
     <div class="empty-icon">📂</div>
     <h3>No Collections Found</h3>
-    <p>We couldn't find any packages in the "{{ activeCategory() }}" category.</p>
-    <button (click)="filterPackages('All')" class="btn-reset">View All Collections</button>
+    <p *ngIf="searchTerm()">
+      No results for "{{ searchTerm() }}"<span *ngIf="activeCategory() !== 'All'">
+        in "{{ activeCategory() }}"</span
+      >.
+    </p>
+    <p *ngIf="!searchTerm()">
+      We couldn't find any packages in the "{{ activeCategory() }}" category.
+    </p>
+    <button (click)="resetFilters()" class="btn-reset">View All Collections</button>
   </div>
 
-  <div *ngIf="!isLoading() && packages().length > 0">
+  <div *ngIf="!isLoading() && filteredPackages().length > 0">
+    <p class="results-count" *ngIf="searchTerm()">
+      {{ filteredPackages().length }} result{{ filteredPackages().length !== 1 ? 's' : '' }} found
+    </p>
+
     <div class="package-grid">
       <div
         class="minimal-card"
@@ -46,10 +77,6 @@
             class="card-img"
             loading="lazy"
           />
-
-          <div class="overlay">
-            <span>View Portfolio</span>
-          </div>
         </div>
 
         <div class="card-info">
@@ -71,7 +98,7 @@
       </div>
     </div>
 
-    <div class="action-footer-panel" *ngIf="packages().length > 6">
+    <div class="action-footer-panel" *ngIf="filteredPackages().length > initialLimit">
       <button class="btn-see-all" (click)="toggleExpand()" type="button">
         <span>{{ isExpanded() ? 'Show Less Collections' : 'See All Collections' }}</span>
         <i class="bi" [ngClass]="isExpanded() ? 'bi-chevron-up' : 'bi-chevron-down'"></i>

@@ -1,3 +1,4 @@
+@use "sass:color";
 // ==========================================================================
 // 1. VARIABLES & MIXINS
 // ==========================================================================
@@ -15,6 +16,12 @@ $transition-smooth: cubic-bezier(0.25, 1, 0.5, 1);
     justify-content: center;
 }
 
+@mixin text-wrap-safe {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    hyphens: auto;
+}
+
 // ==========================================================================
 // 2. PAGE WRAPPER & HERO BANNER
 // ==========================================================================
@@ -26,23 +33,18 @@ $transition-smooth: cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 .hero-banner {
-    height: 45vh;
-    min-height: 350px;
+    height: clamp(320px, 42vw, 500px);
     background-size: cover;
     background-position: center;
     position: relative;
 
-    @media (min-width: 768px) {
-        height: 55vh;
-    }
-
     .hero-overlay {
         position: absolute;
         inset: 0;
-        background: linear-gradient(to bottom, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.75));
+        background: linear-gradient(to bottom, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.55) 55%, rgba(0, 0, 0, 0.82) 100%);
         display: flex;
         align-items: flex-end;
-        padding-bottom: 6rem;
+        padding-bottom: clamp(4.5rem, 9vw, 6.5rem);
     }
 
     .hero-content {
@@ -51,6 +53,10 @@ $transition-smooth: cubic-bezier(0.25, 1, 0.5, 1);
         margin: 0 auto;
         padding: 0 20px;
         color: #ffffff;
+
+        @media (min-width: 992px) {
+            padding: 0 24px;
+        }
 
         .btn-back {
             background: rgba(255, 255, 255, 0.15);
@@ -62,7 +68,8 @@ $transition-smooth: cubic-bezier(0.25, 1, 0.5, 1);
             cursor: pointer;
             backdrop-filter: blur(4px);
             transition: all 0.3s ease;
-            margin-bottom: 1.5rem;
+            margin-bottom: clamp(1rem, 2.5vw, 1.5rem);
+            white-space: nowrap;
 
             &:hover {
                 background: #ffffff;
@@ -71,14 +78,13 @@ $transition-smooth: cubic-bezier(0.25, 1, 0.5, 1);
         }
 
         h1 {
-            font-size: 2rem;
+            font-size: clamp(1.6rem, 4.2vw, 3.2rem);
             font-weight: 700;
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.6rem;
             letter-spacing: -0.5px;
-
-            @media (min-width: 768px) {
-                font-size: 3.2rem;
-            }
+            line-height: 1.15;
+            max-width: 90%;
+            @include text-wrap-safe;
         }
 
         .category-badge {
@@ -101,42 +107,69 @@ $transition-smooth: cubic-bezier(0.25, 1, 0.5, 1);
 .main-layout {
     display: flex;
     flex-direction: column;
-    gap: 2.5rem;
-    margin-top: -4rem; // Overlaps the hero banner gracefully
+    gap: 1.75rem;
+    margin-top: -3rem; // Overlaps the hero banner gracefully
     position: relative;
     z-index: 10;
-    padding-bottom: 4rem;
+    padding-bottom: 3rem;
+
+    @media (min-width: 576px) {
+        margin-top: -3.5rem;
+        gap: 2rem;
+    }
 
     @media (min-width: 992px) {
         flex-direction: row;
         align-items: flex-start;
+        margin-top: -4rem;
+        gap: 2.5rem;
+        padding-bottom: 4rem;
     }
 }
 
 .content-area {
     flex: 1;
     width: 100%;
+    min-width: 0; // prevents grid/flex children from overflowing container
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+
+    @media (min-width: 576px) {
+        gap: 2rem;
+    }
+
+    @media (min-width: 992px) {
+        gap: 2.5rem;
+    }
 }
 
 // Sticky Sidebar Section
 .booking-card {
     width: 100%;
+    order: -1; // On mobile, show price card first before details
 
     @media (min-width: 992px) {
+        order: 0;
         width: 380px;
+        flex-shrink: 0;
         position: sticky;
-        top: 2rem;
+        top: 1.5rem;
     }
 
     .card-inner {
         background: #ffffff;
         border-radius: 12px;
-        padding: 2rem;
+        padding: 1.5rem;
         box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
         border: 1px solid $border-color;
 
+        @media (min-width: 576px) {
+            padding: 2rem;
+        }
+
         .label {
-            font-size: 0.75rem;
+            font-size: 0.7rem;
             font-weight: 700;
             color: $text-muted;
             letter-spacing: 1.5px;
@@ -146,19 +179,22 @@ $transition-smooth: cubic-bezier(0.25, 1, 0.5, 1);
         .price-block {
             display: flex;
             align-items: baseline;
+            flex-wrap: wrap;
             gap: 8px;
             margin-bottom: 1.5rem;
 
             .price {
-                font-size: 2.2rem;
+                font-size: clamp(1.7rem, 4vw, 2.2rem);
                 font-weight: 800;
                 color: $primary-color;
                 margin: 0;
+                @include text-wrap-safe;
             }
 
             .tax-tag {
                 font-size: 0.8rem;
                 color: $text-muted;
+                white-space: nowrap;
             }
         }
 
@@ -173,14 +209,16 @@ $transition-smooth: cubic-bezier(0.25, 1, 0.5, 1);
                 font-weight: 600;
                 margin: 0;
                 color: $primary-color;
+                @include text-wrap-safe;
             }
         }
 
         .description {
-            font-size: 0.95rem;
-            line-height: 1.6;
+            font-size: 0.92rem;
+            line-height: 1.65;
             color: #555555;
-            margin-bottom: 2rem;
+            margin-bottom: 1.75rem;
+            @include text-wrap-safe;
         }
 
         .btn-primary {
@@ -194,14 +232,23 @@ $transition-smooth: cubic-bezier(0.25, 1, 0.5, 1);
             font-size: 1rem;
             cursor: pointer;
             transition: background 0.2s ease, transform 0.1s ease;
+
+            &:hover {
+                background: color.adjust($accent-color, $lightness: -6%);
+            }
+
+            &:active {
+                transform: scale(0.98);
+            }
         }
 
         .trust-footer {
             text-align: center;
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             color: $text-muted;
             margin-top: 1rem;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
+            @include text-wrap-safe;
         }
     }
 }
@@ -212,14 +259,17 @@ $transition-smooth: cubic-bezier(0.25, 1, 0.5, 1);
 .details-section {
     background: #ffffff;
     border-radius: 12px;
-    padding: 2rem;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+    padding: 1.5rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
     border: 1px solid $border-color;
-    margin-bottom: 2.5rem;
+
+    @media (min-width: 576px) {
+        padding: 2rem;
+    }
 }
 
 .section-title {
-    font-size: 1.5rem;
+    font-size: clamp(1.2rem, 2.4vw, 1.5rem);
     font-weight: 700;
     margin-bottom: 1.5rem;
     position: relative;
@@ -247,14 +297,22 @@ $transition-smooth: cubic-bezier(0.25, 1, 0.5, 1);
 
     .inclusion-item {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         gap: 10px;
-        font-size: 0.95rem;
+        font-size: 0.92rem;
         color: #444444;
+        line-height: 1.5;
 
         .check {
             color: $accent-color;
             font-size: 0.85rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .inc-text {
+            @include text-wrap-safe;
+            min-width: 0;
         }
     }
 }
@@ -263,7 +321,15 @@ $transition-smooth: cubic-bezier(0.25, 1, 0.5, 1);
 // 5. MAGAZINE IMAGES RESPONSIVE GALLERY
 // ==========================================================================
 .gallery-section {
-    margin-bottom: 2.5rem;
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    border: 1px solid $border-color;
+
+    @media (min-width: 576px) {
+        padding: 2rem;
+    }
 }
 
 .magazine-grid {
@@ -271,9 +337,46 @@ $transition-smooth: cubic-bezier(0.25, 1, 0.5, 1);
     grid-template-columns: repeat(2, 1fr);
     gap: 10px;
 
+    @media (min-width: 576px) {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
     @media (min-width: 768px) {
         grid-template-columns: repeat(4, 1fr);
         gap: 16px;
+    }
+
+    // Fix: when there are only 1-2 images, a fixed 2-4 column grid leaves a
+    // large empty gap. Constrain item width and let the grid shrink to fit
+    // instead of stretching a lone image across the full row.
+    &.few-items {
+        grid-template-columns: repeat(auto-fit, minmax(160px, 260px));
+        justify-content: flex-start;
+
+        @media (min-width: 576px) {
+            grid-template-columns: repeat(auto-fit, minmax(200px, 300px));
+        }
+    }
+
+    // Magazine-style spans only make sense once there are enough images to
+    // fill the resulting layout — apply them only when a 5th item exists.
+    &:has(.mag-item:nth-child(5)) {
+        @media (min-width: 768px) {
+            .mag-item.featured {
+                grid-column: span 2;
+                grid-row: span 2;
+            }
+
+            .mag-item.tall {
+                grid-row: span 2;
+                aspect-ratio: 1 / 2;
+            }
+
+            .mag-item.wide {
+                grid-column: span 2;
+                aspect-ratio: 2 / 1;
+            }
+        }
     }
 }
 
@@ -290,28 +393,15 @@ $transition-smooth: cubic-bezier(0.25, 1, 0.5, 1);
         height: 100%;
         object-fit: cover;
         transition: transform 0.6s $transition-smooth;
+        display: block;
     }
 
     &:hover img {
         transform: scale(1.05);
     }
 
-    // Beautiful modern staggered grid architecture for tablet/desktop
-    @media (min-width: 768px) {
-        &.featured {
-            grid-column: span 2;
-            grid-row: span 2;
-        }
-
-        &.tall {
-            grid-row: span 2;
-            aspect-ratio: 1 / 2;
-        }
-
-        &.wide {
-            grid-column: span 2;
-            aspect-ratio: 2 / 1;
-        }
+    &:hover .zoom-overlay {
+        opacity: 1;
     }
 }
 
@@ -324,10 +414,7 @@ $transition-smooth: cubic-bezier(0.25, 1, 0.5, 1);
     transition: opacity 0.3s ease;
     color: #ffffff;
     font-size: 1.5rem;
-
-    &:hover {
-        opacity: 1;
-    }
+    pointer-events: none;
 }
 
 // ==========================================================================
@@ -345,9 +432,14 @@ $transition-smooth: cubic-bezier(0.25, 1, 0.5, 1);
     }
 
     .main-title {
-        font-size: 1.6rem;
+        font-size: clamp(1.3rem, 2.6vw, 1.6rem);
         font-weight: 700;
         color: $primary-color;
+    }
+
+    .header-row {
+        flex-wrap: wrap;
+        gap: 10px;
     }
 
     .view-all-link {
@@ -355,6 +447,7 @@ $transition-smooth: cubic-bezier(0.25, 1, 0.5, 1);
         text-decoration: none;
         font-weight: 600;
         font-size: 0.95rem;
+        white-space: nowrap;
         transition: color 0.2s;
 
         &:hover {
@@ -371,6 +464,8 @@ $transition-smooth: cubic-bezier(0.25, 1, 0.5, 1);
     border: 1px solid $border-color;
     cursor: pointer;
     height: 100%;
+    display: flex;
+    flex-direction: column;
     transition: transform 0.3s $transition-smooth, box-shadow 0.3s ease;
 
     &:hover {
@@ -383,6 +478,7 @@ $transition-smooth: cubic-bezier(0.25, 1, 0.5, 1);
         aspect-ratio: 4 / 3;
         overflow: hidden;
         background: #e0e0e0;
+        flex-shrink: 0;
 
         img {
             width: 100%;
@@ -392,17 +488,24 @@ $transition-smooth: cubic-bezier(0.25, 1, 0.5, 1);
     }
 
     .info {
+        min-width: 0;
+
         h4 {
-            font-size: 1rem;
+            font-size: clamp(0.85rem, 1.6vw, 1rem);
             font-weight: 700;
             color: $primary-color;
             margin-bottom: 4px;
         }
 
+        // Long numbers (e.g. ₹99,999,999.99) shouldn't blow out the card —
+        // truncate with an ellipsis instead.
         .price-text {
-            font-size: 0.85rem;
+            font-size: clamp(0.75rem, 1.4vw, 0.85rem);
             font-weight: 600;
             color: $accent-color;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
     }
 }
@@ -418,6 +521,7 @@ $transition-smooth: cubic-bezier(0.25, 1, 0.5, 1);
     @include flex-center;
     user-select: none;
     backdrop-filter: blur(12px);
+    padding: 16px;
 }
 
 .lightbox-content {
@@ -448,12 +552,12 @@ $transition-smooth: cubic-bezier(0.25, 1, 0.5, 1);
 
 .lightbox-close {
     position: absolute;
-    top: 25px;
-    right: 25px;
+    top: 20px;
+    right: 20px;
     background: none;
     border: none;
     color: #ffffff;
-    font-size: 2.2rem;
+    font-size: 2rem;
     cursor: pointer;
     opacity: 0.5;
     transition: opacity 0.2s, transform 0.2s;
@@ -497,16 +601,16 @@ $transition-smooth: cubic-bezier(0.25, 1, 0.5, 1);
     }
 
     @media (max-width: 768px) {
-        width: 44px;
-        height: 44px;
-        font-size: 1.4rem;
+        width: 42px;
+        height: 42px;
+        font-size: 1.3rem;
 
         &.prev {
-            left: 10px;
+            left: 8px;
         }
 
         &.next {
-            right: 10px;
+            right: 8px;
         }
     }
 }
@@ -528,28 +632,39 @@ $transition-smooth: cubic-bezier(0.25, 1, 0.5, 1);
 // ==========================================================================
 .floating-actions {
     position: fixed;
-    bottom: 25px;
-    right: 25px;
+    bottom: 20px;
+    right: 20px;
     display: flex;
     flex-direction: column;
     gap: 12px;
     z-index: 999;
+
+    @media (min-width: 576px) {
+        bottom: 25px;
+        right: 25px;
+    }
 }
 
 .scroll-top-btn {
-    width: 48px;
-    height: 48px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     background: #ffffff;
     border: 1px solid $border-color;
     color: $primary-color;
-    font-size: 1.8rem;
+    font-size: 1.6rem;
     @include flex-center;
     cursor: pointer;
     opacity: 0;
     visibility: hidden;
     transform: translateY(20px);
     transition: all 0.3s $transition-smooth;
+
+    @media (min-width: 576px) {
+        width: 48px;
+        height: 48px;
+        font-size: 1.8rem;
+    }
 
     &.visible {
         opacity: 1;
@@ -564,15 +679,21 @@ $transition-smooth: cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 .whatsapp-btn {
-    width: 48px;
-    height: 48px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     background: #25d366;
     color: #ffffff;
-    font-size: 1.5rem;
+    font-size: 1.4rem;
     @include flex-center;
     text-decoration: none;
     transition: transform 0.2s ease;
+
+    @media (min-width: 576px) {
+        width: 48px;
+        height: 48px;
+        font-size: 1.5rem;
+    }
 
     &:hover {
         color: #ffffff;

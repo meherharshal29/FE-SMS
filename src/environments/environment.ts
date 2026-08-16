@@ -1,12 +1,13 @@
+// Location: /src/environments/environment.prod.ts
 export const environment = {
     production: true,
     productionMode: 'production',
 
-    // Backend API
+    // Production Live Backend API
     serverUrl: 'https://smartmedialivesolution.com/sms-api/',
     apiUrl: 'https://smartmedialivesolution.com/sms-api/api',
 
-    // User Frontend URL
+    // Production Live Frontend URL Layout Space
     frontendUrl: 'https://smartmedialivesolution.com',
 
     enableDebugLogs: false,

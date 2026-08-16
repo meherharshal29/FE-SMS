@@ -1,171 +1,179 @@
-<div class="container-fluid bg-light min-vh-100 py-4">
-  <div class="row justify-content-center">
-    <div class="col-lg-11 col-xl-10">
-      <mat-tab-group
-        class="bg-white shadow-sm rounded-4 overflow-hidden mb-5"
-        animationDuration="250ms"
-      >
-        <mat-tab>
-          <ng-template mat-tab-label>
-            <mat-icon class="me-2">photo_library</mat-icon> Upload Photos
-          </ng-template>
-          <div class="p-4">
-            <div
-              class="upload-zone text-center py-5 border-dashed rounded-4 mb-4"
-              style="cursor: pointer"
-              (click)="pInput.click()"
-            >
-              <input
-                #pInput
-                type="file"
-                multiple
-                accept="image/*"
-                (change)="onPhotoSelect($event)"
-                class="d-none"
-              />
-              <mat-icon class="display-4 text-primary opacity-50">cloud_upload</mat-icon>
-              <h5 class="mt-3 fw-bold">Click to Select Photos (Max 4)</h5>
-              <p class="text-muted">JPG, PNG format systems supported natively</p>
+<div class="studio-console">
+  <div class="console-inner">
+    <!-- Header -->
+    <header class="console-header">
+      <p class="eyebrow">Studio Backstage</p>
+      <h1 class="console-title">Gallery Console</h1>
+      <p class="console-sub">
+        Load new frames, tag them, and manage what's live on the public portfolio.
+      </p>
+    </header>
+
+    <!-- Upload -->
+    <mat-tab-group class="studio-tabs" animationDuration="250ms">
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon class="tab-icon">photo_library</mat-icon>
+          <span>Photos</span>
+        </ng-template>
+
+        <div class="tab-panel">
+          <div class="dropzone" (click)="pInput.click()" role="button" tabindex="0">
+            <input
+              #pInput
+              type="file"
+              multiple
+              accept="image/*"
+              (change)="onPhotoSelect($event)"
+              class="visually-hidden"
+            />
+            <mat-icon class="dropzone-icon">cloud_upload</mat-icon>
+            <h3 class="dropzone-title">Select up to 4 photos</h3>
+            <p class="dropzone-hint">JPG or PNG</p>
+          </div>
+
+          @if (photoPreviews.length > 0) {
+            <div class="proof-grid">
+              @for (preview of photoPreviews; track idx; let idx = $index) {
+                <div class="proof-card">
+                  <span class="frame-tag">F{{ (idx + 1).toString().padStart(3, '0') }}</span>
+                  <div class="proof-thumb">
+                    <img [src]="preview" alt="" />
+                  </div>
+                  <div class="proof-fields">
+                    <mat-form-field appearance="outline" class="w-100">
+                      <mat-label>Title</mat-label>
+                      <input
+                        matInput
+                        [(ngModel)]="photoTitles[idx]"
+                        placeholder="Pre-wedding candid"
+                      />
+                    </mat-form-field>
+                    <mat-form-field appearance="outline" class="w-100">
+                      <mat-label>Category</mat-label>
+                      <mat-select [(ngModel)]="photoCats[idx]">
+                        <mat-option value="Fashion">Fashion</mat-option>
+                        <mat-option value="Portrait">Portrait</mat-option>
+                        <mat-option value="Wedding">Wedding</mat-option>
+                        <mat-option value="Event">Event</mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                  </div>
+                </div>
+              }
             </div>
 
-            @if (photoPreviews.length > 0) {
-              <div class="row g-3">
-                @for (preview of photoPreviews; track idx; let idx = $index) {
-                  <div class="col-md-3">
-                    <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
-                      <img [src]="preview" class="w-100" style="height: 180px; object-fit: cover" />
-                      <div class="p-3">
-                        <mat-form-field appearance="outline" class="w-100 mb-2">
-                          <mat-label>Photo Title</mat-label>
-                          <input
-                            matInput
-                            [(ngModel)]="photoTitles[idx]"
-                            placeholder="Ex: Pre-wedding candid"
-                          />
-                        </mat-form-field>
-                        <mat-form-field appearance="outline" class="w-100">
-                          <mat-label>Category Mapping</mat-label>
-                          <mat-select [(ngModel)]="photoCats[idx]">
-                            <mat-option value="Fashion">Fashion</mat-option>
-                            <mat-option value="Portrait">Portrait</mat-option>
-                            <mat-option value="Wedding">Wedding</mat-option>
-                            <mat-option value="Event">Event</mat-option>
-                          </mat-select>
-                        </mat-form-field>
-                      </div>
-                    </div>
-                  </div>
-                }
-              </div>
-
-              <div class="text-center mt-4">
-                <button
-                  mat-raised-button
-                  color="primary"
-                  class="px-5 py-2 rounded-pill"
-                  (click)="submitPhotos()"
-                  [disabled]="loading"
-                >
-                  <mat-icon *ngIf="loading" class="spin me-2">sync</mat-icon>
-                  Upload Selected Grid
-                </button>
-              </div>
-            }
-          </div>
-        </mat-tab>
-
-        <mat-tab>
-          <ng-template mat-tab-label>
-            <mat-icon class="me-2">videocam</mat-icon> Upload Videos / Reels
-          </ng-template>
-          <div class="p-4">
-            <div
-              class="upload-zone text-center py-5 border-dashed rounded-4 mb-4"
-              style="cursor: pointer"
-              (click)="vInput.click()"
-            >
-              <input
-                #vInput
-                type="file"
-                multiple
-                accept="video/*"
-                (change)="onVideoSelect($event)"
-                class="d-none"
-              />
-              <mat-icon class="display-4 text-info opacity-50">movie_creation</mat-icon>
-              <h5 class="mt-3 fw-bold">Click to Select Videos (Max 2)</h5>
-              <p class="text-muted">High definition configurations tracked</p>
+            <div class="tab-actions">
+              <button
+                mat-raised-button
+                color="primary"
+                class="pill-btn"
+                (click)="submitPhotos()"
+                [disabled]="loading"
+              >
+                <mat-icon *ngIf="loading" class="spin">sync</mat-icon>
+                Upload photos
+              </button>
             </div>
-
-            @if (videoFiles.length > 0) {
-              <div class="row g-3 justify-content-center">
-                @for (file of videoFiles; track vidx; let vidx = $index) {
-                  <div class="col-md-5">
-                    <div class="card p-3 shadow-sm border-0">
-                      <div class="d-flex align-items-center mb-3">
-                        <mat-icon class="text-info me-2">videocam</mat-icon>
-                        <span class="text-truncate fw-medium small text-muted">{{
-                          file.name
-                        }}</span>
-                      </div>
-                      <mat-form-field appearance="outline" class="w-100 mb-2">
-                        <mat-label>Video Asset Title</mat-label>
-                        <input
-                          matInput
-                          [(ngModel)]="videoTitles[vidx]"
-                          placeholder="Ex: Aftermovie highlight"
-                        />
-                      </mat-form-field>
-                      <mat-form-field appearance="outline" class="w-100">
-                        <mat-label>Stream Rendering Type</mat-label>
-                        <mat-select [(ngModel)]="isReel[vidx]">
-                          <mat-option value="false">Cinematic Video</mat-option>
-                          <mat-option value="true">Instagram Reel Space</mat-option>
-                        </mat-select>
-                      </mat-form-field>
-                    </div>
-                  </div>
-                }
-              </div>
-
-              <div class="text-center mt-4">
-                <button
-                  mat-raised-button
-                  color="accent"
-                  class="px-5 py-2 rounded-pill"
-                  (click)="submitVideos()"
-                  [disabled]="loading"
-                >
-                  <mat-icon *ngIf="loading" class="spin me-2">sync</mat-icon>
-                  Deploy Video Streams
-                </button>
-              </div>
-            }
-          </div>
-        </mat-tab>
-      </mat-tab-group>
-
-      <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
-        <div
-          class="card-header bg-white d-flex justify-content-between align-items-center p-4 border-bottom-0"
-        >
-          <h5 class="mb-0 fw-bold text-dark">System Portfolio Assets Gallery</h5>
-          <button
-            mat-raised-button
-            color="warn"
-            *ngIf="selection.hasValue()"
-            (click)="deleteBulk()"
-          >
-            <mat-icon class="me-1">delete_sweep</mat-icon> Delete selected ({{
-              selection.selected.length
-            }})
-          </button>
+          }
         </div>
+      </mat-tab>
 
-        <div class="table-responsive">
-          <table mat-table [dataSource]="dataSource" class="w-100 modern-dashboard-table">
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon class="tab-icon">videocam</mat-icon>
+          <span>Videos / Reels</span>
+        </ng-template>
+
+        <div class="tab-panel">
+          <div class="dropzone dropzone--video" (click)="vInput.click()" role="button" tabindex="0">
+            <input
+              #vInput
+              type="file"
+              multiple
+              accept="video/*"
+              (change)="onVideoSelect($event)"
+              class="visually-hidden"
+            />
+            <mat-icon class="dropzone-icon">movie_creation</mat-icon>
+            <h3 class="dropzone-title">Select up to 2 videos</h3>
+            <p class="dropzone-hint">Full resolution supported</p>
+          </div>
+
+          @if (videoFiles.length > 0) {
+            <div class="proof-grid proof-grid--video">
+              @for (file of videoFiles; track vidx; let vidx = $index) {
+                <div class="proof-card">
+                  <span class="frame-tag">V{{ (vidx + 1).toString().padStart(2, '0') }}</span>
+                  <div class="video-name">
+                    <mat-icon>videocam</mat-icon>
+                    <span>{{ file.name }}</span>
+                  </div>
+                  <div class="proof-fields">
+                    <mat-form-field appearance="outline" class="w-100">
+                      <mat-label>Title</mat-label>
+                      <input
+                        matInput
+                        [(ngModel)]="videoTitles[vidx]"
+                        placeholder="Aftermovie highlight"
+                      />
+                    </mat-form-field>
+                    <mat-form-field appearance="outline" class="w-100">
+                      <mat-label>Rendering type</mat-label>
+                      <mat-select [(ngModel)]="isReel[vidx]">
+                        <mat-option value="false">Cinematic video</mat-option>
+                        <mat-option value="true">Instagram reel</mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                  </div>
+                </div>
+              }
+            </div>
+
+            <div class="tab-actions">
+              <button
+                mat-raised-button
+                color="accent"
+                class="pill-btn"
+                (click)="submitVideos()"
+                [disabled]="loading"
+              >
+                <mat-icon *ngIf="loading" class="spin">sync</mat-icon>
+                Publish videos
+              </button>
+            </div>
+          }
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+
+    <!-- Gallery -->
+    <section class="gallery-panel">
+      <div class="gallery-panel-header">
+        <h2>Live gallery</h2>
+        <button
+          mat-raised-button
+          color="warn"
+          *ngIf="selection.hasValue()"
+          class="pill-btn pill-btn--warn"
+          (click)="deleteBulk()"
+        >
+          <mat-icon>delete_sweep</mat-icon>
+          Delete {{ selection.selected.length }} selected
+        </button>
+      </div>
+
+      @if (dataSource.data.length === 0) {
+        <div class="empty-state">
+          <mat-icon>analytics</mat-icon>
+          <p>No frames yet. Upload a photo or video above to fill this gallery.</p>
+        </div>
+      } @else {
+        <!-- Desktop / tablet table -->
+        <div class="table-scroll d-none d-md-block">
+          <table mat-table [dataSource]="dataSource" class="studio-table">
             <ng-container matColumnDef="select">
-              <th mat-header-cell *matHeaderCellDef style="width: 60px">
+              <th mat-header-cell *matHeaderCellDef>
                 <mat-checkbox (change)="toggleAll()" [checked]="isAllSelected()"></mat-checkbox>
               </th>
               <td mat-cell *matCellDef="let item">
@@ -177,7 +185,7 @@
             </ng-container>
 
             <ng-container matColumnDef="preview">
-              <th mat-header-cell *matHeaderCellDef style="width: 100px">Preview</th>
+              <th mat-header-cell *matHeaderCellDef>Frame</th>
               <td mat-cell *matCellDef="let item">
                 <img
                   [src]="
@@ -185,87 +193,89 @@
                       ? item.url
                       : item.thumbnailUrl || 'assets/no-camera.png'
                   "
-                  class="rounded border tracking-preview-img"
-                  width="55"
-                  height="55"
-                  style="object-fit: cover"
+                  alt=""
+                  class="row-thumb"
                 />
               </td>
             </ng-container>
 
             <ng-container matColumnDef="type">
-              <th mat-header-cell *matHeaderCellDef style="width: 120px">Media Type</th>
+              <th mat-header-cell *matHeaderCellDef>Type</th>
               <td mat-cell *matCellDef="let item">
-                <span
-                  class="badge px-2 py-1 rounded"
-                  [ngClass]="{
-                    'bg-primary text-white': item.mediaType === 'photo',
-                    'bg-info text-white': item.mediaType === 'video',
-                    'bg-dark text-white': item.mediaType === 'reel',
-                  }"
-                >
-                  {{ item.mediaType | uppercase }}
-                </span>
+                <span class="type-chip" [ngClass]="'type-chip--' + item.mediaType">{{
+                  item.mediaType | uppercase
+                }}</span>
               </td>
             </ng-container>
 
             <ng-container matColumnDef="title">
-              <th mat-header-cell *matHeaderCellDef>Asset Context Title</th>
-              <td
-                mat-cell
-                *matCellDef="let item"
-                class="fw-bold text-dark text-truncate"
-                style="max-width: 240px"
-              >
-                {{ item.title }}
-              </td>
+              <th mat-header-cell *matHeaderCellDef>Title</th>
+              <td mat-cell *matCellDef="let item" class="title-cell">{{ item.title }}</td>
             </ng-container>
 
             <ng-container matColumnDef="category">
               <th mat-header-cell *matHeaderCellDef>Category</th>
-              <td
-                mat-cell
-                *matCellDef="let item"
-                class="text-muted text-uppercase small font-monospace"
-              >
-                {{ item.category }}
-              </td>
+              <td mat-cell *matCellDef="let item" class="category-cell">{{ item.category }}</td>
             </ng-container>
 
             <ng-container matColumnDef="actions">
-              <th mat-header-cell *matHeaderCellDef class="text-end pe-4" style="width: 100px">
-                Actions
-              </th>
-              <td mat-cell *matCellDef="let item" class="text-end pe-4">
+              <th mat-header-cell *matHeaderCellDef class="text-end">Actions</th>
+              <td mat-cell *matCellDef="let item" class="text-end">
                 <button
                   mat-icon-button
                   color="warn"
                   (click)="deleteSingle(item.id)"
-                  matTooltip="Wipe item"
+                  matTooltip="Delete"
                 >
                   <mat-icon>delete_outline</mat-icon>
                 </button>
               </td>
             </ng-container>
 
-            <tr mat-header-row *matHeaderRowDef="displayedColumns" class="bg-light"></tr>
-            <tr
-              mat-row
-              *matRowDef="let row; columns: displayedColumns"
-              class="hover-row-matrix"
-            ></tr>
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
           </table>
+        </div>
 
-          @if (dataSource.data.length === 0) {
-            <div class="p-5 text-center text-muted">
-              <mat-icon class="display-1 opacity-25">analytics</mat-icon>
-              <p class="mt-2 fw-medium mb-0">
-                No entries identified inside your tracking cluster database.
-              </p>
+        <!-- Mobile contact-sheet cards -->
+        <div class="contact-sheet d-md-none">
+          @for (item of dataSource.data; track item.id; let i = $index) {
+            <div class="sheet-card">
+              <div class="sheet-card-select">
+                <mat-checkbox
+                  (change)="selection.toggle(item)"
+                  [checked]="selection.isSelected(item)"
+                ></mat-checkbox>
+                <span class="frame-tag">{{ (i + 1).toString().padStart(3, '0') }}</span>
+              </div>
+              <img
+                [src]="
+                  item.mediaType === 'photo'
+                    ? item.url
+                    : item.thumbnailUrl || 'assets/no-camera.png'
+                "
+                alt=""
+                class="sheet-thumb"
+              />
+              <div class="sheet-body">
+                <span class="type-chip" [ngClass]="'type-chip--' + item.mediaType">{{
+                  item.mediaType | uppercase
+                }}</span>
+                <h4>{{ item.title }}</h4>
+                <p>{{ item.category }}</p>
+              </div>
+              <button
+                mat-icon-button
+                color="warn"
+                (click)="deleteSingle(item.id)"
+                matTooltip="Delete"
+              >
+                <mat-icon>delete_outline</mat-icon>
+              </button>
             </div>
           }
         </div>
-      </div>
-    </div>
+      }
+    </section>
   </div>
 </div>

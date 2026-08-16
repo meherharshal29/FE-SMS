@@ -1,76 +1,140 @@
 <div class="live-page">
-  <section class="hero container-fluid">
-    <div class="hero__badge">
+  <!-- Hero -->
+  <section class="hero container-fluid text-center">
+    <div class="hero__badge mt-4">
       <span class="hero__rec-dot"></span>
-      ON AIR · BOOKING FOR Q3
+      Live Streaming Projects Available
     </div>
-    <h1 class="hero__title">
-      We capture it<br />
-      while it's <span class="hero__title-strike">happening.</span>
-    </h1>
+    <h1 class="hero__title">Live Streaming</h1>
+    <div class="hero__rule"></div>
     <p class="hero__subtitle">
-      A production house for live streaming, photography, videography and music — one crew, one
-      timeline, broadcast-ready output.
+      Broadcast weddings, corporate events, conferences, concerts, religious ceremonies, and special
+      occasions with professional multi-camera live production.
     </p>
-    <div class="hero__actions">
-      <button class="btn btn--primary" (click)="scrollToServices()">See our services</button>
-      <a href="#contact" class="btn btn--ghost">Talk to the crew →</a>
-    </div>
+  </section>
 
-    <div class="hero__stats row g-4 m-0">
-      <div class="col-6 col-md-3 p-0" *ngFor="let s of stats">
-        <div class="stat">
-          <span class="stat__value">{{ s.value }}</span>
-          <span class="stat__label">{{ s.label }}</span>
+  <!-- Live Content -->
+  <section class="lives-section container-fluid">
+    <div class="container-fluid px-md-4">
+      <!-- Error state -->
+      <div *ngIf="!loading && error" class="alert-live text-center">
+        <span class="alert-live__icon">!</span>
+        Failed to load live content. Please try again later.
+      </div>
+
+      <!-- Carousel / Grid -->
+      <div class="live-carousel" *ngIf="loading || (!error && lives.length > 0)">
+        <button
+          type="button"
+          class="live-carousel__nav live-carousel__nav--prev"
+          [class.is-hidden]="!canScrollLeft || showAll"
+          (click)="scrollCards('left')"
+          aria-label="Scroll left"
+        >
+          <i class="bi bi-chevron-left"></i>
+        </button>
+
+        <div
+          class="live-carousel__track"
+          [class.live-carousel__track--grid]="showAll"
+          #cardsTrack
+          (scroll)="onTrackScroll()"
+          (mouseenter)="pauseAutoScroll()"
+          (mouseleave)="resumeAutoScroll()"
+          (touchstart)="pauseAutoScroll()"
+          (touchend)="resumeAutoScroll()"
+        >
+          <!-- Skeleton loading -->
+          <ng-container *ngIf="loading">
+            <article class="live-card live-card--skeleton" *ngFor="let s of skeletonRows">
+              <div class="live-card__media">
+                <div class="skeleton-block skeleton-block--media"></div>
+              </div>
+              <div class="live-card__body">
+                <div class="skeleton-block skeleton-block--title"></div>
+                <div class="skeleton-block skeleton-block--line"></div>
+                <div class="skeleton-block skeleton-block--line skeleton-block--line-short"></div>
+                <div class="skeleton-block skeleton-block--button"></div>
+              </div>
+            </article>
+          </ng-container>
+
+          <!-- Live Cards -->
+          <article
+            class="live-card"
+            *ngFor="let live of lives; let i = index; trackBy: trackByLive"
+          >
+            <div class="live-card__media">
+              <img
+                [src]="getImage(live)"
+                [alt]="live.title"
+                class="live-card__img"
+                loading="lazy"
+              />
+              <div class="live-card__scrim"></div>
+              <span class="live-card__tag"> <span class="live-card__tag-dot"></span> LIVE </span>
+              <span class="live-card__slate">
+                SESSION {{ (i + 1).toString().padStart(2, '0') }}
+              </span>
+            </div>
+
+            <div class="live-card__body">
+              <h4 class="live-card__title">{{ live.title }}</h4>
+
+              <div
+                class="live-card__desc-wrap"
+                [class.live-card__desc-wrap--expanded]="expanded[i]"
+              >
+                <p class="live-card__desc">{{ live.description }}</p>
+                <span
+                  class="live-card__desc-fade"
+                  *ngIf="!expanded[i] && live.description && live.description.length > 90"
+                ></span>
+              </div>
+
+              <button
+                type="button"
+                class="live-card__more"
+                *ngIf="live.description && live.description.length > 90"
+                (click)="toggleExpand(i)"
+              >
+                {{ expanded[i] ? 'Show less' : 'Show more' }}
+                <i class="bi" [ngClass]="expanded[i] ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+              </button>
+
+              <div class="live-card__actions">
+                <a [href]="getPlayableUrl(live)" target="_blank" rel="noopener" class="btn-watch">
+                  <i class="bi bi-youtube"></i>
+                  Watch on YouTube
+                </a>
+              </div>
+            </div>
+          </article>
         </div>
+
+        <button
+          type="button"
+          class="live-carousel__nav live-carousel__nav--next"
+          [class.is-hidden]="!canScrollRight || showAll"
+          (click)="scrollCards('right')"
+          aria-label="Scroll right"
+        >
+          <i class="bi bi-chevron-right"></i>
+        </button>
       </div>
-    </div>
-  </section>
 
-  <section id="services" class="services container-fluid">
-    <div class="services__head">
-      <span class="eyebrow">What we shoot</span>
-      <h2>Four disciplines. One control room.</h2>
-    </div>
+      <!-- View All toggle -->
 
-    <div class="services__grid row g-4 m-0">
-      <div class="col-12 col-md-6 p-0" *ngFor="let svc of services" [id]="svc.id">
-        <article class="card h-100">
-          <div class="card__media">
-            <img [src]="svc.image" [alt]="svc.title" loading="lazy" />
-            <span class="card__tag">{{ svc.tag }}</span>
-          </div>
-
-          <div class="card__body">
-            <h3>{{ svc.title }}</h3>
-            <p>{{ svc.description }}</p>
-            <a href="#contact" class="card__link">Explore {{ svc.title }} →</a>
-          </div>
-        </article>
+      <!-- Empty state -->
+      <div *ngIf="!loading && !error && lives.length === 0" class="empty-state text-center py-5">
+        <i class="bi bi-camera-reels empty-state__icon"></i>
+        <h4>No live sessions available yet.</h4>
+        <p class="text-muted">Check back soon — new sessions are added regularly.</p>
       </div>
-    </div>
-  </section>
-
-  <section id="clients" class="clients container-fluid">
-    <span class="eyebrow eyebrow--center">Trusted on set by</span>
-    <div class="clients__strip d-flex flex-wrap justify-content-center gap-3">
-      <div class="logo" *ngFor="let c of clients" [title]="c.name">
-        <span>{{ c.initials }}</span>
-      </div>
-    </div>
-  </section>
-
-  <section id="contact" class="cta container-fluid">
-    <div class="cta__content text-center">
-      <span class="hero__rec-dot mb-2"></span>
-      <h2>Got a date on the calendar?</h2>
-      <p>
-        Tell us what's happening and we'll have a crew, a kit list and a quote back within one
-        business day.
-      </p>
-      <button class="btn btn--primary">Start a project</button>
     </div>
   </section>
 </div>
+
+<app-live-packages-list></app-live-packages-list>
 <app-footer></app-footer>
 <app-floating-actions></app-floating-actions>

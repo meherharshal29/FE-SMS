@@ -43,7 +43,7 @@
               <th mat-header-cell *matHeaderCellDef class="ps-4">Client Details</th>
               <td mat-cell *matCellDef="let b" class="ps-4">
                 <div class="py-3">
-                  <span class="d-block fw-bold text-dark">{{ b.user?.name || 'N/A' }}</span>
+                  <span class="d-block fw-bold text-dark">{{ b.user?.name }}</span>
                   <span class="d-block text-muted smaller"
                     ><i class="bi bi-envelope me-1"></i>{{ b.user?.email }}</span
                   >
@@ -59,7 +59,7 @@
               <td mat-cell *matCellDef="let b">
                 <div class="d-flex align-items-center gap-3">
                   <img
-                    [src]="b.package?.coverImage"
+                    [src]="b.package?.coverImage || 'assets/images/placeholder.jpg'"
                     class="rounded-3 border shadow-sm"
                     width="45"
                     height="45"
@@ -97,10 +97,9 @@
                     [matTooltip]="b.specialRequirements"
                     matTooltipPosition="above"
                   >
-                    <mat-icon class="fs-6 align-middle text-primary me-2" style="min-width: 18px">
-                      description
-                    </mat-icon>
-
+                    <mat-icon class="fs-6 align-middle text-primary me-2" style="min-width: 18px"
+                      >description</mat-icon
+                    >
                     <span class="text-truncate d-block smaller text-dark fw-medium">
                       {{ b.specialRequirements || 'No special requirements' }}
                     </span>
@@ -169,24 +168,20 @@
               <div class="p-3">
                 <div class="d-flex align-items-center gap-3 mb-3">
                   <img
-                    [src]="b.package?.coverImage"
+                    [src]="b.package?.coverImage || 'assets/images/placeholder.jpg'"
                     class="rounded-4 border shadow-sm"
                     width="65"
                     height="65"
                     style="object-fit: cover"
                   />
                   <div>
-                    <h6 class="m-0 fw-bold text-dark">
-                      {{ b.package?.title }}
-                    </h6>
+                    <h6 class="m-0 fw-bold text-dark">{{ b.package?.title }}</h6>
                     <p class="m-0 text-primary fw-bold small">₹{{ b.package?.price | number }}</p>
                   </div>
                 </div>
 
                 <div class="p-3 bg-light rounded-3 mb-3 border border-light">
-                  <div class="small fw-bold text-dark mb-1">
-                    {{ b.user?.name }}
-                  </div>
+                  <div class="small fw-bold text-dark mb-1">{{ b.user?.name }}</div>
                   <div class="smaller text-muted mb-1">
                     <i class="bi bi-envelope me-1"></i>{{ b.user?.email }}
                   </div>
@@ -204,9 +199,7 @@
                   </div>
                   <div class="col-6 ps-3">
                     <div class="smaller text-muted fw-bold">LOCATION</div>
-                    <div class="small text-truncate text-dark fw-medium">
-                      {{ b.eventLocation }}
-                    </div>
+                    <div class="small text-truncate text-dark fw-medium">{{ b.eventLocation }}</div>
                   </div>
                 </div>
 
@@ -220,9 +213,7 @@
                       >
                       SPECIAL REQUIREMENTS
                     </div>
-                    <div class="smaller text-dark fst-italic">
-                      {{ b.specialRequirements }}
-                    </div>
+                    <div class="smaller text-dark fst-italic">{{ b.specialRequirements }}</div>
                   </div>
                 }
 

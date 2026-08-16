@@ -18,20 +18,36 @@ export class WeddingPackage implements OnInit, OnDestroy {
   packages = signal<Package[]>([]);
   isLoading = signal<boolean>(true);
   activeCategory = signal<string>('All');
+  searchTerm = signal<string>('');
 
   // Controls item truncation engine states
   isExpanded = signal<boolean>(false);
-  private initialLimit = 6;
+  readonly initialLimit = 6;
+
+  // Search + category combined result set
+  filteredPackages = computed(() => {
+    const term = this.searchTerm().trim().toLowerCase();
+    const pkgs = this.packages();
+
+    if (!term) return pkgs;
+
+    return pkgs.filter(pkg =>
+      pkg.title?.toLowerCase().includes(term) ||
+      pkg.description?.toLowerCase().includes(term) ||
+      pkg.category?.toLowerCase().includes(term)
+    );
+  });
 
   // Computed slice selection mapping rules dynamically calculated for view rendering
   visiblePackages = computed(() => {
-    const pkgs = this.packages();
+    const pkgs = this.filteredPackages();
     if (this.isExpanded()) {
       return pkgs;
     }
     return pkgs.slice(0, this.initialLimit);
   });
 
+  private searchDebounceId: any;
   private modalTimeoutId: any;
   private platformId = inject(PLATFORM_ID);
   private dialog = inject(MatDialog);
@@ -74,6 +90,26 @@ export class WeddingPackage implements OnInit, OnDestroy {
     this.fetchPackages(category);
   }
 
+  onSearchChange(event: Event): void {
+    const value = (event.target as HTMLInputElement).value;
+
+    clearTimeout(this.searchDebounceId);
+    this.searchDebounceId = setTimeout(() => {
+      this.searchTerm.set(value);
+      this.isExpanded.set(false);
+    }, 250);
+  }
+
+  clearSearch(): void {
+    this.searchTerm.set('');
+    this.isExpanded.set(false);
+  }
+
+  resetFilters(): void {
+    this.searchTerm.set('');
+    this.filterPackages('All');
+  }
+
   toggleExpand(): void {
     this.isExpanded.update(val => !val);
   }
@@ -96,8 +132,7 @@ export class WeddingPackage implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    if (this.modalTimeoutId) {
-      clearTimeout(this.modalTimeoutId);
-    }
+    clearTimeout(this.modalTimeoutId);
+    clearTimeout(this.searchDebounceId);
   }
 }

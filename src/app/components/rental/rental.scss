@@ -75,6 +75,71 @@ $grid-gutter-md: 1.5rem;
 }
 
 // ============================================
+// SEARCH BAR
+// ============================================
+
+.search-container {
+    margin-bottom: 2rem;
+    max-width: 520px;
+
+    @media (min-width: $bp-md) {
+        margin-bottom: 2.5rem;
+    }
+}
+
+.search-wrapper {
+    position: relative;
+
+    .search-icon {
+        position: absolute;
+        left: 1.25rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: $color-text-muted;
+        font-size: 1.1rem;
+        z-index: 2;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 14px 20px 14px 3.5rem;
+        border: 1.5px solid $color-border;
+        border-radius: 50px;
+        font-size: 1rem;
+        background: white;
+        transition: all 0.3s ease;
+
+        &:focus {
+            outline: none;
+            border-color: $color-dark;
+            box-shadow: 0 0 0 4px rgba(17, 17, 17, 0.08);
+        }
+
+        &::placeholder {
+            color: $color-text-muted;
+        }
+    }
+
+    .clear-search {
+        position: absolute;
+        right: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: $color-text-muted;
+        cursor: pointer;
+        padding: 6px;
+        border-radius: 50%;
+
+        &:hover {
+            background: #f0f0f0;
+            color: $color-dark;
+        }
+    }
+}
+
+// ============================================
 // HEADER
 // ============================================
 

@@ -1,0 +1,127 @@
+<!-- Master UI Loader -->
+<ngx-ui-loader></ngx-ui-loader>
+
+<div class="live-page">
+  <!-- Live Packages Section -->
+  <section class="lives-section container-fluid">
+    <div class="container-fluid px-md-4">
+      <!-- Section Component Header -->
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <h2 class="section-title">Live Packages</h2>
+
+        <div class="d-flex gap-3">
+          <button class="btn-bookings" routerLink="/my-live-bookings">
+            <i class="bi bi-journal-check"></i> My Bookings
+          </button>
+        </div>
+      </div>
+
+      <!-- Error Boundary Display Frame -->
+      <div *ngIf="error" class="alert-live text-center mb-4">
+        <span class="alert-live__icon">!</span>
+        {{ error }}
+      </div>
+
+      <!-- Content Core Module Layer -->
+      <div class="live-carousel" *ngIf="isLoading || (!error && packages.length > 0)">
+        <!-- Navigation Buttons -->
+        <button
+          type="button"
+          class="live-carousel__nav live-carousel__nav--prev"
+          [class.is-hidden]="!canScrollLeft || showAll()"
+          (click)="scrollCards('left')"
+          aria-label="Scroll left"
+        >
+          <i class="bi bi-chevron-left"></i>
+        </button>
+
+        <div
+          class="live-carousel__track"
+          [class.live-carousel__track--grid]="showAll()"
+          #cardsTrack
+          (scroll)="onTrackScroll()"
+          (mouseenter)="pauseAutoScroll()"
+          (mouseleave)="resumeAutoScroll()"
+          (touchstart)="pauseAutoScroll()"
+          (touchend)="resumeAutoScroll()"
+        >
+          <!-- Skeleton Loading State Block -->
+          <ng-container *ngIf="isLoading">
+            <article class="live-card live-card--skeleton" *ngFor="let s of skeletonRows">
+              <div class="live-card__media">
+                <div class="skeleton-block skeleton-block--media"></div>
+              </div>
+              <div class="live-card__body">
+                <div class="skeleton-block skeleton-block--title"></div>
+                <div class="skeleton-block skeleton-block--line"></div>
+                <div class="skeleton-block skeleton-block--line skeleton-block--line-short"></div>
+                <div class="skeleton-block skeleton-block--button"></div>
+              </div>
+            </article>
+          </ng-container>
+
+          <!-- Production Assets Display Cards Loop -->
+          <article class="live-card" *ngFor="let pkg of packages; trackBy: trackByPackage">
+            <div class="live-card__media">
+              <img
+                [src]="pkg.image || 'assets/images/default-live.jpg'"
+                [alt]="pkg.name"
+                class="live-card__img"
+                loading="lazy"
+              />
+              <div class="live-card__scrim"></div>
+              <span class="live-card__tag"> <span class="live-card__tag-dot"></span> LIVE </span>
+            </div>
+
+            <div class="live-card__body">
+              <h4 class="live-card__title">{{ pkg.name }}</h4>
+              <p class="live-card__desc text-multi-line-limit">{{ truncate(pkg.description) }}</p>
+
+              <div class="live-card__meta">
+                <span><i class="bi bi-clock me-1"></i> {{ pkg.duration_hours }} hrs</span>
+                <span><i class="bi bi-people me-1"></i> Max {{ pkg.max_people }}</span>
+              </div>
+
+              <div class="live-card__price mt-3">
+                <small class="d-block text-xxs text-uppercase mb-0">Starts at</small>
+                <strong>₹{{ pkg.price | number }}/-</strong>
+              </div>
+
+              <div class="live-card__actions">
+                <button
+                  class="btn-book mt-3 d-flex align-items-center justify-content-center gap-2"
+                  (click)="bookNow(pkg.id)"
+                >
+                  <span>Book Now</span>
+                  <i class="bi bi-arrow-right"></i>
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <button
+          type="button"
+          class="live-carousel__nav live-carousel__nav--next"
+          [class.is-hidden]="!canScrollRight || showAll()"
+          (click)="scrollCards('right')"
+          aria-label="Scroll right"
+        >
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      </div>
+
+      <!-- View All Presentation Toggles Layer -->
+
+      <!-- Empty State View Mode Template -->
+      <div
+        *ngIf="!isLoading && !error && packages.length === 0"
+        class="empty-state text-center py-5"
+      >
+        <i class="bi bi-camera-reels empty-state__icon"></i>
+        <h4>No Live Packages Available</h4>
+        <p class="text-muted">New packages are cataloged regularly. Please check back soon.</p>
+      </div>
+    </div>
+  </section>
+</div>

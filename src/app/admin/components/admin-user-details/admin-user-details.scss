@@ -31,11 +31,31 @@ $border-radius: 16px;
     font-size: 0.7rem;
 }
 
+.icon-sm {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    line-height: 18px;
+}
+
+.min-w-0 {
+    min-width: 0;
+}
+
+// --- Breadcrumb ---
+.back-link {
+    transition: color 0.15s ease;
+
+    &:hover {
+        color: $primary !important;
+    }
+}
+
 // --- Avatar ---
-.avatar-circle {
+.avatar-box {
     width: 60px;
     height: 60px;
-    flex-shrink: 0; // Prevents avatar from squishing
+    flex-shrink: 0;
     background: linear-gradient(135deg, $primary, #4f46e5);
     color: white;
     display: flex;
@@ -57,6 +77,17 @@ $border-radius: 16px;
     width: 10px;
     border-radius: 50%;
     display: inline-block;
+    flex-shrink: 0;
+}
+
+// --- Header action buttons ---
+.action-btn {
+    font-weight: 600;
+    white-space: nowrap;
+
+    @media (max-width: 767.98px) {
+        min-width: 0;
+    }
 }
 
 // --- Cards & Boxes ---
@@ -64,15 +95,33 @@ $border-radius: 16px;
 .table-card {
     border-radius: $border-radius;
     border: 1px solid rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+}
+
+.card-head {
+    z-index: 2;
 }
 
 .revenue-box {
-    transition: transform 0.2s ease;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
     border: none;
 
     &:hover {
         transform: translateY(-3px);
     }
+}
+
+// --- Thumbnails ---
+.thumb-45 {
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+}
+
+.thumb-40 {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
 }
 
 // --- Table Customization ---
@@ -85,17 +134,37 @@ $border-radius: 16px;
             padding: 1rem;
             background-color: #f8fafc;
             border: none;
+            white-space: nowrap;
         }
 
         tbody td {
             padding: 1rem;
             border-bottom: 1px solid #f1f5f9;
         }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+    }
+
+    .table-responsive {
+        -webkit-overflow-scrolling: touch;
+    }
+}
+
+// --- Empty states ---
+.empty-state {
+    .empty-icon {
+        font-size: 3rem;
+        width: 3rem;
+        height: 3rem;
     }
 }
 
 // --- Mobile Optimizations ---
 .mobile-history-card {
+    transition: background-color 0.15s ease;
+
     &:active {
         background-color: #f1f5f9 !important;
     }
@@ -110,9 +179,16 @@ $border-radius: 16px;
     .mat-mdc-progress-spinner {
         --mdc-circular-progress-active-indicator-color: #{$primary};
     }
+
+    // Keep Material buttons visually aligned with the rounded-pill / bootstrap sizing used inline
+    .mat-mdc-outlined-button,
+    .mat-mdc-unelevated-button {
+        letter-spacing: 0.02em;
+        line-height: 1.6;
+    }
 }
 
-// --- Badges (Custom Sublte Colors) ---
+// --- Badges (Custom Subtle Colors) ---
 .bg-primary-subtle {
     background: #e0e7ff;
     color: #4338ca;
@@ -126,4 +202,34 @@ $border-radius: 16px;
 .bg-danger-subtle {
     background: #fee2e2;
     color: #b91c1c;
+}
+
+// --- Responsive tweaks ---
+
+// Small phones
+@media (max-width: 400px) {
+    .table-card {
+        .p-3.border-bottom {
+            padding: 0.75rem !important;
+        }
+
+        h5 {
+            font-size: 0.85rem;
+        }
+    }
+
+    .revenue-box {
+        h3 {
+            font-size: 1rem;
+        }
+    }
+}
+
+// Sticky header only makes sense once the table area actually scrolls independently;
+// disable stickiness below md to avoid overlap with mobile card lists.
+@media (max-width: 767.98px) {
+    .sticky-top {
+        position: relative !important;
+        top: auto !important;
+    }
 }

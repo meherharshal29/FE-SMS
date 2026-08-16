@@ -14,10 +14,8 @@ import { CameraService, Category } from '../../../services/camera/camera';
 @Component({
   selector: 'app-add-camera',
   standalone: true,
-  imports: [
-    CommonModule, ReactiveFormsModule, MatFormFieldModule, MatInputModule,
-    MatButtonModule, MatIconModule, MatCardModule, MatSelectModule
-  ],
+  imports: [CommonModule, ReactiveFormsModule, MatFormFieldModule, MatInputModule,
+    MatButtonModule, MatIconModule, MatCardModule, MatSelectModule],
   templateUrl: './add-camera.html',
   styleUrls: ['./add-camera.scss']
 })
@@ -34,7 +32,7 @@ export class AddCameraComponent implements OnInit {
   imagePreviews: string[] = [];
   isSubmitting = false;
 
-  private readonly MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024;
+  private readonly MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10MB
 
   ngOnInit(): void {
     this.initForm();
@@ -44,8 +42,8 @@ export class AddCameraComponent implements OnInit {
   private loadCategories(): void {
     this.cameraService.getCategories().subscribe({
       next: (res) => {
-        this.categories = res.data;
-        this.cdr.detectChanges();
+        this.categories = res.data || [];
+        this.cdr.markForCheck();           // Better than detectChanges here
       },
       error: () => this.toastr.error('Failed to load categories')
     });
@@ -68,65 +66,65 @@ export class AddCameraComponent implements OnInit {
 
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
-    if (!input.files) return;
+    if (!input.files?.length) return;
 
     const filesArray = Array.from(input.files);
 
     for (const file of filesArray) {
       if (this.selectedFiles.length >= 4) {
-        this.toastr.warning('Maximum of 4 images allowed.');
+        this.toastr.warning('Maximum 4 images allowed.');
         break;
       }
       if (!file.type.startsWith('image/')) continue;
       if (file.size > this.MAX_FILE_SIZE_BYTES) {
-        this.toastr.error(`${file.name} is too large.`);
+        this.toastr.error(`${file.name} is too large. Max 10MB allowed.`);
         continue;
       }
 
       this.selectedFiles.push(file);
+
       const reader = new FileReader();
-      reader.onload = () => {
-        this.imagePreviews.push(reader.result as string);
-        this.cdr.detectChanges();
+      reader.onload = (e) => {
+        this.imagePreviews.push(e.target?.result as string);
+        this.cdr.markForCheck();
       };
       reader.readAsDataURL(file);
     }
-    input.value = '';
+
+    input.value = ''; // Reset input
   }
 
   removeImage(index: number): void {
     this.selectedFiles.splice(index, 1);
     this.imagePreviews.splice(index, 1);
-    this.cdr.detectChanges();
+    this.cdr.markForCheck();
   }
 
   onSubmit(): void {
     if (this.cameraForm.invalid) {
       this.cameraForm.markAllAsTouched();
-      this.toastr.warning('Please complete all required fields.');
+      this.toastr.warning('Please fill all required fields correctly.');
       return;
     }
 
-    if (this.selectedFiles.length < 1 || this.selectedFiles.length > 4) {
-      this.toastr.warning('Please provide between 1 and 4 images.');
+    if (this.selectedFiles.length < 1) {
+      this.toastr.warning('Please select at least 1 image.');
       return;
     }
 
     this.isSubmitting = true;
     this.loader.start();
-    this.cdr.detectChanges();
 
     const formData = new FormData();
-    formData.append('name', this.cameraForm.value.name);
-    formData.append('brand', this.cameraForm.value.brand);
-    formData.append('categoryId', this.cameraForm.value.categoryId);
-    formData.append('pricePerDay', this.cameraForm.value.pricePerDay.toString());
-    formData.append('description', this.cameraForm.value.description);
 
-    if (this.cameraForm.value.modelNumber) {
-      formData.append('modelNumber', this.cameraForm.value.modelNumber);
-    }
+    // Append form fields
+    Object.keys(this.cameraForm.value).forEach(key => {
+      if (this.cameraForm.value[key] !== null && this.cameraForm.value[key] !== undefined) {
+        formData.append(key, this.cameraForm.value[key]);
+      }
+    });
 
+    // Append specifications as JSON
     const specs = {
       resolution: this.cameraForm.value.resolution,
       sensor: this.cameraForm.value.sensor,
@@ -135,32 +133,33 @@ export class AddCameraComponent implements OnInit {
     };
     formData.append('specifications', JSON.stringify(specs));
 
-    // Append the files array
-    this.selectedFiles.forEach(file => formData.append('images[]', file));
+    // Append images
+    this.selectedFiles.forEach(file => {
+      formData.append('images', file);        // Note: 'images' (not images[])
+    });
 
     this.cameraService.addCamera(formData).subscribe({
       next: () => {
         this.loader.stop();
-        this.toastr.success('Item added successfully!');
-        this.isSubmitting = false;
-        this.resetFormCompletely();
+        this.toastr.success('Camera added successfully!');
+        this.resetForm();
       },
       error: (err) => {
         this.loader.stop();
+        this.toastr.error(err.error?.message || 'Failed to add camera');
+      },
+      complete: () => {
         this.isSubmitting = false;
-        this.toastr.error(err.error?.message || 'Upload execution failed');
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
       }
     });
   }
 
-  private resetFormCompletely(): void {
-    setTimeout(() => {
-      this.cameraForm.reset();
-      this.initForm();
-      this.selectedFiles = [];
-      this.imagePreviews = [];
-      this.cdr.markForCheck();
-    });
+  private resetForm(): void {
+    this.cameraForm.reset();
+    this.initForm();
+    this.selectedFiles = [];
+    this.imagePreviews = [];
+    this.cdr.markForCheck();
   }
 }

@@ -1,0 +1,985 @@
+// =========================================================================
+// PRODUCTION REGISTRY — "CONTROL ROOM" DESIGN SYSTEM
+// Fully responsive: 360px phones -> ultra-wide desktop
+//
+// FIXES vs previous version (root cause of the cut-off content on mobile):
+//   1. Flex children (.rundown-info, header, meta cells) didn't have
+//      min-width:0, so on narrow viewports they refused to shrink and
+//      pushed price/status chips past the edge of the screen instead of
+//      wrapping or truncating.
+//   2. Long unbroken strings in dynamic data (pkg.name / pkg.description)
+//      had no word-break guard, so a single long "word" could blow out
+//      the card width. Added overflow-wrap/word-break everywhere text is
+//      user/CMS-supplied.
+//   3. Added a hard overflow-x:hidden safety net + box-sizing reset scoped
+//      to this component so nothing inside it can ever force horizontal
+//      scroll on the page.
+//   4. Stat strip hardened at the 375/359px tier (long labels like
+//      "TOTAL PACKAGES" were clipping on the smallest phones).
+// =========================================================================
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+// -------------------------------------------------------------------------
+// TOKENS
+// -------------------------------------------------------------------------
+.registry-page {
+    --ink: #14161c;
+    --paper: #f6f5f2;
+    --panel: #ffffff;
+    --line: #e3e2dd;
+    --line-strong: #cfced7;
+    --muted: #6b6f76;
+
+    --signal: #2b6e63; // control-room teal — primary accent
+    --signal-dark: #1e4f47;
+    --amber: #d98c2b; // secondary status accent
+    --danger: #b3432f;
+
+    --active-glow: #2f8f65;
+    --off-tone: #a3a7ae;
+
+    --font-display: 'Space Grotesk', 'Segoe UI', sans-serif;
+    --font-body: 'Inter', 'Segoe UI', sans-serif;
+    --font-mono: 'SFMono-Regular', ui-monospace, 'JetBrains Mono', Menlo, Consolas, monospace;
+
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+
+    background: var(--paper);
+    font-family: var(--font-body);
+    color: var(--ink);
+    padding: 1rem 1rem 2.5rem;
+    min-height: 100%;
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden; // hard safety net — nothing inside can force page-level horizontal scroll
+
+    // Scoped box-sizing reset so width math (100%, flex shrink, etc.) is predictable
+    // regardless of global app styles.
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    @media (min-width: 576px) {
+        padding: 1.25rem 1.5rem 3rem;
+    }
+
+    @media (min-width: 768px) {
+        padding: 1.5rem 1.75rem 3rem;
+    }
+
+    @media (min-width: 992px) {
+        padding: 1.75rem 2.25rem 3.5rem;
+    }
+
+    @media (min-width: 1400px) {
+        padding: 2rem 3rem 4rem;
+        max-width: 1480px;
+        margin: 0 auto;
+    }
+
+    // short/landscape phones — tighten vertical rhythm
+    @media (max-height: 480px) and (orientation: landscape) {
+        padding-top: 0.75rem;
+        padding-bottom: 1.5rem;
+    }
+}
+
+// -------------------------------------------------------------------------
+// HEADER
+// -------------------------------------------------------------------------
+.registry-header {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding-bottom: 1.25rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid var(--line);
+    min-width: 0;
+
+    @media (min-width: 576px) {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+}
+
+.registry-header__text {
+    min-width: 0; // allow shrink instead of pushing the Add button off-screen
+}
+
+.registry-eyebrow {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--signal);
+    margin-bottom: 0.35rem;
+
+    &::before {
+        content: '';
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--signal);
+        margin-right: 0.5rem;
+        vertical-align: middle;
+    }
+}
+
+.registry-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.35rem, 1.05rem + 1.3vw, 1.9rem);
+    letter-spacing: -0.01em;
+    margin: 0 0 0.25rem;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+}
+
+.registry-subtitle {
+    font-size: clamp(0.8rem, 0.76rem + 0.2vw, 0.875rem);
+    color: var(--muted);
+    margin: 0;
+    max-width: 46ch;
+    overflow-wrap: anywhere;
+}
+
+.registry-add-btn {
+    align-self: stretch;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-sm) !important;
+    font-family: var(--font-body);
+    font-weight: 700 !important;
+    letter-spacing: 0.02em;
+    padding: 0 1.25rem !important;
+    height: 46px;
+    background: var(--signal) !important;
+    flex-shrink: 0;
+    white-space: nowrap;
+
+    @media (min-width: 576px) {
+        align-self: center;
+        flex-shrink: 0;
+    }
+
+    &:hover {
+        background: var(--signal-dark) !important;
+    }
+}
+
+// -------------------------------------------------------------------------
+// STAT STRIP
+// -------------------------------------------------------------------------
+.registry-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)); // minmax(0,..) lets columns shrink below content width
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+
+    @media (min-width: 400px) {
+        gap: 0.65rem;
+    }
+
+    @media (min-width: 576px) {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+}
+
+.stat-chip {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.4rem;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 0.55rem;
+    font-size: 0.72rem;
+    min-width: 0;
+
+    @media (min-width: 375px) {
+        padding: 0.55rem 0.7rem;
+        font-size: 0.75rem;
+    }
+
+    @media (min-width: 576px) {
+        flex: 0 0 auto;
+        padding: 0.55rem 0.85rem;
+        font-size: 0.78rem;
+    }
+
+    &__value {
+        font-family: var(--font-mono);
+        font-weight: 700;
+        font-size: 0.9rem;
+        color: var(--ink);
+
+        @media (min-width: 576px) {
+            font-size: 0.95rem;
+        }
+    }
+
+    &__label {
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        font-size: 0.6rem;
+        line-height: 1.2;
+        // Allow wrapping on the smallest phones instead of clipping —
+        // previously nowrap forced overflow at <360px.
+        white-space: normal;
+        word-break: break-word;
+
+        @media (min-width: 480px) {
+            white-space: nowrap;
+            font-size: 0.65rem;
+        }
+    }
+}
+
+// -------------------------------------------------------------------------
+// TALLY DOT (signature status indicator)
+// -------------------------------------------------------------------------
+.tally-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+
+    &--active {
+        background: var(--active-glow);
+        box-shadow: 0 0 0 3px rgba(47, 143, 101, 0.18);
+        animation: tallyPulse 2.2s ease-in-out infinite;
+    }
+
+    &--off {
+        background: var(--off-tone);
+    }
+}
+
+@keyframes tallyPulse {
+
+    0%,
+    100% {
+        box-shadow: 0 0 0 3px rgba(47, 143, 101, 0.18);
+    }
+
+    50% {
+        box-shadow: 0 0 0 5px rgba(47, 143, 101, 0.28);
+    }
+}
+
+// -------------------------------------------------------------------------
+// TOAST
+// -------------------------------------------------------------------------
+.registry-toast {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    border-radius: var(--radius-sm);
+    padding: 0.8rem 1rem;
+    margin-bottom: 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    border-left: 4px solid transparent;
+    background: var(--panel);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+
+    &--success {
+        border-left-color: var(--active-glow);
+        color: #205942;
+    }
+
+    &--error {
+        border-left-color: var(--danger);
+        color: var(--danger);
+    }
+
+    &__icon {
+        flex-shrink: 0;
+    }
+
+    &__text {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+}
+
+// -------------------------------------------------------------------------
+// PANELS (loading / empty)
+// -------------------------------------------------------------------------
+.registry-panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 2.25rem 1.25rem;
+
+    @media (min-width: 576px) {
+        padding: 3rem 1.5rem;
+    }
+
+    &--center {
+        text-align: center;
+    }
+
+    &__mono {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin: 0;
+    }
+
+    &--empty {
+        padding: 2.75rem 1.25rem;
+
+        @media (min-width: 576px) {
+            padding: 3.5rem 1.5rem;
+        }
+    }
+
+    &__empty-icon {
+        font-size: 2.5rem;
+        width: 2.5rem;
+        height: 2.5rem;
+        color: var(--line-strong);
+        margin-bottom: 0.75rem;
+    }
+
+    &__empty-title {
+        font-family: var(--font-display);
+        font-weight: 600;
+        font-size: 1.05rem;
+        margin-bottom: 0.25rem;
+        color: var(--ink);
+    }
+
+    &__empty-sub {
+        color: var(--muted);
+        font-size: 0.85rem;
+        margin-bottom: 0.5rem;
+    }
+}
+
+// -------------------------------------------------------------------------
+// MOBILE / TABLET CARDS
+// -------------------------------------------------------------------------
+.package-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.6rem 1.1rem rgba(20, 22, 28, 0.08);
+    }
+
+    &__media {
+        position: relative;
+        height: 150px;
+        flex-shrink: 0;
+
+        @media (min-width: 400px) {
+            height: 170px;
+        }
+
+        @media (min-width: 768px) {
+            height: 190px;
+        }
+    }
+
+    &__img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    &__status {
+        position: absolute;
+        top: 0.65rem;
+        right: 0.65rem;
+        max-width: calc(100% - 1.3rem); // never wider than the card
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 999px;
+        padding: 0.28rem 0.65rem;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+        white-space: nowrap;
+
+        &.is-active {
+            color: #205942;
+        }
+
+        &.is-off {
+            color: var(--muted);
+        }
+    }
+
+    &__body {
+        padding: 0.9rem 1rem 1rem;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+        min-width: 0;
+    }
+
+    &__title {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 1rem;
+        color: var(--ink);
+        margin-bottom: 0.3rem;
+        min-width: 0; // required alongside text-truncate for it to actually clip
+    }
+
+    &__desc {
+        font-size: 0.8rem;
+        color: var(--muted);
+        margin-bottom: 0.75rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        min-height: 2.2em;
+        overflow-wrap: anywhere; // guards against a single long unbroken "word"
+        word-break: break-word;
+    }
+
+    &__meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.4rem;
+        border-top: 1px dashed var(--line-strong);
+        border-bottom: 1px dashed var(--line-strong);
+        padding: 0.6rem 0;
+        margin-bottom: 0.85rem;
+    }
+
+    &__actions {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: auto;
+    }
+
+    &__btn {
+        flex: 1 1 0;
+        font-weight: 700 !important;
+        border-radius: var(--radius-sm) !important;
+        font-size: 0.8rem !important;
+        padding: 0.5rem 0 !important;
+        min-width: 0 !important;
+
+        @media (min-width: 400px) {
+            font-size: 0.82rem !important;
+        }
+    }
+}
+
+.meta-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+
+    &--center {
+        align-items: center;
+    }
+
+    &--end {
+        align-items: flex-end;
+    }
+
+    &__label {
+        font-size: 0.6rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+        white-space: nowrap;
+    }
+
+    &__value {
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+        color: var(--ink);
+        white-space: nowrap;
+
+        @media (min-width: 400px) {
+            font-size: 0.88rem;
+        }
+
+        &--price {
+            color: var(--signal-dark);
+            font-size: 0.9rem;
+
+            @media (min-width: 400px) {
+                font-size: 0.95rem;
+            }
+        }
+    }
+}
+
+// -------------------------------------------------------------------------
+// DESKTOP RUNDOWN TABLE
+// -------------------------------------------------------------------------
+.rundown-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.rundown-table {
+    width: 100%;
+    min-width: 900px; // guarantees columns never crush below usable width; .table-responsive handles the scroll
+    border-collapse: collapse;
+    font-size: 0.875rem;
+
+    thead {
+        background: var(--paper);
+
+        th {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+            padding: 0.85rem 1rem;
+            border-bottom: 2px solid var(--line);
+            text-align: left;
+            white-space: nowrap;
+        }
+    }
+
+    td {
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid var(--line);
+        vertical-align: middle;
+    }
+}
+
+.rundown-row {
+    transition: background-color 0.15s ease;
+
+    &:hover {
+        background-color: rgba(43, 110, 99, 0.04);
+    }
+
+    &:last-child td {
+        border-bottom: none;
+    }
+}
+
+.timecode-chip {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--signal-dark);
+    background: rgba(43, 110, 99, 0.08);
+    border-radius: var(--radius-sm);
+    padding: 0.2rem 0.5rem;
+}
+
+.rundown-thumb {
+    width: 46px;
+    height: 46px;
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+    border: 1px solid var(--line);
+    margin-right: 0.75rem;
+    flex-shrink: 0;
+}
+
+// Wraps the name + sub-label next to the thumbnail. This is the fix for the
+// screenshot bug: as a flex child it previously had no min-width, so it
+// couldn't shrink below its content's natural width and pushed the price/
+// status columns off the right edge on narrow viewports.
+.rundown-info {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.rundown-name {
+    display: block;
+    font-weight: 700;
+    color: var(--ink);
+    max-width: 100%; // was a fixed 240px — now scales with the column instead of overflowing it
+}
+
+.rundown-sub {
+    display: block;
+    color: var(--muted);
+    font-size: 0.75rem;
+}
+
+.rundown-scope {
+    display: block;
+    color: var(--muted);
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.duration-chip {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 0.25rem 0.55rem;
+    white-space: nowrap;
+}
+
+.rundown-price {
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    color: var(--signal-dark);
+    white-space: nowrap;
+}
+
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 999px;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border: 1px solid transparent;
+    white-space: nowrap;
+
+    &.is-active {
+        background: rgba(47, 143, 101, 0.1);
+        color: #205942;
+        border-color: rgba(47, 143, 101, 0.25);
+    }
+
+    &.is-off {
+        background: rgba(163, 167, 174, 0.14);
+        color: var(--muted);
+        border-color: var(--line-strong);
+    }
+}
+
+.rundown-action {
+    width: 34px !important;
+    height: 34px !important;
+    line-height: 34px !important;
+}
+
+// -------------------------------------------------------------------------
+// MODAL
+// -------------------------------------------------------------------------
+.registry-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1050;
+    background: rgba(20, 22, 28, 0.55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    padding: 0;
+    overflow: hidden;
+
+    @media (min-width: 576px) {
+        align-items: center;
+        padding: 1rem;
+    }
+}
+
+// Mobile (<576px): true full-screen sheet, pinned from the very top of the
+// viewport — header, scrollable body, and footer are laid out with flexbox
+// so the header always sits at y:0 no matter how tall the form content is.
+.registry-modal {
+    background: var(--panel);
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: hidden;
+
+    @media (min-width: 576px) {
+        width: auto;
+        height: auto;
+        max-height: 92vh;
+        max-width: 620px;
+        margin: auto;
+        border-radius: var(--radius-lg);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.22);
+    }
+
+    // Short/landscape phones — keep body scrollable without clipping the footer
+    @media (max-height: 480px) and (orientation: landscape) {
+        height: 100dvh;
+        max-height: 100dvh;
+    }
+
+    // The <form> wraps body + footer — it must also flex so the header
+    // stays pinned at the top and the footer stays pinned at the bottom,
+    // with only the body area scrolling in between.
+    form {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+
+    &__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 1rem 1.25rem;
+        background: var(--ink);
+        color: #fff;
+        flex-shrink: 0;
+    }
+
+    &__title {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 1rem;
+        margin: 0;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    &__close {
+        background: transparent;
+        border: none;
+        color: rgba(255, 255, 255, 0.75);
+        display: inline-flex;
+        cursor: pointer;
+        padding: 0.25rem;
+        border-radius: 50%;
+        flex-shrink: 0;
+        transition: background 0.15s ease, color 0.15s ease;
+
+        &:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+        }
+    }
+
+    &__body {
+        padding: 1.25rem;
+        flex: 1 1 auto;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+
+        @media (min-width: 576px) {
+            padding: 1.5rem;
+        }
+    }
+
+    &__footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.6rem;
+        padding: 0.9rem 1.25rem;
+        border-top: 1px solid var(--line);
+        background: var(--paper);
+        flex-shrink: 0;
+        flex-wrap: wrap;
+
+        @media (min-width: 576px) {
+            padding: 1rem 1.5rem;
+        }
+    }
+
+    &__cancel {
+        font-weight: 700 !important;
+        color: var(--muted) !important;
+    }
+
+    &__submit {
+        display: inline-flex !important;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 700 !important;
+        border-radius: var(--radius-sm) !important;
+        padding: 0 1.25rem !important;
+        background: var(--signal) !important;
+
+        &:hover {
+            background: var(--signal-dark) !important;
+        }
+    }
+}
+
+// -------------------------------------------------------------------------
+// FORM FIELDS
+// -------------------------------------------------------------------------
+.field-label {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin-bottom: 0.35rem;
+}
+
+.required {
+    color: var(--danger);
+}
+
+.field-input {
+    width: 100%;
+    max-width: 100%;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    padding: 0.55rem 0.75rem;
+    font-size: 0.9rem;
+    font-family: var(--font-body);
+    color: var(--ink);
+    background: #fff;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+    &:focus {
+        outline: none;
+        border-color: var(--signal);
+        box-shadow: 0 0 0 3px rgba(43, 110, 99, 0.15);
+    }
+
+    &--area {
+        resize: vertical;
+        min-height: 90px;
+    }
+}
+
+.active-toggle {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 0.7rem 0.9rem;
+
+    input[type='checkbox'] {
+        width: 2.4em;
+        height: 1.3em;
+        accent-color: var(--signal);
+        flex-shrink: 0;
+        cursor: pointer;
+    }
+
+    label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: var(--ink);
+        cursor: pointer;
+        margin: 0;
+        min-width: 0;
+    }
+}
+
+// -------------------------------------------------------------------------
+// SHARED ANIMATIONS
+// -------------------------------------------------------------------------
+.animate-fade-in {
+    animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-slide-in {
+    animation: slideIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.animate-scale-up {
+    animation: scaleUp 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes scaleUp {
+    from {
+        transform: scale(0.97);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+// Respect reduced motion preference
+@media (prefers-reduced-motion: reduce) {
+
+    .animate-fade-in,
+    .animate-slide-in,
+    .animate-scale-up,
+    .tally-dot--active,
+    .package-card {
+        animation: none !important;
+        transition: none !important;
+    }
+}

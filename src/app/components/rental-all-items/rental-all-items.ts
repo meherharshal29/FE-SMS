@@ -1,138 +1,134 @@
-import { Component, OnInit, inject, signal, OnDestroy, PLATFORM_ID } from '@angular/core';
-import { CommonModule, DecimalPipe, UpperCasePipe, isPlatformBrowser } from '@angular/common';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { NgxUiLoaderModule, NgxUiLoaderService } from 'ngx-ui-loader';
 import { ToastrService } from 'ngx-toastr';
-import { finalize } from 'rxjs';
-import { CameraService } from '../../services/camera/camera';
+
+import { Camera, CameraService, Category } from '../../services/camera/camera';
 import { CartService } from '../../services/cart/cart';
-import { Footer } from "../../common/footer/footer";
+import { AuthService } from '../../auth/services/auth';
 import { FloatingActionsComponent } from "../floating-actions/floating-actions";
+import { Footer } from "../../common/footer/footer";
+
+interface RentalItem extends Camera {
+  displayImage?: string;
+  discount?: number;
+  original_price?: number;
+}
 
 @Component({
   selector: 'app-rental-all-items',
   standalone: true,
-  imports: [
-    CommonModule,
-    RouterModule,
-    NgxUiLoaderModule,
-    Footer,
-    FloatingActionsComponent
-],
+  imports: [CommonModule, RouterModule, FormsModule, NgxUiLoaderModule, FloatingActionsComponent, Footer],
   templateUrl: './rental-all-items.html',
   styleUrl: './rental-all-items.scss'
 })
-export class RentalAllItemsComponent implements OnInit, OnDestroy {
-  // Services
+export class RentalAllItemsComponent implements OnInit {
   private cameraService = inject(CameraService);
   private cartService = inject(CartService);
+  private authService = inject(AuthService);
   private loader = inject(NgxUiLoaderService);
   private toastr = inject(ToastrService);
-  private platformId = inject(PLATFORM_ID);
 
-  // Signals for Reactive State
-  rentals = signal<any[]>([]);
-  categories = signal<any[]>([]);
+  // Signals
+  rentals = signal<RentalItem[]>([]);
+  categories = signal<Category[]>([]);
   selectedCategory = signal<number | null>(null);
   isLoading = signal<boolean>(true);
+  searchTerm = signal<string>('');
+
+  // Computed filtered rentals (fast & reactive)
+  filteredRentals = computed(() => {
+    const allItems = this.rentals();
+    const term = this.searchTerm().toLowerCase().trim();
+    const catId = this.selectedCategory();
+
+    return allItems.filter(item => {
+      const matchesSearch = !term ||
+        item.name?.toLowerCase().includes(term) ||
+        item.brand?.toLowerCase().includes(term) ||
+        (item.description && item.description.toLowerCase().includes(term));
+
+      const matchesCategory = catId === null || item.categoryId === catId;
+
+      return matchesSearch && matchesCategory;
+    });
+  });
 
   ngOnInit(): void {
-    // Scroll to top on load (SSR Safe)
-    if (isPlatformBrowser(this.platformId)) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
     this.fetchCategories();
-    this.loadGear();
+    this.loadGear(null);
   }
 
-  /**
-   * Fetches available categories for filtering
-   */
   fetchCategories(): void {
     this.cameraService.getCategories().subscribe({
-      next: (res) => {
-        if (res.success) this.categories.set(res.data);
-      }
+      next: (res) => this.categories.set(res?.data || []),
+      error: (err) => console.error('Failed to load categories', err)
     });
   }
 
-  /**
-   * Fetches gear with Skeleton Loader logic
-   */
   loadGear(categoryId: number | null = null): void {
     this.isLoading.set(true);
     this.selectedCategory.set(categoryId);
 
-    // If changing category, scroll back to top of catalog
-    if (isPlatformBrowser(this.platformId)) {
-      const catalogHeader = document.querySelector('.rental-catalog');
-      catalogHeader?.scrollIntoView({ behavior: 'smooth' });
-    }
+    const filters = categoryId ? { categoryId } : {};
 
-    const params: any = { limit: 20 };
-    if (categoryId) params.categoryId = categoryId;
+    this.cameraService.getAllCameras(filters).subscribe({
+      next: (response: any) => {
+        if (response.success && response.data) {
+          const processed = response.data.map((item: any) => {
+            if (!item.displayImage && item.images?.length > 0) {
+              const primary = item.images.find((img: any) => img.isPrimary);
+              item.displayImage = primary?.url || item.images[0].url;
+            }
+            return item as RentalItem;
+          });
 
-    this.cameraService.getAllCameras(params).pipe(
-      finalize(() => {
+          this.rentals.set(processed);
+        }
         this.isLoading.set(false);
-        // Note: We don't use this.loader.start() here because we have Skeletons
-      })
-    ).subscribe({
-      next: (response) => {
-        if (response?.success) {
-          this.rentals.set(response.data || []);
-        }
-      },
-      error: () => {
-        this.toastr.error('Failed to load gear collection.', 'Error');
-      }
-    });
-  }
-
-  /**
-   * Image logic: Finds primary or returns first available
-   */
-  getPrimaryImage(item: any): string {
-    if (item?.images?.length > 0) {
-      const primary = item.images.find((img: any) => img.isPrimary);
-      return primary ? primary.url : item.images[0].url;
-    }
-    return 'assets/no-camera.png';
-  }
-
-  /**
-   * Adds item to cart with NgxUiLoader (Global blocking)
-   */
-  onAddToCart(event: Event, item: any): void {
-    event.stopPropagation();
-
-    this.loader.start(); // Start global spinner to prevent double-clicks
-
-    this.cartService.addToCart(item.id, 1, 1).pipe(
-      finalize(() => this.loader.stop())
-    ).subscribe({
-      next: (res) => {
-        if (res.success) {
-          this.toastr.success(`${item.name} added to cart!`);
-        }
       },
       error: (err) => {
-        const errorMsg = err.error?.message || 'Error adding to cart';
-        this.toastr.error(errorMsg);
+        console.error(err);
+        this.isLoading.set(false);
+        this.toastr.error('Failed to load rental items');
       }
     });
   }
 
-  onWishlist(event: Event, item: any): void {
-    event.stopPropagation();
-    this.toastr.info('Saved to wishlist!', item.name);
+  onSearchInput(): void {
+    // Reactive search via computed signal
   }
 
-  /**
-   * Safety cleanup
-   */
-  ngOnDestroy(): void {
-    this.loader.stopAll();
+  clearSearch(): void {
+    this.searchTerm.set('');
+  }
+
+  clearAll(): void {
+    this.searchTerm.set('');
+    this.loadGear(null);
+  }
+
+  onAddToCart(event: Event, item: RentalItem): void {
+    event.stopPropagation();
+
+    if (!this.authService.isLoggedIn()) {
+      this.toastr.warning('Please login to add items to cart');
+      return;
+    }
+
+    this.loader.start();
+
+    this.cartService.addToCart(item.id, 1).subscribe({
+      next: () => {
+        this.loader.stop();
+        this.toastr.success(`${item.name} added to cart!`);
+      },
+      error: () => {
+        this.loader.stop();
+        this.toastr.error('Failed to add item to cart');
+      }
+    });
   }
 }

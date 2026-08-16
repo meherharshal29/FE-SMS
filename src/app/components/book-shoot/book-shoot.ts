@@ -13,6 +13,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { Footer } from "../../common/footer/footer";
 import { PackageService } from '../../services/package/package';
 import { BookingService } from '../../services/booking/booking';
 
@@ -24,7 +25,8 @@ import { BookingService } from '../../services/booking/booking';
     CommonModule, ReactiveFormsModule, RouterModule, MatInputModule,
     MatFormFieldModule, MatDatepickerModule, MatNativeDateModule,
     MatButtonModule, MatIconModule, MatCardModule, MatSnackBarModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
+    Footer
   ],
   templateUrl: './book-shoot.html',
   styleUrls: ['./book-shoot.scss']
@@ -32,7 +34,6 @@ import { BookingService } from '../../services/booking/booking';
 export class BookShootComponent implements OnInit {
   bookingForm!: FormGroup;
   selectedPackage: any = null;
-  isLoading = true;
   isSubmitting = false;
   minDate = new Date();
 
@@ -45,60 +46,71 @@ export class BookShootComponent implements OnInit {
   private datePipe = inject(DatePipe);
 
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id');
+    // Standardized fallback route query checking mapping matrices
+    const id = this.route.snapshot.paramMap.get('packageId') || this.route.snapshot.paramMap.get('id');
     if (id) {
       this.initForm(id);
       this.loadPackage(id);
     } else {
+      this.snackBar.open('Invalid Package Selection Specified', 'Close', { duration: 3000 });
       this.router.navigate(['/packages']);
     }
   }
 
   initForm(packageId: string) {
     this.bookingForm = this.fb.group({
-      packageId: [packageId, Validators.required],
+      packageId: [parseInt(packageId, 10), Validators.required],
       eventDate: ['', Validators.required],
       eventLocation: ['', [Validators.required, Validators.minLength(5)]],
-      specialRequirements: ['']
+      specialRequirements: [''],
+      paymentMethod: ['upi'] // Fallback default property initialization matches table structure definitions
     });
   }
 
   loadPackage(id: string) {
-    this.packageService.getPackageById(id).subscribe({
+    this.packageService.getPackageById(parseInt(id, 10)).subscribe({
       next: (res: any) => {
         this.selectedPackage = res.data || res;
-        this.isLoading = false;
       },
       error: () => {
-        this.snackBar.open('Error loading package details', 'Close', { duration: 3000 });
+        this.snackBar.open('Error loading package configuration context rules', 'Close', { duration: 3000 });
         this.router.navigate(['/packages']);
       }
     });
   }
 
   onSubmit() {
-    if (this.bookingForm.invalid) return;
+    if (this.bookingForm.invalid || this.isSubmitting) return;
 
     this.isSubmitting = true;
 
-    // Formatting date for Sequelize DATEONLY (YYYY-MM-DD)
+    // Formatting date pattern context configurations targeting Sequelize natively
     const rawDate = this.bookingForm.value.eventDate;
-    const formattedDate = this.datePipe.transform(rawDate, 'yyyy-MM-dd');
+    const formattedDate = this.datePipe.transform(rawDate, 'yyyy-MM-dd') || '';
 
+    // Build the payload keeping model parameters completely intact
     const payload = {
-      ...this.bookingForm.value,
-      eventDate: formattedDate
+      packageId: intvalOrString(this.bookingForm.value.packageId),
+      eventDate: formattedDate,
+      eventLocation: this.bookingForm.value.eventLocation,
+      specialRequirements: this.bookingForm.value.specialRequirements || '',
+      paymentMethod: this.bookingForm.value.paymentMethod || 'upi'
     };
 
     this.bookingService.createBooking(payload).subscribe({
       next: (res) => {
-        this.snackBar.open('Booking Request Sent Successfully!', 'Success', { duration: 5000 });
-        this.router.navigate(['/my-bookings']);
+        this.snackBar.open('Booking Request Submitted Safely!', 'Success', { duration: 5000 });
+        this.router.navigate(['/auth/order-history']);
       },
       error: (err) => {
         this.isSubmitting = false;
-        this.snackBar.open(err.message || 'Booking failed', 'Close', { duration: 4000 });
+        this.snackBar.open(err.message || 'Booking validation pipeline fault encountered', 'Close', { duration: 4000 });
       }
     });
   }
+}
+
+function intvalOrString(val: any): number {
+  const parsed = parseInt(val, 10);
+  return isNaN(parsed) ? val : parsed;
 }

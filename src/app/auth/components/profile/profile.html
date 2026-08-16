@@ -1,102 +1,98 @@
 <div class="profile-page">
   <div class="profile-container">
-    @if (isLoading() || user()) {
-      <div class="content-wrapper" [class.is-loading]="isLoading()">
-        <!-- SIDEBAR -->
-        <aside class="profile-sidebar">
-          <div class="profile-card">
-            <div class="card-header-accent"></div>
-            <div class="avatar-container">
-              <div class="avatar-wrapper">
-                <div class="avatar">{{ user() ? getInitials() : 'U' }}</div>
-                <div class="avatar-ring"></div>
-              </div>
-              <div class="status-indicator" [class.active]="user()?.accountStatus === 'active'">
-                @if (user()?.accountStatus === 'active') {
-                  <i class="bi bi-check-circle-fill"></i><span>Verified</span>
-                } @else {
-                  <i class="bi bi-clock-fill"></i><span>Pending</span>
-                }
-              </div>
+    <div class="content-wrapper" [class.is-loading]="isLoading()">
+      <!-- SIDEBAR -->
+      <aside class="profile-sidebar">
+        <div class="profile-card">
+          <div class="card-header-accent"></div>
+          <div class="avatar-container">
+            <div class="avatar-wrapper">
+              <div class="avatar">{{ user() ? getInitials() : 'U' }}</div>
+              <div class="avatar-ring"></div>
             </div>
-
-            <div class="user-identity">
-              <h1 class="user-name">{{ user()?.name || 'Loading...' }}</h1>
-              <span class="user-role">{{ user()?.role || 'User' | titlecase }}</span>
-            </div>
-
-            <div class="contact-details">
-              <div class="detail-row">
-                <div class="detail-icon"><i class="bi bi-envelope"></i></div>
-                <div class="detail-content">
-                  <span class="detail-label">Email</span>
-                  <span class="detail-value">{{ user()?.email }}</span>
-                </div>
-              </div>
-              <div class="detail-row">
-                <div class="detail-icon"><i class="bi bi-calendar-check"></i></div>
-                <div class="detail-content">
-                  <span class="detail-label">Member Since</span>
-                  <span class="detail-value">{{ formatIST(user()?.createdAt ?? null) }}</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="action-buttons">
-              <button class="btn btn-primary" routerLink="/auth/settings">
-                <i class="bi bi-pencil"></i><span>Edit Profile</span>
-              </button>
-              <button class="btn btn-secondary" (click)="logout()">
-                <i class="bi bi-box-arrow-right"></i><span>Sign Out</span>
-              </button>
+            <div class="status-indicator" [class.active]="user()?.accountStatus === 'active'">
+              @if (user()?.accountStatus === 'active') {
+                <i class="bi bi-check-circle-fill"></i><span>Verified</span>
+              } @else {
+                <i class="bi bi-clock-fill"></i><span>Pending</span>
+              }
             </div>
           </div>
-        </aside>
 
-        <!-- MAIN DASHBOARD -->
-        <main class="dashboard-content">
-          <section class="stats-section">
-            <div class="stat-card">
-              <div class="stat-icon-wrapper blue"><i class="bi bi-camera-reels"></i></div>
-              <div class="stat-info">
-                <h3 class="stat-number">{{ confirmedRentalsCount() }}</h3>
-                <p class="stat-label">Confirmed Rentals</p>
+          <div class="user-identity">
+            <h1 class="user-name">{{ user()?.name || 'Loading...' }}</h1>
+            <span class="user-role">{{ user()?.role || 'User' | titlecase }}</span>
+          </div>
+
+          <div class="contact-details">
+            <div class="detail-row">
+              <div class="detail-icon"><i class="bi bi-envelope"></i></div>
+              <div class="detail-content">
+                <span class="detail-label">Email</span>
+                <span class="detail-value">{{ user()?.email }}</span>
               </div>
             </div>
-            <div class="stat-card">
-              <div class="stat-icon-wrapper purple"><i class="bi bi-calendar2-check"></i></div>
-              <div class="stat-info">
-                <h3 class="stat-number">{{ confirmedShootsCount() }}</h3>
-                <p class="stat-label">Confirmed Shoots</p>
+            <div class="detail-row">
+              <div class="detail-icon"><i class="bi bi-calendar-check"></i></div>
+              <div class="detail-content">
+                <span class="detail-label">Member Since</span>
+                <span class="detail-value">{{ formatIST(user()?.createdAt ?? null) }}</span>
               </div>
             </div>
-            <div class="stat-card">
-              <div class="stat-icon-wrapper green"><i class="bi bi-wallet2"></i></div>
-              <div class="stat-info">
-                <h3 class="stat-number">₹{{ totalExpenditure() | number }}</h3>
-                <p class="stat-label">Total Spend</p>
-              </div>
+          </div>
+
+          <div class="action-buttons">
+            <button class="btn btn-primary" routerLink="/auth/settings">
+              <i class="bi bi-pencil"></i><span>Edit Profile</span>
+            </button>
+            <button class="btn btn-secondary" (click)="logout()">
+              <i class="bi bi-box-arrow-right"></i><span>Sign Out</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN DASHBOARD -->
+      <main class="dashboard-content">
+        <section class="stats-section">
+          <div class="stat-card">
+            <div class="stat-icon-wrapper blue"><i class="bi bi-camera-reels"></i></div>
+            <div class="stat-info">
+              <h3 class="stat-number">{{ confirmedRentalsCount() }}</h3>
+              <p class="stat-label">Confirmed Rentals</p>
             </div>
-          </section>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon-wrapper purple"><i class="bi bi-calendar2-check"></i></div>
+            <div class="stat-info">
+              <h3 class="stat-number">{{ confirmedShootsCount() }}</h3>
+              <p class="stat-label">Confirmed Shoots</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon-wrapper green"><i class="bi bi-wallet2"></i></div>
+            <div class="stat-info">
+              <h3 class="stat-number">₹{{ totalExpenditure() | number }}</h3>
+              <p class="stat-label">Total Spend</p>
+            </div>
+          </div>
+        </section>
 
-          <!-- Activity -->
-          <section class="activity-section">
-            <h3 class="section-title">
-              <i class="bi bi-clock-history"></i> Recent Activity
-              <small>(Current Time: {{ currentIST() }})</small>
-            </h3>
+        <!-- Activity -->
+        <section class="activity-section">
+          <h3 class="section-title">
+            <i class="bi bi-clock-history"></i> Recent Activity
+            <small>({{ currentIST() }})</small>
+          </h3>
 
+          <div class="scrollable-activity">
             <!-- Gear Rentals -->
             @if (orders().length > 0) {
               <div class="activity-group">
                 <h6 class="activity-group-title">Gear Rentals</h6>
                 <div class="order-list">
                   @for (order of orders(); track order.id) {
-                    <div
-                      class="order-item"
-                      (click)="viewOrderDetails(order)"
-                      style="cursor: pointer"
-                    >
+                    <div class="order-item" (click)="viewOrderDetails(order)">
                       <div class="order-gear-info">
                         <div class="gear-preview">
                           <img
@@ -111,15 +107,10 @@
                             <strong>End:</strong> {{ formatIST(order?.rentalEndDate) }}
                           </p>
                           @if (
-                            ['pending', 'confirmed', 'shipped'].includes(
+                            ['pending', 'confirmed', 'shipped', 'returned'].includes(
                               (order?.status ?? '').toLowerCase()
                             )
-                          ) {
-                            <p class="live-time">
-                              <i class="bi bi-clock"></i>
-                              {{ getTimeElapsed(order?.rentalStartDate) }}
-                            </p>
-                          }
+                          ) {}
                         </div>
                       </div>
                       <span class="status-badge" [ngClass]="getStatusClass(order?.status)">
@@ -131,40 +122,53 @@
               </div>
             }
 
-            <!-- Bookings (keep your existing code) -->
+            <!-- Bookings placeholder (add your bookings logic here) -->
             @if (bookings().length > 0) {
-              ...
+              <div class="activity-group">
+                <h6 class="activity-group-title">Studio Bookings</h6>
+                <!-- Your bookings markup -->
+              </div>
             }
 
             @if (!isLoading() && bookings().length === 0 && orders().length === 0) {
-              <div class="empty-state">No recent activity</div>
+              <div class="empty-state">
+                <div class="empty-icon"><i class="bi bi-inbox"></i></div>
+                <h4 class="empty-title">No recent activity</h4>
+                <p class="empty-text">Your rentals and bookings will appear here.</p>
+              </div>
             }
-          </section>
+          </div>
+        </section>
 
-          <!-- Quick Actions -->
-          <section class="quick-actions-section">...</section>
-        </main>
-      </div>
-    }
+        <!-- Quick Actions -->
+        <!-- <section class="quick-actions-section">
+          <h3 class="section-title"><i class="bi bi-lightning-charge"></i> Quick Actions</h3>
+          <div class="action-grid">
+          </div>
+        </section> -->
+      </main>
+    </div>
 
-    <!-- ORDER DETAIL MODAL -->
+    <!-- ORDER DETAIL MODAL - Improved
     @if (isOrderModalOpen() && selectedOrder()) {
       <div class="modal-overlay" (click)="closeOrderModal()">
         <div class="modal-content" (click)="$event.stopImmediatePropagation()">
           <div class="modal-header">
             <h2>Order #{{ selectedOrder()!.id }}</h2>
-            <button class="close-btn" (click)="closeOrderModal()">✕</button>
+            <button class="close-btn" (click)="closeOrderModal()" aria-label="Close">✕</button>
           </div>
 
           <div class="modal-body">
             <div class="order-detail-grid">
-              <div class="detail-section">
+              <div class="detail-section equipment">
                 <h4>Equipment</h4>
-                <img
-                  [src]="selectedOrder()!.Camera?.images?.[0]?.url || 'assets/no-camera.png'"
-                  class="modal-image"
-                  alt="Camera"
-                />
+                <div class="modal-image-wrapper">
+                  <img
+                    [src]="selectedOrder()!.Camera?.images?.[0]?.url || 'assets/no-camera.png'"
+                    class="modal-image"
+                    alt="{{ selectedOrder()!.Camera?.name }}"
+                  />
+                </div>
                 <h5>{{ selectedOrder()!.Camera?.name }}</h5>
                 <p><strong>Brand:</strong> {{ selectedOrder()!.Camera?.brand }}</p>
               </div>
@@ -173,9 +177,9 @@
                 <h4>Rental Details</h4>
                 <p>
                   <strong>Status:</strong>
-                  <span class="status-badge" [ngClass]="getStatusClass(selectedOrder()!.status)">{{
-                    selectedOrder()!.status | uppercase
-                  }}</span>
+                  <span class="status-badge" [ngClass]="getStatusClass(selectedOrder()!.status)">
+                    {{ selectedOrder()!.status | uppercase }}
+                  </span>
                 </p>
                 <p><strong>Start:</strong> {{ formatIST(selectedOrder()!.rentalStartDate) }}</p>
                 <p><strong>End:</strong> {{ formatIST(selectedOrder()!.rentalEndDate) }}</p>
@@ -203,12 +207,7 @@
           </div>
         </div>
       </div>
-    }
-
-    <!-- Error State -->
-    @if (!isLoading() && !user()) {
-      ...
-    }
+    } -->
   </div>
 </div>
 

@@ -5,6 +5,9 @@ import { MaterialModule } from '../../shared/material/material-module';
 import { MatDialog } from '@angular/material/dialog';
 import { ToastrService } from 'ngx-toastr';
 
+// Loader
+import { NgxUiLoaderService, NgxUiLoaderModule } from 'ngx-ui-loader';  // or ngx-spinner if that's what you're using
+
 // Services
 import { AuthService } from '../../auth/services/auth';
 import { CartService } from '../../services/cart/cart';
@@ -12,7 +15,7 @@ import { CartService } from '../../services/cart/cart';
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [CommonModule, RouterModule, MaterialModule],
+  imports: [CommonModule, RouterModule, MaterialModule, NgxUiLoaderModule],
   templateUrl: './navbar.html',
   styleUrls: ['./navbar.scss']
 })
@@ -24,6 +27,9 @@ export class NavbarComponent {
   private toast = inject(ToastrService);
   private platformId = inject(PLATFORM_ID);
   private dialog = inject(MatDialog);
+
+  // Loader Service
+  private loader = inject(NgxUiLoaderService);
 
   // --- Signals ---
   isDrawerOpen = signal(false);
@@ -85,16 +91,30 @@ export class NavbarComponent {
     this.showDropdown.update(v => !v);
   }
 
-  logout() {
-    this.auth.logout();
-    this.cartService.clearCartSignal();
-    localStorage.removeItem(this.MODAL_SHOWN_KEY);
+  async logout() {
+    this.loader.start(); // Start loader
 
-    this.isDrawerOpen.set(false);
-    this.showDropdown.set(false);
+    try {
+      await this.auth.logout(); // Assuming logout returns a Promise or is async
+      this.cartService.clearCartSignal();
+      localStorage.removeItem(this.MODAL_SHOWN_KEY);
 
-    this.toast.success('Logged out successfully', 'Auth');
-    this.router.navigate(['/auth/login']);
+      this.isDrawerOpen.set(false);
+      this.showDropdown.set(false);
+
+      this.toast.success('Logged out successfully', 'Auth');
+
+      // Loader redirect
+      setTimeout(() => {
+        this.loader.stop();
+        this.router.navigate(['/auth/login']);
+      }, 800); // Small delay for smooth UX
+
+    } catch (error) {
+      this.loader.stop();
+      this.toast.error('Logout failed. Please try again.', 'Error');
+      console.error('Logout error:', error);
+    }
   }
 
   @HostListener('window:scroll', [])
@@ -127,11 +147,10 @@ export class NavbarComponent {
     }
   }
 
-  // Mega Menu Data (from your earlier code)
+  // Mega Menu Data
   navData = [
     { label: 'Rentals', link: '/rental-all-item', isMega: true },
     { label: 'Packages', link: '/packages', isMega: true },
-    // { label: 'Courses', link: '/courses', isMega: true },
     { label: 'Studio', link: '/studio', isMega: false }
   ];
 }

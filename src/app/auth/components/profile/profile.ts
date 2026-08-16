@@ -205,7 +205,9 @@ export class ProfileComponent implements OnInit {
 
   logout(): void {
     this.authService.logout();
-    this.toast.success('Logged out successfully');
-    this.router.navigate(['/auth/login']);
+    setTimeout(() => {
+      this.toast.success('Logged out successfully');
+      this.router.navigate(['/auth/login']);
+    }, 2000);
   }
 }

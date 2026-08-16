@@ -1,0 +1,258 @@
+.admin-live-wrapper {
+    padding: 2rem;
+    background: #f8fafc;
+    min-height: 85vh;
+}
+
+.header-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+
+    h2 {
+        color: #1e293b;
+        margin: 0;
+        font-size: 1.75rem;
+        font-weight: 700;
+    }
+
+    .subtitle {
+        color: #64748b;
+        margin: 0.25rem 0 0;
+        font-size: 0.95rem;
+    }
+}
+
+.btn-add-primary {
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s;
+
+    &:hover {
+        background: #1d4ed8;
+    }
+}
+
+.toast-banner {
+    padding: 1rem;
+    border-radius: 6px;
+    margin-bottom: 1.5rem;
+    font-weight: 500;
+    text-align: center;
+
+    &.success-bg {
+        background: #dcfce7;
+        color: #166534;
+        border: 1px solid #bbf7d0;
+    }
+
+    &.err-bg {
+        background: #fee2e2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+    }
+}
+
+.navigation-tab-bar {
+    display: flex;
+    border-bottom: 2px solid #e2e8f0;
+    margin-bottom: 1.5rem;
+    gap: 1rem;
+}
+
+.tab-trigger {
+    background: transparent;
+    border: none;
+    padding: 0.75rem 1.25rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #64748b;
+    cursor: pointer;
+    position: relative;
+    bottom: -2px;
+    transition: all 0.2s;
+
+    &.active-mode {
+        color: #2563eb;
+        border-bottom: 2px solid #2563eb;
+    }
+}
+
+.dashboard-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+
+    th {
+        background: #f1f5f9;
+        color: #475569;
+        font-weight: 600;
+        text-align: left;
+        padding: 1rem;
+    }
+
+    td {
+        padding: 1rem;
+        border-bottom: 1px solid #e2e8f0;
+        color: #334155;
+        vertical-align: middle;
+    }
+}
+
+.table-thumbnail {
+    width: 60px;
+    height: 45px;
+    object-fit: cover;
+    border-radius: 4px;
+    background: #e2e8f0;
+}
+
+.inline-desc {
+    font-size: 0.85rem;
+    color: #64748b;
+    margin: 0.25rem 0 0;
+}
+
+.block {
+    display: block;
+}
+
+.text-muted {
+    color: #94a3b8;
+}
+
+.text-xs {
+    font-size: 0.75rem;
+}
+
+.uppercase {
+    text-transform: uppercase;
+}
+
+.font-bold {
+    font-weight: 700;
+}
+
+.ml-1 {
+    margin-left: 0.25rem;
+}
+
+.badge-info {
+    background: #eff6ff;
+    color: #1e40af;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.badge-toggle {
+    border: none;
+    padding: 0.35rem 0.75rem;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.8rem;
+    cursor: pointer;
+
+    &.status-online {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    &.status-offline {
+        background: #f1f5f9;
+        color: #475569;
+    }
+}
+
+.lifecycle-pill {
+    padding: 0.25rem 0.6rem;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: capitalize;
+
+    &.state-pending {
+        background: #fef3c7;
+        color: #d97706;
+    }
+
+    &.state-confirmed {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    &.state-rejected {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+}
+
+.row-operations {
+    display: flex;
+    gap: 0.5rem;
+
+    .op-btn {
+        border: none;
+        padding: 0.4rem 0.8rem;
+        border-radius: 4px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+
+        &.edit {
+            background: #f1f5f9;
+            color: #1e293b;
+
+            &:hover {
+                background: #e2e8f0;
+            }
+        }
+
+        &.purge {
+            background: #fff1f2;
+            color: #be123c;
+
+            &:hover {
+                background: #ffe4e6;
+            }
+        }
+
+        &.approve {
+            background: #2563eb;
+            color: #fff;
+
+            &:hover {
+                background: #1d4ed8;
+            }
+        }
+
+        &.reject {
+            background: #64748b;
+            color: #fff;
+
+            &:hover {
+                background: #475569;
+            }
+        }
+    }
+}
+
+.empty-state,
+.loading-state {
+    text-align: center;
+    padding: 3rem;
+    background: #fff;
+    border-radius: 8px;
+    color: #64748b;
+    font-weight: 500;
+}

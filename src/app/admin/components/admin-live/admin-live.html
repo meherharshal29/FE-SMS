@@ -1,0 +1,130 @@
+<div class="container-fluid bg-light min-vh-100 py-4">
+  <div class="row justify-content-start">
+    <div class="col-lg-10 col-xl-9">
+      <mat-card class="mb-5 shadow-sm">
+        <mat-card-header>
+          <mat-card-title class="fw-bold">Add New Live Content</mat-card-title>
+        </mat-card-header>
+        <mat-card-content class="p-4">
+          <form #liveForm="ngForm">
+            <div class="row g-3">
+              <div class="col-12">
+                <mat-form-field appearance="outline" class="w-100">
+                  <mat-label>Title</mat-label>
+                  <input matInput [(ngModel)]="liveData.title" name="title" required />
+                </mat-form-field>
+              </div>
+
+              <!-- Image Upload -->
+              <div class="col-12">
+                <div
+                  class="upload-zone p-4 border-dashed text-center rounded-3"
+                  (click)="imageInput.click()"
+                  style="cursor: pointer"
+                >
+                  <input
+                    #imageInput
+                    type="file"
+                    accept="image/*"
+                    (change)="onImageSelect($event)"
+                    class="d-none"
+                  />
+                  <mat-icon class="display-4 text-primary">image</mat-icon>
+                  <h5 class="mt-2">Upload Thumbnail Image</h5>
+                  <p class="text-muted small">JPG or PNG recommended</p>
+                </div>
+              </div>
+
+              @if (selectedImageName) {
+                <div class="col-12">
+                  <div class="alert alert-info">
+                    Selected: <strong>{{ selectedImageName }}</strong>
+                  </div>
+                </div>
+              }
+
+              <div class="col-12">
+                <mat-form-field appearance="outline" class="w-100">
+                  <mat-label>Description (10 - 500 characters)</mat-label>
+                  <textarea
+                    matInput
+                    [(ngModel)]="liveData.description"
+                    name="description"
+                    rows="6"
+                    required
+                  ></textarea>
+                  <mat-hint>{{ liveData.description?.length || 0 }}/1000</mat-hint>
+                </mat-form-field>
+              </div>
+
+              <div class="col-12">
+                <mat-form-field appearance="outline" class="w-100">
+                  <input
+                    matInput
+                    [(ngModel)]="liveData.youtube_url"
+                    name="youtube_url"
+                    placeholder="https://youtube.com/watch?v=..."
+                  />
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="text-center mt-4">
+              <button
+                mat-raised-button
+                color="primary"
+                (click)="submitLive()"
+                [disabled]="loading || !isFormValid()"
+              >
+                <mat-icon *ngIf="loading" class="spin">sync</mat-icon>
+                {{ loading ? 'Uploading...' : 'Save Live Content' }}
+              </button>
+            </div>
+          </form>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Live List -->
+      <mat-card class="shadow-sm">
+        <mat-card-header>
+          <mat-card-title>All Live Contents ({{ lives.length }})</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="table-responsive">
+            <table mat-table [dataSource]="lives">
+              <ng-container matColumnDef="preview">
+                <th mat-header-cell *matHeaderCellDef>Image</th>
+                <td mat-cell *matCellDef="let item">
+                  <img
+                    [src]="item.image"
+                    style="width: 70px; height: 45px; object-fit: cover"
+                    *ngIf="item.image"
+                  />
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="title">
+                <th mat-header-cell *matHeaderCellDef>Title</th>
+                <td mat-cell *matCellDef="let item">{{ item.title }}</td>
+              </ng-container>
+              <ng-container matColumnDef="description">
+                <th mat-header-cell *matHeaderCellDef>Description</th>
+                <td mat-cell *matCellDef="let item">{{ item.description | slice: 0 : 80 }}...</td>
+              </ng-container>
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>Actions</th>
+                <td mat-cell *matCellDef="let item">
+                  <button mat-icon-button color="warn" (click)="deleteLive(item.id)">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+            </table>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>

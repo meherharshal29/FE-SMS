@@ -8,14 +8,12 @@
       <div class="header-text">
         <h1 class="fw-bold display-6 mb-1">Billing & Financial Summary</h1>
         <p class="text-muted mb-0">
-          Unified overview of your photography services and gear rentals.
+          Unified overview of your photography services, live streaming packages, and gear rentals.
         </p>
       </div>
-      <!-- <button class="btn-refresh" (click)="loadAllFinancialData()" matRipple>
-        <i class="bi bi-arrow-clockwise me-2"></i> Refresh Data
-      </button> -->
     </header>
 
+    <!-- Stat Counter Summary Strip Components -->
     <section class="stats-grid mb-5">
       <div class="stat-card investment" matRipple>
         <div class="card-body">
@@ -34,12 +32,78 @@
       <div class="stat-card activities" matRipple>
         <div class="card-body">
           <span class="label">Total Activities</span>
-          <h2 class="value">{{ orders().length + bookings().length }}</h2>
+          <h2 class="value">{{ orders().length + bookings().length + liveBookings().length }}</h2>
           <i class="bi bi-layers icon"></i>
         </div>
       </div>
     </section>
 
+    <!-- SECTION 1: LIVE PACKAGES BOOKINGS MATRIX (PROMINENT DISPLAY POSITION) -->
+    <section class="data-section mb-5 shadow-sm border-orange-top">
+      <div class="section-title d-flex align-items-center p-4">
+        <div class="icon-box orange-box me-3"><i class="bi bi-broadcast-pin"></i></div>
+        <h3 class="m-0 fw-bold">Live Stream Broadcasts</h3>
+      </div>
+      <div class="table-responsive">
+        <table class="responsive-table">
+          <thead>
+            <tr>
+              <th>Broadcast ID</th>
+              <th>Live Package Module</th>
+              <th>Operational Venue</th>
+              <th>Deployment Date</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (live of liveBookings(); track live.id) {
+              <tr>
+                <td data-label="Broadcast ID" class="id-cell">#LIVE-{{ live.id }}</td>
+                <td data-label="Live Package">
+                  <div class="item-info">
+                    <img
+                      [src]="live?.image || 'assets/placeholder.png'"
+                      class="thumb shadow-sm"
+                      alt="Live Stream Cover Asset"
+                    />
+                    <span class="fw-medium">{{ live?.packageName || 'Live Package Option' }}</span>
+                  </div>
+                </td>
+                <td data-label="Operational Venue" class="small">
+                  <span class="d-block fw-bold text-dark">{{ live?.city }}</span>
+                  <span class="text-muted text-xs text-truncate-span" [title]="live?.address">{{
+                    live?.address
+                  }}</span>
+                </td>
+                <td data-label="Deployment Date">
+                  {{ live?.bookingDate | date: 'mediumDate' }}
+                </td>
+                <td data-label="Amount" class="fw-bold text-nowrap">
+                  ₹{{ live?.totalPrice || 0 | number }}
+                  <small class="d-block text-xxs text-muted text-uppercase fw-normal mt-0.5">
+                    via {{ live?.paymentMethod || 'COD' }}</small
+                  >
+                </td>
+                <td data-label="Status">
+                  <span [ngClass]="getStatusClass(live?.status)">
+                    {{ live?.status || 'Pending' }}
+                  </span>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="text-center py-5 text-muted">
+                  No live streaming package sessions recorded.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 2: PHOTOGRAPHY SHOOTS TABLE -->
     <section class="data-section mb-5 shadow-sm">
       <div class="section-title d-flex align-items-center p-4">
         <div class="icon-box purple me-3"><i class="bi bi-camera"></i></div>
@@ -52,7 +116,6 @@
               <th>Shoot ID</th>
               <th>Package</th>
               <th>Date</th>
-              <th>Payment</th>
               <th>Amount</th>
               <th>Status</th>
             </tr>
@@ -73,24 +136,18 @@
                 <td data-label="Date">
                   {{ booking?.eventDate | date: 'mediumDate' }}
                 </td>
-                <td data-label="Payment">
-                  <span class="small fw-bold text-muted">
-                    <i class="bi me-1" [ngClass]="getPaymentIcon(booking?.paymentMethod)"></i>
-                    {{ getPaymentLabel(booking?.paymentMethod) }}
-                  </span>
-                </td>
                 <td data-label="Amount" class="fw-bold">
                   ₹{{ booking?.package?.price || 0 | number }}
                 </td>
                 <td data-label="Status">
-                  <span class="status-badge" [ngClass]="getStatusClass(booking?.status)">
+                  <span [ngClass]="getStatusClass(booking?.status)">
                     {{ booking?.status || 'Pending' }}
                   </span>
                 </td>
               </tr>
             } @empty {
               <tr>
-                <td colspan="6" class="text-center py-5 text-muted">
+                <td colspan="5" class="text-center py-5 text-muted">
                   No photography sessions found.
                 </td>
               </tr>
@@ -100,11 +157,10 @@
       </div>
     </section>
 
+    <!-- SECTION 3: EQUIPMENT RENTALS TABLE -->
     <section class="data-section shadow-sm">
       <div class="section-title d-flex align-items-center p-4">
-        <div class="icon-box green me-3">
-          <i class="bi bi-camera-reels"></i>
-        </div>
+        <div class="icon-box green me-3"><i class="bi bi-camera-reels"></i></div>
         <h3 class="m-0 fw-bold">Equipment Rentals</h3>
       </div>
       <div class="table-responsive">
@@ -151,7 +207,7 @@
                 </td>
                 <td data-label="Total" class="fw-bold">₹{{ order?.totalPrice || 0 | number }}</td>
                 <td data-label="Status">
-                  <span class="status-badge" [ngClass]="getStatusClass(order?.status)">
+                  <span [ngClass]="getStatusClass(order?.status)">
                     {{ order?.status || 'Pending' }}
                   </span>
                 </td>

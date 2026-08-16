@@ -9,8 +9,8 @@ import { OrderHistory } from './components/order-history/order-history';
 const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
-  { path: 'profile', component: ProfileComponent },
-  { path: 'order-history', component: OrderHistory },
+  { path: 'profile', component: ProfileComponent, canActivate: [authGuard] },
+  { path: 'order-history', component: OrderHistory, canActivate: [authGuard] },
 ];
 
 @NgModule({

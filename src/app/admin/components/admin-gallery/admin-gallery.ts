@@ -24,13 +24,13 @@ export class AdminGalleryComponent implements OnInit {
   selection = new SelectionModel<GalleryItem>(true, []);
   displayedColumns = ['select', 'preview', 'type', 'title', 'category', 'actions'];
 
-  // Dynamic Photo States
+  // Photo States
   photoFiles: File[] = [];
   photoPreviews: string[] = [];
   photoTitles: string[] = [];
   photoCats: string[] = [];
 
-  // Dynamic Video States
+  // Video States
   videoFiles: File[] = [];
   videoTitles: string[] = [];
   videoCats: string[] = [];
@@ -87,18 +87,23 @@ export class AdminGalleryComponent implements OnInit {
   }
 
   submitPhotos() {
-    if (!this.photoFiles.length) return;
+    if (!this.photoFiles.length) {
+      this.showNotif('Please select at least 1 photo', 'error');
+      return;
+    }
+
     this.loading = true;
     this.cdr.detectChanges();
 
     this.galleryService.uploadPhotos(this.photoFiles, this.photoTitles, this.photoCats).subscribe({
-      next: () => {
-        this.showNotif('Photos uploaded successfully!');
+      next: (res: any) => {
+        this.showNotif(res.message || 'Photos uploaded successfully!');
         this.resetPhotos();
         this.loadGallery();
       },
-      error: () => {
-        this.showNotif('Upload failed', 'error');
+      error: (err) => {
+        console.error(err);
+        this.showNotif(err.error?.message || 'Upload failed', 'error');
         this.loading = false;
         this.cdr.detectChanges();
       }
@@ -106,18 +111,23 @@ export class AdminGalleryComponent implements OnInit {
   }
 
   submitVideos() {
-    if (!this.videoFiles.length) return;
+    if (!this.videoFiles.length) {
+      this.showNotif('Please select at least 1 video', 'error');
+      return;
+    }
+
     this.loading = true;
     this.cdr.detectChanges();
 
     this.galleryService.uploadVideos(this.videoFiles, this.videoTitles, this.videoCats, this.isReel).subscribe({
-      next: () => {
-        this.showNotif('Videos/Reels uploaded successfully!');
+      next: (res: any) => {
+        this.showNotif(res.message || 'Videos/Reels uploaded successfully!');
         this.resetVideos();
         this.loadGallery();
       },
-      error: () => {
-        this.showNotif('Upload failed', 'error');
+      error: (err) => {
+        console.error(err);
+        this.showNotif(err.error?.message || 'Upload failed', 'error');
         this.loading = false;
         this.cdr.detectChanges();
       }
@@ -130,20 +140,24 @@ export class AdminGalleryComponent implements OnInit {
         next: () => {
           this.showNotif('Deleted successfully');
           this.loadGallery();
-        }
+        },
+        error: () => this.showNotif('Failed to delete', 'error')
       });
     }
   }
 
   deleteBulk() {
     const ids = this.selection.selected.map(item => item.id);
-    if (confirm(`Delete ${ids.length} items?`)) {
+    if (ids.length === 0) return;
+
+    if (confirm(`Delete ${ids.length} selected items?`)) {
       this.galleryService.bulkDelete(ids).subscribe({
         next: () => {
-          this.showNotif('Items deleted');
+          this.showNotif('Items deleted successfully');
           this.selection.clear();
           this.loadGallery();
-        }
+        },
+        error: () => this.showNotif('Failed to delete items', 'error')
       });
     }
   }
@@ -168,7 +182,7 @@ export class AdminGalleryComponent implements OnInit {
 
   private showNotif(message: string, type: 'success' | 'error' = 'success') {
     this.snackBar.open(message, 'Close', {
-      duration: 3000,
+      duration: 4000,
       panelClass: type === 'success' ? 'success-snack' : 'error-snack'
     });
   }

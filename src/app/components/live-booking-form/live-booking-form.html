@@ -1,0 +1,244 @@
+<!-- Master UI Loader Overlay Element Stack -->
+<ngx-ui-loader [fgsColor]="'#FFA239'" [pbColor]="'#FFA239'" [fgsSize]="60"> </ngx-ui-loader>
+
+<!-- Success overlay -->
+<div class="booking-success" *ngIf="successMessage">
+  <div class="booking-success__card">
+    <div class="booking-success__icon">
+      <mat-icon>check_circle</mat-icon>
+    </div>
+    <h3>{{ successMessage }}</h3>
+    <p>Redirecting you to your bookings…</p>
+  </div>
+</div>
+
+<div class="booking-page mt-5" *ngIf="package">
+  <div class="container py-4 py-md-5">
+    <!-- Header -->
+    <div class="booking-header">
+      <button type="button" class="booking-header__back" (click)="goBack()">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <div>
+        <span class="booking-header__eyebrow">Live Session Booking</span>
+        <h2 class="booking-header__title">{{ package.name }}</h2>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- ==================== FORM ==================== -->
+      <div class="col-lg-7">
+        <form class="booking-card" (ngSubmit)="onSubmit()" #bookingForm="ngForm" novalidate>
+          <!-- Section: Schedule -->
+          <div class="booking-card__section">
+            <div class="booking-card__section-head">
+              <mat-icon>event</mat-icon>
+              <h4>Schedule</h4>
+            </div>
+
+            <div class="row">
+              <div class="col-sm-6">
+                <mat-form-field appearance="outline" class="w-100">
+                  <mat-label>Choose Date</mat-label>
+                  <input
+                    matInput
+                    [matDatepicker]="picker"
+                    [(ngModel)]="selectedDate"
+                    name="formDate"
+                    #formDate="ngModel"
+                    [min]="minDate"
+                    (dateChange)="combineDateTime()"
+                    required
+                    readonly
+                    (click)="picker.open()"
+                    style="cursor: pointer"
+                  />
+                  <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                  <mat-datepicker #picker></mat-datepicker>
+                  <mat-error *ngIf="formDate.invalid && formDate.touched"
+                    >Date is required</mat-error
+                  >
+                </mat-form-field>
+              </div>
+
+              <div class="col-sm-6">
+                <mat-form-field appearance="outline" class="w-100">
+                  <mat-label>Choose Time Slot</mat-label>
+                  <mat-select
+                    [(ngModel)]="selectedTime"
+                    name="formTime"
+                    #formTime="ngModel"
+                    (selectionChange)="combineDateTime()"
+                    required
+                  >
+                    <mat-option *ngFor="let slot of timeSlots" [value]="slot">
+                      {{ slot }}
+                    </mat-option>
+                  </mat-select>
+                  <mat-icon matSuffix class="select-time-icon">schedule</mat-icon>
+                  <mat-error *ngIf="formTime.invalid && formTime.touched"
+                    >Time is required</mat-error
+                  >
+                </mat-form-field>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section: Location -->
+          <div class="booking-card__section">
+            <div class="booking-card__section-head">
+              <mat-icon>location_on</mat-icon>
+              <h4>Location</h4>
+            </div>
+
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Full Address</mat-label>
+              <textarea
+                matInput
+                rows="3"
+                [(ngModel)]="booking.address"
+                name="address"
+                #address="ngModel"
+                required
+              ></textarea>
+              <mat-error *ngIf="address.invalid && address.touched">
+                Address is required
+              </mat-error>
+            </mat-form-field>
+
+            <div class="row">
+              <div class="col-12">
+                <mat-form-field appearance="outline" class="w-100">
+                  <mat-label>City</mat-label>
+                  <input
+                    matInput
+                    type="text"
+                    [(ngModel)]="booking.city"
+                    name="city"
+                    #city="ngModel"
+                    required
+                  />
+                  <mat-icon matSuffix>location_city</mat-icon>
+                  <mat-error *ngIf="city.invalid && city.touched"> City is required </mat-error>
+                </mat-form-field>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section: Payment -->
+          <div class="booking-card__section">
+            <div class="booking-card__section-head">
+              <mat-icon>payments</mat-icon>
+              <h4>Payment</h4>
+            </div>
+
+            <div class="payment-options">
+              <label
+                class="payment-option"
+                [class.payment-option--active]="booking.paymentMethod === 'cod'"
+              >
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  value="cod"
+                  [(ngModel)]="booking.paymentMethod"
+                />
+                <mat-icon>local_shipping</mat-icon>
+                <span>Cash on Delivery</span>
+              </label>
+
+              <label
+                class="payment-option"
+                [class.payment-option--active]="booking.paymentMethod === 'online'"
+              >
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  value="online"
+                  [(ngModel)]="booking.paymentMethod"
+                />
+                <mat-icon>credit_card</mat-icon>
+                <span>Online Payment</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Section: Notes -->
+          <div class="booking-card__section">
+            <div class="booking-card__section-head">
+              <mat-icon>notes</mat-icon>
+              <h4>Additional Notes <span class="optional-tag">Optional</span></h4>
+            </div>
+
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Anything we should know?</mat-label>
+              <textarea matInput rows="3" [(ngModel)]="booking.notes" name="notes"></textarea>
+            </mat-form-field>
+          </div>
+
+          <!-- Total + Submit -->
+          <div class="booking-card__footer">
+            <div class="booking-total">
+              <span class="booking-total__label">Total Amount</span>
+              <span class="booking-total__value">₹{{ package.price }}</span>
+            </div>
+
+            <button
+              type="submit"
+              class="btn-confirm"
+              [disabled]="submitting || bookingForm.invalid"
+            >
+              <mat-spinner
+                *ngIf="submitting"
+                diameter="20"
+                class="btn-confirm__spinner"
+              ></mat-spinner>
+              <span>{{ submitting ? 'Processing Booking…' : 'Confirm Booking' }}</span>
+              <mat-icon *ngIf="!submitting">arrow_forward</mat-icon>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- ==================== SUMMARY ==================== -->
+      <div class="col-lg-5">
+        <div class="summary-card">
+          <div class="summary-card__media" *ngIf="package.image">
+            <img [src]="package.image" [alt]="package.name" />
+            <span class="summary-card__badge">
+              <span class="summary-card__badge-dot"></span> LIVE PACKAGE
+            </span>
+          </div>
+
+          <div class="summary-card__body">
+            <h5>{{ package.name }}</h5>
+            <p class="summary-card__desc">{{ package.description }}</p>
+
+            <div class="summary-card__meta">
+              <div class="summary-card__meta-item">
+                <mat-icon>schedule</mat-icon>
+                <div>
+                  <span class="summary-card__meta-label">Duration</span>
+                  <span class="summary-card__meta-value">{{ package.duration_hours }} Hours</span>
+                </div>
+              </div>
+
+              <div class="summary-card__meta-item">
+                <mat-icon>groups</mat-icon>
+                <div>
+                  <span class="summary-card__meta-label">Max Participants</span>
+                  <span class="summary-card__meta-value">{{ package.max_people }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="summary-card__price">
+              <span>Total Price</span>
+              <strong>₹{{ package.price }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -45,98 +45,66 @@
     <div class="auth-card mt-5">
       <h2>Join Us</h2>
 
-      @if (!showOtpStep()) {
-        <p class="subtitle">Create your Smart Media account</p>
+      <p class="subtitle">Create your Smart Media account</p>
 
-        <form (ngSubmit)="registerUser()">
-          <div class="form-group">
-            <label for="reg-name">Full Name</label>
-            <input
-              id="reg-name"
-              type="text"
-              [ngModel]="name()"
-              (ngModelChange)="name.set($event)"
-              name="name"
-              placeholder=" Enter Your Name"
-              required
-            />
-          </div>
-
-          <div class="form-group">
-            <label for="reg-email">Email Address</label>
-            <input
-              id="reg-email"
-              type="email"
-              [ngModel]="email()"
-              (ngModelChange)="email.set($event)"
-              name="email"
-              placeholder="name@example.com"
-              required
-            />
-          </div>
-
-          <div class="form-group">
-            <label for="reg-phone">Phone Number</label>
-            <input
-              id="reg-phone"
-              type="tel"
-              [maxLength]="10"
-              [ngModel]="phone()"
-              (ngModelChange)="phone.set($event)"
-              name="phone"
-              placeholder="Enter Mobail Number"
-              required
-            />
-          </div>
-
-          <div class="form-group">
-            <label for="reg-password">Password</label>
-            <input
-              id="reg-password"
-              type="password"
-              [ngModel]="password()"
-              (ngModelChange)="password.set($event)"
-              name="password"
-              placeholder="Min. 6 characters"
-              required
-            />
-          </div>
-
-          <button type="submit" class="btn-auth">
-            Get Verification Code <i class="bi bi-arrow-right ms-1"></i>
-          </button>
-        </form>
-      } @else {
-        <p class="subtitle">Verify your account to continue</p>
-
-        <div class="otp-container">
-          <div class="form-group">
-            <label for="reg-otp">
-              Enter 6-digit OTP sent to <br />
-              <strong>{{ email() }}</strong>
-            </label>
-            <input
-              id="reg-otp"
-              type="text"
-              inputmode="numeric"
-              [ngModel]="otp()"
-              (ngModelChange)="otp.set($event)"
-              maxlength="6"
-              placeholder="000000"
-              class="otp-input"
-              required
-            />
-          </div>
-
-          <button class="btn-auth" type="button" (click)="verifyOtp()">
-            Verify Account <i class="bi bi-check-circle ms-1"></i>
-          </button>
-
-          <div class="resend text-center mt-3" (click)="goBackToDetails()">
-            <i class="bi bi-pencil-square"></i> Edit Details
-          </div>
+      <form (ngSubmit)="registerUser()">
+        <div class="form-group">
+          <label for="reg-name">Full Name</label>
+          <input
+            id="reg-name"
+            type="text"
+            [ngModel]="name()"
+            (ngModelChange)="name.set($event)"
+            name="name"
+            placeholder="Enter Your Name"
+            required
+          />
         </div>
-      }
+
+        <div class="form-group">
+          <label for="reg-email">Email Address</label>
+          <input
+            id="reg-email"
+            type="email"
+            [ngModel]="email()"
+            (ngModelChange)="email.set($event)"
+            name="email"
+            placeholder="name@example.com"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="reg-phone">Phone Number</label>
+          <input
+            id="reg-phone"
+            type="tel"
+            [maxLength]="10"
+            [ngModel]="phone()"
+            (ngModelChange)="phone.set($event)"
+            name="phone"
+            placeholder="Enter Mobile Number"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="reg-password">Password</label>
+          <input
+            id="reg-password"
+            type="password"
+            [ngModel]="password()"
+            (ngModelChange)="password.set($event)"
+            name="password"
+            placeholder="Min. 6 characters"
+            required
+          />
+        </div>
+
+        <button type="submit" class="btn-auth">
+          Create Account <i class="bi bi-arrow-right ms-1"></i>
+        </button>
+      </form>
 
       <div class="toggle-link mt-4">
         Already have an account? <a routerLink="/auth/login">Login Here</a>

@@ -1,216 +1,218 @@
-<app-loader></app-loader>
+<ngx-ui-loader></ngx-ui-loader>
+<div class="checkout-shell">
+  <!-- Compact top bar (keeps the page tidy — no big hero heading) -->
+  <div class="checkout-topbar">
+    <span class="checkout-topbar__icon"><i class="bi bi-shield-check"></i></span>
+    <div class="checkout-topbar__copy">
+      <h1>Checkout</h1>
+      <p>Confirm your details to complete the booking</p>
+    </div>
+  </div>
 
-<div class="checkout-page py-5 mt-5">
-  <div class="container">
-    <div class="row g-4">
-      <div class="col-lg-8">
-        <div class="card checkout-card p-4 shadow-sm border-0">
-          <h2 class="section-title mb-4">
-            <i class="bi bi-shield-check text-primary me-2"></i> Verification &amp; Delivery
-            Logistics
-          </h2>
+  <div class="checkout-body">
+    <!-- ==================== LEFT PANEL — FORM ==================== -->
+    <div class="checkout-form-panel">
+      <h2 class="section-title mb-1">
+        <span class="section-icon"><i class="bi bi-truck"></i></span>
+        Verification &amp; Delivery
+      </h2>
+      <p class="section-hint mb-3">
+        We use this only to confirm your identity and get the gear to the right place.
+      </p>
 
-          <div class="row mb-4">
-            <div class="col-md-12">
-              <label class="form-label fw-bold"
-                >Select Choice Mode <span class="text-danger">*</span></label
-              >
-              <div class="fulfillment-toggle-row">
-                <div
-                  class="toggle-option"
-                  [class.active]="fulfillmentMethod() === 'pickup'"
-                  (click)="changeFulfillmentMethod('pickup')"
-                >
-                  <i class="bi bi-shop"></i>
-                  <div class="text-start">
-                    <p class="option-title mb-0">Self Pickup</p>
-                    <small class="text-muted">Collect directly from main office</small>
-                  </div>
-                  <span class="ms-auto badge bg-success text-uppercase">Free</span>
-                </div>
+      <!-- Fulfillment Mode -->
+      <div class="mb-4">
+        <label class="form-label fw-bold" id="fulfillment-label">
+          Select Fulfillment Mode <span class="text-danger">*</span>
+        </label>
 
-                <div
-                  class="toggle-option"
-                  [class.active]="fulfillmentMethod() === 'delivery'"
-                  (click)="changeFulfillmentMethod('delivery')"
-                >
-                  <i class="bi bi-truck"></i>
-                  <div class="text-start">
-                    <p class="option-title mb-0">Home Delivery</p>
-                    <small class="text-muted">Direct doorstep shipping distribution</small>
-                  </div>
-                  <span class="ms-auto fw-bold price-tag">+ ₹100</span>
-                </div>
-              </div>
+        <div class="fulfillment-toggle-row" role="radiogroup" aria-labelledby="fulfillment-label">
+          <div
+            class="toggle-option"
+            [class.active]="fulfillmentMethod() === 'pickup'"
+            (click)="changeFulfillmentMethod('pickup')"
+            (keyup.enter)="changeFulfillmentMethod('pickup')"
+            tabindex="0"
+            role="radio"
+            [attr.aria-checked]="fulfillmentMethod() === 'pickup'"
+          >
+            <span class="icon-circle"><i class="bi bi-shop"></i></span>
+            <div class="option-copy">
+              <p class="option-title mb-0">Self Pickup</p>
+              <small class="text-muted">Collect from office</small>
             </div>
+            <span class="price-tag price-tag--free ms-auto">Free</span>
           </div>
 
-          <div class="row g-3">
-            <div class="col-md-12">
-              <label class="form-label fw-bold"
-                >Aadhaar Card Number (12 Digits) <span class="text-danger">*</span></label
-              >
-              <input
-                type="text"
-                class="form-control shadow-none font-monospace"
-                maxlength="12"
-                [ngModel]="adharNo()"
-                (ngModelChange)="adharNo.set($event)"
-                placeholder="0000 0000 0000"
-              />
-              <small class="text-muted d-block mt-2">
-                <i class="bi bi-info-circle"></i> Compulsory requirement. A physical Xerox copy must
-                also be submitted upon handover checks.
-              </small>
+          <div
+            class="toggle-option"
+            [class.active]="fulfillmentMethod() === 'delivery'"
+            (click)="changeFulfillmentMethod('delivery')"
+            (keyup.enter)="changeFulfillmentMethod('delivery')"
+            tabindex="0"
+            role="radio"
+            [attr.aria-checked]="fulfillmentMethod() === 'delivery'"
+          >
+            <span class="icon-circle"><i class="bi bi-truck"></i></span>
+            <div class="option-copy">
+              <p class="option-title mb-0">Home Delivery</p>
+              <small class="text-muted">Doorstep delivery</small>
             </div>
-
-            <div class="col-md-6">
-              <label class="form-label fw-bold">City <span class="text-danger">*</span></label>
-              <input
-                type="text"
-                class="form-control shadow-none"
-                [ngModel]="city()"
-                (ngModelChange)="city.set($event)"
-                placeholder="e.g. Nagpur"
-              />
-            </div>
-
-            <div class="col-md-12">
-              <label class="form-label fw-bold">
-                {{
-                  fulfillmentMethod() === 'pickup'
-                    ? 'Office Handover / Billing Address'
-                    : 'Full Delivery Destination Address'
-                }}
-                <span class="text-danger">*</span>
-              </label>
-              <textarea
-                class="form-control shadow-none"
-                rows="3"
-                [ngModel]="address()"
-                (ngModelChange)="address.set($event)"
-                placeholder="House no, Building name, Street address detail, Landmark structures..."
-              ></textarea>
-            </div>
+            <span class="price-tag ms-auto">+ ₹100</span>
           </div>
+        </div>
+      </div>
 
-          <h2 class="section-title mt-5 mb-4">
-            <i class="bi bi-credit-card text-primary me-2"></i> Select Secure Payment Mode
+      <!-- Details -->
+      <div class="row g-3">
+        <div class="col-md-12">
+          <label class="form-label fw-bold" for="adharNo">
+            Aadhaar Number (12 Digits) <span class="text-danger">*</span>
+          </label>
+          <div class="input-with-icon">
+            <i class="bi bi-person-vcard"></i>
+            <input
+              id="adharNo"
+              type="text"
+              class="form-control"
+              maxlength="12"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              autocomplete="off"
+              required
+              [ngModel]="adharNo()"
+              (ngModelChange)="adharNo.set($event)"
+              placeholder="1234 5678 9012"
+            />
+          </div>
+          <small class="field-hint">
+            <i class="bi bi-lock-fill"></i> Used only for verification, stored securely.
+          </small>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label fw-bold" for="city">
+            City <span class="text-danger">*</span>
+          </label>
+          <div class="input-with-icon">
+            <i class="bi bi-geo-alt"></i>
+            <input
+              id="city"
+              type="text"
+              class="form-control"
+              autocomplete="address-level2"
+              required
+              [ngModel]="city()"
+              (ngModelChange)="city.set($event)"
+              placeholder="Nagpur"
+            />
+          </div>
+        </div>
+
+        <div class="col-md-12">
+          <label class="form-label fw-bold" for="address">
+            {{
+              fulfillmentMethod() === 'pickup'
+                ? 'Pickup / Billing Address'
+                : 'Full Delivery Address'
+            }}
             <span class="text-danger">*</span>
-          </h2>
+          </label>
+          <textarea
+            id="address"
+            class="form-control"
+            rows="4"
+            required
+            autocomplete="street-address"
+            [ngModel]="address()"
+            (ngModelChange)="address.set($event)"
+            placeholder="House No, Street, Landmark, Pincode..."
+          ></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== RIGHT PANEL — SUMMARY + PAYMENT ==================== -->
+    <div class="checkout-summary-panel">
+      <!-- Scrollable region: only this part scrolls (desktop: internally,
+           mobile: as part of page scroll). The footer below is fixed
+           and never scrolls. -->
+      <div class="checkout-summary-panel__scroll">
+        <h4 class="summary-heading">Order Summary</h4>
+
+        <div class="summary-details">
+          <div class="d-flex justify-content-between mb-2">
+            <span>Rental Subtotal</span>
+            <span>₹{{ cartSubtotal() | number }}</span>
+          </div>
+          <div class="d-flex justify-content-between mb-2">
+            <span>Delivery</span>
+            <span [class.text-success]="fulfillmentMethod() === 'pickup'">
+              {{ fulfillmentMethod() === 'delivery' ? '₹100' : 'Free' }}
+            </span>
+          </div>
+
+          <div class="summary-divider"></div>
+
+          <div class="d-flex justify-content-between fs-5 fw-bold">
+            <span>Total</span>
+            <span>₹{{ totalAmount() | number }}</span>
+          </div>
+        </div>
+
+        <!-- Payment method -->
+        <div class="payment-block">
+          <h6 class="payment-block__title">Payment Method</h6>
 
           <div class="payment-grid">
             <div
               class="payment-option"
               [class.active]="paymentMethod() === 'cod'"
               (click)="paymentMethod.set('cod')"
+              (keyup.enter)="paymentMethod.set('cod')"
+              tabindex="0"
+              role="radio"
+              [attr.aria-checked]="paymentMethod() === 'cod'"
             >
               <i class="bi bi-cash-stack"></i>
               <span>Cash on Delivery</span>
             </div>
 
+            <!-- UPI / Card — not available yet, shown as "Coming Soon" and unselectable -->
             <div
-              class="payment-option"
-              [class.active]="paymentMethod() === 'upi'"
-              (click)="paymentMethod.set('upi')"
+              class="payment-option disabled"
+              role="radio"
+              aria-checked="false"
+              aria-disabled="true"
+              [attr.title]="'UPI / Card — coming soon'"
             >
+              <span class="coming-soon-badge">Coming Soon</span>
               <i class="bi bi-qr-code-scan"></i>
-              <span>Online Payment (UPI/Card)</span>
+              <span>UPI / Card</span>
             </div>
           </div>
-        </div>
-      </div>
-
-      <div class="col-lg-4">
-        <div class="card summary-card p-4 shadow-sm border-0 sticky-top" style="top: 100px">
-          <h4 class="mb-4 fw-bold">Order Checkout Summary</h4>
-
-          <div
-            class="alert alert-secondary py-2 px-3 mb-3 border-0 rounded-3 text-dark small d-flex align-items-center gap-2"
-          >
-            <i class="bi bi-clock-history text-primary fs-5"></i>
-            <span
-              >Schedules configured via <strong>1 Shift = 12 Hours</strong> timeline metrics.</span
-            >
-          </div>
-
-          <div class="summary-details">
-            <div class="d-flex justify-content-between mb-2">
-              <span class="text-muted">Rental Subtotal</span>
-              <span class="fw-bold text-dark">₹{{ cartSubtotal() | number }}</span>
-            </div>
-
-            <div class="d-flex justify-content-between mb-2">
-              <span class="text-muted">Delivery Charges</span>
-              @if (fulfillmentMethod() === 'delivery') {
-                <span class="fw-bold text-dark">₹100</span>
-              } @else {
-                <span class="text-success fw-bold text-uppercase">Free</span>
-              }
-            </div>
-
-            <div class="d-flex justify-content-between mb-2">
-              <span class="text-muted small">Tax Assessment (GST Inclusive)</span>
-              <span class="text-muted small">₹0</span>
-            </div>
-
-            <hr class="my-3" />
-
-            <div class="d-flex justify-content-between mb-4 align-items-center">
-              <span class="fw-bold text-dark text-uppercase tracking-wider small"
-                >Grand Total Due</span
-              >
-              <span class="fw-black text-primary h3 mb-0 font-monospace"
-                >₹{{ totalAmount() | number }}</span
-              >
-            </div>
-          </div>
-
-          <button
-            class="btn btn-primary w-100 py-3 rounded-pill fw-bold shadow-sm mb-3"
-            (click)="confirmAndPay()"
-          >
-            <i
-              class="bi"
-              [ngClass]="paymentMethod() === 'cod' ? 'bi-box-seam' : 'bi-shield-lock'"
-            ></i>
-            {{ paymentMethod() === 'cod' ? ' PLACE RENTAL ORDER' : ' CONFIRM &amp; SECURE PAY' }}
-          </button>
-
-          <div class="mt-2 p-3 border rounded-3 policy-notice-card">
-            <div class="d-flex gap-2">
-              <i class="bi bi-exclamation-octagon-fill text-warning mt-1"></i>
-              <div class="small text-dark">
-                <p class="fw-bold mb-1 text-uppercase text-dark tracking-wide">
-                  Mandatory Rental Disclaimers:
-                </p>
-                <ul class="ps-3 m-0 policy-bullets">
-                  <li class="mb-1 text-danger">
-                    <strong>Cancellation Rule:</strong> Only Home Delivery plans can be canceled.
-                    For online payments, <strong>a 20% operational processing fee</strong> will be
-                    deducted from your refund balance.
-                  </li>
-                  <li class="mb-1">
-                    <strong>Automatic Overstay Billing:</strong> Crossing into a new 12-hour block
-                    automatically triggers a rolling surcharge for the next consecutive full shift.
-                  </li>
-                  <li class="mb-0">
-                    <strong>Physical Identity Check:</strong> Bringing and submitting a physical
-                    Xerox copy of your <strong>Aadhaar Card</strong> is mandatory during pickup or
-                    delivery verification.
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          <p class="text-center text-muted small mt-3 mb-0">
-            <i class="bi bi-patch-check-fill text-success"></i> Smart Media Trusted Solution Partner
-          </p>
         </div>
       </div>
     </div>
   </div>
-</div>
 
-<app-footer></app-footer>
+  <!-- ==================== FIXED FOOTER — SECURE NOTE + CONFIRM BUTTON ====================
+       Always pinned to the bottom of the screen, on every breakpoint.
+       Never scrolls, never gets clipped. On desktop it's aligned to
+       sit under the summary panel only; on mobile it spans full width. -->
+  <div class="checkout-fixed-footer">
+    <div class="secure-note">
+      <i class="bi bi-shield-lock-fill"></i>
+      <span>Secure checkout — your details are encrypted.</span>
+    </div>
+
+    <button
+      class="btn btn-primary btn-lg w-100 confirm-btn"
+      [disabled]="!isFormValid()"
+      (click)="confirmAndPay()"
+    >
+      <i class="bi bi-check-circle me-2"></i>
+      Confirm &amp; Place Order — ₹{{ totalAmount() | number }}
+    </button>
+  </div>
+</div>

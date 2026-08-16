@@ -7,33 +7,33 @@ import { FloatingActionsComponent } from "../floating-actions/floating-actions";
 @Component({
   selector: 'app-about',
   standalone: true,
-  imports: [CommonModule, RouterLink, Footer, FloatingActionsComponent],
+  imports: [CommonModule, Footer, FloatingActionsComponent],
   templateUrl: './about.html',
   styleUrl: './about.scss'
 })
 export class AboutComponent {
   // Stats Section Data
   stats = signal([
-    { value: '2000+', label: 'Events Captured' },
+    { value: '10,000+', label: 'Events Captured' },
     { value: '500+', label: 'Premium Gear Assets' },
     { value: '99%', label: 'Satisfied Clients' },
-    { value: '10+', label: 'Years Experience' }
+    { value: '18+', label: 'Years Experience' }
   ]);
 
   // Founder's Milestone Journey Timeline
   journeyMilestones = signal([
     {
-      year: '2021',
+      year: '2008',
       title: 'The Spark',
       description: 'Started as a freelance photography venture in Nagpur with just a single mirrorless camera body and an absolute passion for capturing authentic visual stories.'
     },
     {
-      year: '2023',
+      year: '2015',
       title: 'Identifying The Gap',
       description: 'Realized how difficult it was for upcoming creators to get access to high-end cinema equipment locally. Transitioned into gear scaling and established a physical equipment collective.'
     },
     {
-      year: '2025',
+      year: '2020',
       title: 'Smart Media Solution Launch',
       description: 'Unified full-stack web development capabilities with media operations to build an interactive, all-in-one dynamic streaming, rental portal, and studio framework.'
     }

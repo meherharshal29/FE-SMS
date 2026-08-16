@@ -1,1 +1,157 @@
-<p>book-shoot works!</p>
+<div class="booking-page">
+  <div class="container-xl py-4 py-md-5">
+    <!-- HERO HEADING -->
+    <div class="hero-heading mt-4">
+      <div class="heading w-100 d-flex justify-content-between align-items-center mt-5">
+        <span class="hero-kicker">04 — Booking</span>
+  
+      </div>
+      <h1 class="hero-title">Let's lock in<br />your date.</h1>
+    </div>
+
+    <div class="booking-grid">
+      <!-- FORM -->
+      <div class="form-column">
+        <mat-card class="form-card animate-slide-in">
+          <div class="form-inner">
+            <!-- STEP RAIL -->
+            <div class="step-rail">
+              <div class="step-node active">
+                <span class="step-num">01</span>
+                <span class="step-line"></span>
+              </div>
+              <div class="step-node active">
+                <span class="step-num">02</span>
+                <span class="step-line"></span>
+              </div>
+              <div class="step-node">
+                <span class="step-num">03</span>
+              </div>
+            </div>
+
+            <!-- FORM FIELDS -->
+            <form [formGroup]="bookingForm" (ngSubmit)="onSubmit()" class="booking-form">
+              <div class="field-block">
+                <span class="field-tag">01 · When</span>
+                <mat-form-field appearance="fill" class="w-100 custom-field">
+                  <mat-label>Event Date</mat-label>
+                  <input
+                    matInput
+                    [matDatepicker]="picker"
+                    formControlName="eventDate"
+                    [min]="minDate"
+                  />
+                  <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                  <mat-datepicker #picker></mat-datepicker>
+                  <mat-hint>Select your preferred shoot date</mat-hint>
+                </mat-form-field>
+              </div>
+
+              <div class="field-block">
+                <span class="field-tag">02 · Where</span>
+                <mat-form-field appearance="fill" class="w-100 custom-field">
+                  <mat-label>Venue / Location Address</mat-label>
+                  <input
+                    matInput
+                    formControlName="eventLocation"
+                    placeholder="e.g. Grand Plaza Hotel, City Center"
+                  />
+                  <mat-icon matSuffix class="field-icon">place</mat-icon>
+                </mat-form-field>
+              </div>
+
+              <div class="field-block">
+                <span class="field-tag">03 · Extras</span>
+                <mat-form-field appearance="fill" class="w-100 custom-field">
+                  <mat-label>Special Requirements (Optional)</mat-label>
+                  <textarea
+                    matInput
+                    formControlName="specialRequirements"
+                    rows="4"
+                    placeholder="Theme requests, specific shots, or extra details..."
+                  ></textarea>
+                </mat-form-field>
+              </div>
+
+              <div class="action-footer">
+                <button
+                  mat-raised-button
+                  class="submit-btn"
+                  type="submit"
+                  [disabled]="isSubmitting || bookingForm.invalid"
+                >
+                  <mat-spinner *ngIf="isSubmitting" diameter="20" class="btn-spinner"></mat-spinner>
+                  <span *ngIf="!isSubmitting">Confirm Booking Request</span>
+                  <mat-icon *ngIf="!isSubmitting" class="btn-arrow">arrow_forward</mat-icon>
+                </button>
+
+                <button mat-button type="button" class="cancel-btn" routerLink="/packages">
+                  Nevermind, go back
+                </button>
+              </div>
+            </form>
+          </div>
+        </mat-card>
+      </div>
+
+      <!-- SUMMARY -->
+      <div class="summary-column">
+        <div class="sticky-wrapper">
+          <mat-card class="summary-card animate-fade-in">
+            <div class="image-container">
+              <img [src]="selectedPackage?.coverImage" class="summary-img" alt="Package Cover" />
+              <div class="img-scrim"></div>
+              <span class="category-tag">{{ selectedPackage?.category }}</span>
+            </div>
+
+            <div class="summary-content">
+              <h3 class="package-title">{{ selectedPackage?.title }}</h3>
+
+              <div class="pricing-area">
+                <span class="price-label">Total Package</span>
+                <div class="price-line">
+                  <span class="currency">₹</span>
+                  <span class="price-value">{{ selectedPackage?.price | number }}</span>
+                </div>
+              </div>
+
+              <div class="divider"></div>
+
+              <div class="inclusions-container">
+                <h4 class="inclusions-title">What's Included</h4>
+
+                <div class="inclusion-item" *ngIf="selectedPackage?.includesDrone">
+                  <span class="check-dot"><mat-icon class="check-icon">check</mat-icon></span>
+                  <span>High-End Drone Coverage</span>
+                </div>
+                <div class="inclusion-item" *ngIf="selectedPackage?.includesCinematicVideo">
+                  <span class="check-dot"><mat-icon class="check-icon">check</mat-icon></span>
+                  <span>4K Cinematic Highlight Film</span>
+                </div>
+                <div class="inclusion-item" *ngIf="selectedPackage?.includesCandid">
+                  <span class="check-dot"><mat-icon class="check-icon">check</mat-icon></span>
+                  <span>Candid Storytelling Photography</span>
+                </div>
+              </div>
+
+              <div class="reassurance-note">
+                <mat-icon class="lock-icon">lock</mat-icon>
+                <span>No payment is taken now — our team confirms availability first.</span>
+              </div>
+            </div>
+          </mat-card>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #loader>
+  <div class="loader-container">
+    <div class="spinner-box">
+      <mat-spinner diameter="60"></mat-spinner>
+      <p class="loader-text">Curating your booking experience...</p>
+    </div>
+  </div>
+</ng-template>
+<app-footer></app-footer>

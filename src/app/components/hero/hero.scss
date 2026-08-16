@@ -68,7 +68,7 @@ $desktop-min: 1024px;
 
         .badge-logo {
             width: auto;
-            max-width: 140px; // Scaled down slightly to fit responsively near text
+            max-width: 130px; // Scaled down slightly to fit responsively near text
             height: auto;
             max-height: 90px;
             object-fit: contain;
@@ -77,7 +77,7 @@ $desktop-min: 1024px;
 }
 
 .hero-title {
-    font-size: clamp(2.2rem, 7vw, 4.5rem); // Fine-tuned sizes to prevent word breaks mid-screen
+    font-size: clamp(2rem, 7vw, 4.3rem); // Fine-tuned sizes to prevent word breaks mid-screen
     font-weight: 900;
     line-height: 1.15;
     color: $white;

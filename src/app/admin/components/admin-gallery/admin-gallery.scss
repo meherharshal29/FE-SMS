@@ -1,105 +1,361 @@
-@use "sass:color";
+// ============================================================
+// Studio Gallery Console
+// Design language: photographer's contact sheet / proof sheet.
+// Frame numbers (F001, V01) echo real negative-strip numbering.
+// ============================================================
 
-// Variables
-$primary: #0d6efd;
-$info: #0dcaf0;
-$warn: #f44336;
-$dark: #212529;
+@use 'sass:color';
 
-.border-dashed {
-    border: 2px dashed rgba($primary, 0.25);
-    background: #f8f9fa;
-    cursor: pointer;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+// ---- Design tokens -------------------------------------------------
+$ink: #1c1b19; // near-black warm charcoal
+$paper: #f6f2ea; // ivory paper background
+$paper-dim: #efe9dd; // slightly deeper ivory for panels
+$brass: #FFA239; // primary accent, "studio brass"
+$brass-dark: #eea552;
+$wine: #7a3b3b; // secondary accent / destructive
+$slate: #6b6660; // muted text
+$line: #ddd5c7; // hairline border
+$white: #ffffff;
 
-    &:hover {
-        background: rgba($primary, 0.05);
-        border-color: $primary;
-        transform: translateY(-2px);
+$radius-lg: 20px;
+$radius-md: 14px;
+$radius-sm: 8px;
+
+$font-display: 'Fraunces', Georgia, serif;
+$font-body: 'Inter', 'Segoe UI', sans-serif;
+$font-mono: 'IBM Plex Mono', 'Courier New', monospace;
+
+// ---- Breakpoints -----------------------------------------------------
+// mobile-first: base styles = phones, then scale up
+$bp-sm: 576px;
+$bp-md: 768px;
+$bp-lg: 992px;
+$bp-xl: 1200px;
+
+@mixin bp($size) {
+    @if $size ==sm {
+        @media (min-width: $bp-sm) {
+            @content;
+        }
+    }
+
+    @if $size ==md {
+        @media (min-width: $bp-md) {
+            @content;
+        }
+    }
+
+    @if $size ==lg {
+        @media (min-width: $bp-lg) {
+            @content;
+        }
+    }
+
+    @if $size ==xl {
+        @media (min-width: $bp-xl) {
+            @content;
+        }
     }
 }
 
-.object-fit-cover {
-    object-fit: cover;
+// ---- Utilities used only inside this component -----------------------
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
 }
 
-// --- Soft Badges ---
-.bg-primary-soft {
-    background-color: rgba($primary, 0.12) !important;
+.w-100 {
+    width: 100%;
 }
 
-.bg-info-soft {
-    background-color: rgba($info, 0.12) !important;
+.d-none {
+    display: none;
 }
 
-.bg-dark-soft {
-    background-color: rgba($dark, 0.12) !important;
+.d-md-none {
+    display: block;
 }
 
-.small-field {
-    ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+.d-md-block {
+    display: none;
+}
+
+@include bp(md) {
+    .d-md-none {
         display: none;
     }
 
-    font-size: 13px;
-}
-
-.smaller {
-    font-size: 0.8rem;
-}
-
-.smaller-badge {
-    font-size: 0.65rem;
-    padding: 4px 8px;
-}
-
-.mat-mdc-tab-group {
-    --mat-tab-header-active-label-text-color: #{$primary};
-    --mat-tab-header-active-indicator-color: #{$primary};
-}
-
-.table-row {
-    transition: background-color 0.2s;
-
-    &:hover {
-        background-color: #f8faff;
+    .d-md-block {
+        display: block;
     }
 }
 
-.mat-mdc-header-cell {
-    color: #64748b;
-    font-weight: 700;
-    text-transform: uppercase;
-    font-size: 0.75rem;
-    letter-spacing: 0.5px;
+// ---- Shell -------------------------------------------------------------
+.studio-console {
+    min-height: 100vh;
+    padding: 20px 12px 60px;
+    font-family: $font-body;
+    color: $ink;
+
+    @include bp(md) {
+        padding: 40px 32px 80px;
+    }
+
+    @include bp(xl) {
+        padding: 56px 0 96px;
+    }
 }
 
-.animate-fade-in {
-    animation: fadeIn 0.4s ease-out;
+.console-inner {
+    max-width: 1080px;
+    margin: 0 auto;
 }
 
-.spinner {
-    animation: rotate 2s linear infinite;
-    font-size: 18px;
-    width: 18px;
-    height: 18px;
+// ---- Header --------------------------------------------------------------
+.console-header {
+    // margin-bottom: 24px;
+
+    .eyebrow {
+        font-family: $font-mono;
+        font-size: 12px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: $brass-dark;
+        margin: 0 0 6px;
+    }
+
+    .console-title {
+        font-family: $font-display;
+        font-weight: 600;
+        font-size: clamp(28px, 6vw, 44px);
+        line-height: 1.05;
+        margin: 0 0 8px;
+        color: $ink;
+    }
+
+    .console-sub {
+        font-size: 15px;
+        color: $slate;
+        margin: 0;
+        max-width: 46ch;
+    }
 }
 
-@keyframes fadeIn {
+// ---- Tabs ------------------------------------------------------------------
+.studio-tabs {
+    display: block;
+    background: $white;
+    border-radius: $radius-lg;
+    border: 1px solid $line;
+    box-shadow: 0 1px 2px rgba($ink, 0.04);
+    margin-bottom: 28px;
+    overflow: hidden;
+
+    ::ng-deep .mat-mdc-tab-header {
+        border-bottom: 1px solid $line;
+    }
+
+    ::ng-deep .mdc-tab {
+        font-family: $font-body;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+    }
+
+    ::ng-deep .mdc-tab-indicator__content--underline {
+        border-color: $brass !important;
+        border-top-width: 3px !important;
+    }
+
+    ::ng-deep .mdc-tab__text-label {
+        color: $slate;
+        display: flex;
+        align-items: center;
+    }
+
+    ::ng-deep .mdc-tab--active .mdc-tab__text-label {
+        color: $ink;
+    }
+
+    .tab-icon {
+        margin-right: 6px;
+        font-size: 20px;
+        height: 20px;
+        width: 20px;
+    }
+}
+
+.tab-panel {
+    padding: 18px 14px 24px;
+
+    @include bp(md) {
+        padding: 28px 28px 32px;
+    }
+}
+
+// ---- Dropzone -----------------------------------------------------------------
+.dropzone {
+    cursor: pointer;
+    text-align: center;
+    border: 1.5px dashed $line;
+    border-radius: $radius-md;
+    padding: 36px 16px;
+    background: $paper-dim;
+    transition: border-color 0.2s ease, background 0.2s ease;
+
+    &:hover,
+    &:focus-visible {
+        border-color: $brass-dark;
+        background: color.adjust($paper-dim, $lightness: -1%);
+        outline: none;
+    }
+
+    &--video:hover {
+        border-color: $wine;
+    }
+
+    .dropzone-icon {
+        font-size: 40px;
+        height: 40px;
+        width: 40px;
+        color: $brass;
+        opacity: 0.7;
+    }
+
+    .dropzone-title {
+        font-family: $font-display;
+        font-size: 18px;
+        font-weight: 600;
+        margin: 12px 0 4px;
+    }
+
+    .dropzone-hint {
+        font-size: 13px;
+        color: $slate;
+        margin: 0;
+    }
+
+    @include bp(md) {
+        padding: 48px 24px;
+    }
+}
+
+// ---- Proof grid (upload previews) ------------------------------------------
+.proof-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-top: 20px;
+
+    @include bp(sm) {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include bp(lg) {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    &--video {
+        @include bp(sm) {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        @include bp(lg) {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+}
+
+.proof-card {
+    position: relative;
+    background: $white;
+    border: 1px solid $line;
+    border-radius: $radius-md;
+    overflow: hidden;
+    padding-bottom: 4px;
+
+    .frame-tag {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        z-index: 2;
+        font-family: $font-mono;
+        font-size: 11px;
+        letter-spacing: 0.05em;
+        background: rgba($ink, 0.72);
+        color: $white;
+        padding: 2px 7px;
+        border-radius: 4px;
+    }
+
+    .proof-thumb {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        overflow: hidden;
+        background: $paper-dim;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+    }
+
+    .video-name {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 14px 12px 4px;
+        color: $slate;
+        font-size: 13px;
+
+        span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        mat-icon {
+            color: $wine;
+            flex-shrink: 0;
+        }
+    }
+
+    .proof-fields {
+        padding: 10px 12px 4px;
+    }
+}
+
+.tab-actions {
+    text-align: center;
+    margin-top: 24px;
+}
+
+.pill-btn {
+    border-radius: 999px !important;
+    padding: 0 28px !important;
+    height: 44px;
+    font-weight: 600 !important;
+    letter-spacing: 0.01em;
+
+    mat-icon.spin {
+        animation: spin 1s linear infinite;
+        margin-right: 6px;
+    }
+}
+
+.pill-btn--warn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+@keyframes spin {
     from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-@keyframes rotate {
-    from {
-        transform: rotate(0);
+        transform: rotate(0deg);
     }
 
     to {
@@ -107,14 +363,201 @@ $dark: #212529;
     }
 }
 
-// Mobile specific tweaks
-@media (max-width: 768px) {
-    .mat-mdc-tab-label {
-        min-width: 120px;
-        font-size: 13px;
+// ---- Gallery panel --------------------------------------------------------
+.gallery-panel {
+    background: $white;
+    border: 1px solid $line;
+    border-radius: $radius-lg;
+    overflow: hidden;
+}
+
+.gallery-panel-header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 16px;
+    border-bottom: 1px solid $line;
+
+    h2 {
+        font-family: $font-display;
+        font-size: 20px;
+        font-weight: 600;
+        margin: 0;
     }
 
-    .display-4 {
-        font-size: 2.5rem;
+    @include bp(md) {
+        padding: 22px 24px;
+    }
+}
+
+.empty-state {
+    text-align: center;
+    padding: 56px 20px;
+    color: $slate;
+
+    mat-icon {
+        font-size: 48px;
+        height: 48px;
+        width: 48px;
+        opacity: 0.25;
+    }
+
+    p {
+        margin-top: 10px;
+        font-size: 14px;
+    }
+}
+
+// ---- Desktop table --------------------------------------------------------
+.table-scroll {
+    overflow-x: auto;
+}
+
+.studio-table {
+    width: 100%;
+    font-family: $font-body;
+
+    ::ng-deep .mat-mdc-header-row {
+        background: $paper-dim;
+    }
+
+    ::ng-deep .mat-mdc-header-cell {
+        font-family: $font-mono;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: $slate;
+        border-bottom-color: $line;
+    }
+
+    ::ng-deep .mat-mdc-row {
+        &:hover {
+            background: $paper-dim;
+        }
+    }
+
+    ::ng-deep .mat-mdc-cell {
+        border-bottom-color: $line;
+        padding-top: 8px;
+        padding-bottom: 8px;
+    }
+
+    .row-thumb {
+        width: 52px;
+        height: 52px;
+        object-fit: cover;
+        border-radius: $radius-sm;
+        border: 1px solid $line;
+    }
+
+    .title-cell {
+        font-weight: 600;
+        max-width: 240px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .category-cell {
+        font-family: $font-mono;
+        font-size: 12px;
+        text-transform: uppercase;
+        color: $slate;
+    }
+
+    .text-end {
+        text-align: right;
+    }
+}
+
+.type-chip {
+    display: inline-block;
+    font-family: $font-mono;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    padding: 3px 9px;
+    border-radius: 999px;
+    color: $white;
+
+    &--photo {
+        background: $brass;
+    }
+
+    &--video {
+        background: $ink;
+    }
+
+    &--reel {
+        background: $wine;
+    }
+}
+
+// ---- Mobile contact sheet cards --------------------------------------------
+.contact-sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+}
+
+.sheet-card {
+    display: grid;
+    grid-template-columns: auto 64px 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border: 1px solid $line;
+    border-radius: $radius-md;
+    background: $paper;
+
+    .sheet-card-select {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+
+        .frame-tag {
+            font-family: $font-mono;
+            font-size: 10px;
+            color: $slate;
+        }
+    }
+
+    .sheet-thumb {
+        width: 64px;
+        height: 64px;
+        object-fit: cover;
+        border-radius: $radius-sm;
+        border: 1px solid $line;
+    }
+
+    .sheet-body {
+        min-width: 0;
+
+        h4 {
+            margin: 4px 0 2px;
+            font-size: 14px;
+            font-weight: 600;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        p {
+            margin: 0;
+            font-size: 12px;
+            color: $slate;
+            text-transform: uppercase;
+            font-family: $font-mono;
+        }
+    }
+}
+
+// ---- Reduced motion ---------------------------------------------------------
+@media (prefers-reduced-motion: reduce) {
+    .pill-btn mat-icon.spin {
+        animation: none;
     }
 }

@@ -1,3 +1,4 @@
+<ngx-ui-loader></ngx-ui-loader>
 <section class="studio-gallery">
   <div class="hero-section">
     <div class="hero-content">
@@ -15,64 +16,82 @@
   </div>
 
   <div class="gallery-section">
-    <div class="gallery-grid">
-      @for (item of filteredItems(); track item.id) {
-        <div
-          #itemRef
-          class="grid-item"
-          [ngClass]="getGridSizeClass(item, $index)"
-          (click)="openLightbox(item)"
-        >
-          <div class="item-wrapper">
-            <img
-              [src]="item.mediaType === 'photo' ? item.url : item.thumbnailUrl || item.url"
-              [alt]="item.title"
-              class="item-image"
-              loading="lazy"
-            />
+    @if (isLoading()) {
+      <!-- SKELETON SHIMMER GRID -->
+      <div class="gallery-grid">
+        @for (idx of skeletonPlaceholders; track idx) {
+          <div class="grid-item skeleton-item" [ngClass]="getSkeletonSizeClass(idx)">
+            <div class="skeleton-shimmer"></div>
+          </div>
+        }
+      </div>
+    } @else if (loadError()) {
+      <div class="gallery-error">
+        <p>Something went wrong loading the gallery.</p>
+        <button class="load-more-btn" (click)="loadGallery()">
+          <span>RETRY</span>
+        </button>
+      </div>
+    } @else {
+      <div class="gallery-grid">
+        @for (item of filteredItems(); track item.id; let idx = $index) {
+          <div
+            #itemRef
+            class="grid-item"
+            [ngClass]="getGridSizeClass(item, idx)"
+            (click)="openLightbox(item)"
+          >
+            <div class="item-wrapper">
+              <img
+                [src]="item.mediaType === 'photo' ? item.url : item.thumbnailUrl || item.url"
+                [alt]="item.title"
+                class="item-image"
+                loading="lazy"
+              />
 
-            @if (item.mediaType !== 'photo') {
-              <div class="media-badge">
-                @if (item.mediaType === 'video') {
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                  </svg>
-                }
-                @if (item.mediaType === 'reel') {
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                  >
-                    <rect x="2" y="2" width="20" height="20" rx="2" ry="2"></rect>
-                    <line x1="7" y1="2" x2="7" y2="22"></line>
-                    <line x1="17" y1="2" x2="17" y2="22"></line>
-                    <line x1="2" y1="12" x2="22" y2="12"></line>
-                  </svg>
-                }
-              </div>
-            }
+              @if (item.mediaType !== 'photo') {
+                <div class="media-badge">
+                  @if (item.mediaType === 'video') {
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                      <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                  }
+                  @if (item.mediaType === 'reel') {
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <rect x="2" y="2" width="20" height="20" rx="2" ry="2"></rect>
+                      <line x1="7" y1="2" x2="7" y2="22"></line>
+                      <line x1="17" y1="2" x2="17" y2="22"></line>
+                      <line x1="2" y1="12" x2="22" y2="12"></line>
+                    </svg>
+                  }
+                </div>
+              }
 
-            <div class="item-overlay">
-              <div class="overlay-content">
-                <span class="category-tag">{{ item.category || 'Production' }}</span>
-                <p class="item-title">{{ item.title }}</p>
+              <div class="item-overlay">
+                <div class="overlay-content">
+                  <span class="category-tag">{{ item.category || 'Production' }}</span>
+                  <p class="item-title">{{ item.title }}</p>
+                </div>
               </div>
             </div>
           </div>
+        }
+      </div>
+
+      @if (hasMore()) {
+        <div class="load-more-section">
+          <button class="load-more-btn" (click)="loadMore()">
+            <span>LOAD MORE</span>
+          </button>
         </div>
       }
-    </div>
-
-    @if (hasMore()) {
-      <div class="load-more-section">
-        <button class="load-more-btn" (click)="loadMore()">
-          <span>LOAD MORE</span>
-        </button>
-      </div>
     }
   </div>
 

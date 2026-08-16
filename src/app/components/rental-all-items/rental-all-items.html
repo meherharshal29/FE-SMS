@@ -1,11 +1,30 @@
 <section class="rental-catalog">
   <div class="container">
     <!-- Header Section -->
-    <div class="catalog-header">
+    <div class="catalog-header mt-3">
       <div class="header-content">
         <p class="sub-title">PREMIUM GEAR</p>
         <h2 class="main-title">Full Rental Collection</h2>
         <div class="title-underline"></div>
+      </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="search-container">
+      <div class="search-wrapper">
+        <i class="bi bi-search search-icon"></i>
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Search cameras, lenses, lights, accessories..."
+          [(ngModel)]="searchTerm"
+          (input)="onSearchInput()"
+        />
+        @if (searchTerm()) {
+          <button class="clear-search" (click)="clearSearch()" aria-label="Clear search">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        }
       </div>
     </div>
 
@@ -15,7 +34,7 @@
         <div class="filter-scroll">
           <button
             class="filter-tab"
-            [class.active]="selectedCategory() === null"
+            [class.active]="selectedCategory() === null && !searchTerm"
             (click)="loadGear(null)"
           >
             All Gear
@@ -23,7 +42,7 @@
           @for (cat of categories(); track cat.id) {
             <button
               class="filter-tab"
-              [class.active]="selectedCategory() === cat.id"
+              [class.active]="selectedCategory() === cat.id && !searchTerm"
               (click)="loadGear(cat.id)"
             >
               {{ cat.name }}
@@ -54,19 +73,12 @@
         }
       } @else {
         <!-- Product Cards -->
-        @for (item of rentals(); track item.id) {
+        @for (item of filteredRentals(); track item.id) {
           <div class="grid-item">
             <article class="product-card">
               <div class="image-wrapper" [routerLink]="['/camera', item.id]">
-                <button
-                  class="wishlist-btn"
-                  (click)="onWishlist($event, item)"
-                  aria-label="Add to wishlist"
-                >
-                  <i class="bi bi-heart-fill"></i>
-                </button>
                 <img
-                  [src]="getPrimaryImage(item)"
+                  [src]="item.displayImage || 'https://placehold.co/600x600?text=No+Image'"
                   [alt]="item.name"
                   class="product-img-cover"
                   loading="lazy"
@@ -105,8 +117,8 @@
             <div class="empty-content">
               <i class="bi bi-search empty-icon"></i>
               <h3 class="empty-title">No items found</h3>
-              <p class="empty-description">No products match your selected category.</p>
-              <button class="btn-clear-filters" (click)="loadGear(null)">Clear Filters</button>
+              <p class="empty-description">No products match your search or selected category.</p>
+              <button class="btn-clear-filters" (click)="clearAll()">Clear All</button>
             </div>
           </div>
         }
@@ -114,5 +126,6 @@
     </div>
   </div>
 </section>
+
 <app-floating-actions></app-floating-actions>
 <app-footer></app-footer>

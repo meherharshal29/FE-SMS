@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { NgxUiLoaderModule, NgxUiLoaderService } from 'ngx-ui-loader';
 import { ToastrService } from 'ngx-toastr';
+
 import { LoaderService } from '../../../services/loader/loader';
 import { AuthService } from '../../services/auth';
 import { LoaderComponent } from "../../../components/loader/loader";
@@ -17,7 +18,7 @@ import { LoaderComponent } from "../../../components/loader/loader";
 })
 export class LoginComponent {
 
-  // ─── Form State (Signals) ─────────────────────────────────────────────────────
+  // Form Signals
   email = signal<string>('');
   password = signal<string>('');
   otp = signal<string>('');
@@ -25,21 +26,21 @@ export class LoginComponent {
   showOtpInput = signal<boolean>(false);
   showPassword = signal<boolean>(false);
 
-  // ─── Services ─────────────────────────────────────────────────────────────────
-  public loaderService = inject(LoaderService);
+  // Services
   private authService = inject(AuthService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private toastr = inject(ToastrService);
   private ngxService = inject(NgxUiLoaderService);
+  private loaderService = inject(LoaderService);
 
-  // ─── Password Login ──────────────────────────────────────────────────────────
+  // ====================== PASSWORD LOGIN ======================
   loginWithPassword(): void {
     const email = this.email().trim();
-    const password = this.password();
+    const password = this.password().trim();
 
     if (!email || !password) {
-      this.toastr.warning('Please enter your email and password');
+      this.toastr.warning('Email and Password are required');
       return;
     }
 
@@ -48,31 +49,25 @@ export class LoginComponent {
     this.authService.login({ email, password }).subscribe({
       next: (res) => {
         this.ngxService.stop();
-        if (res?.success) {
-          this.handleLoginSuccess();
+        if (res?.success && res?.token) {
+          this.handleSuccessfulLogin(res);
         } else {
-          this.toastr.error(res?.message || 'Login failed. Please try again.');
+          this.toastr.error(res?.message || 'Login failed');
         }
       },
       error: (err) => {
         this.ngxService.stop();
-        const msg = err?.error?.message || 'Invalid email or password.';
+        const msg = err?.error?.message || 'Invalid email or password';
         this.toastr.error(msg);
       }
     });
   }
 
-  // ─── OTP: Step 1 — Request OTP ───────────────────────────────────────────────
+  // ====================== OTP LOGIN ======================
   requestOtp(): void {
     const email = this.email().trim();
-
-    if (!email) {
-      this.toastr.warning('Please enter your email address');
-      return;
-    }
-
-    if (!this.isValidEmail(email)) {
-      this.toastr.warning('Please enter a valid email address');
+    if (!email || !this.isValidEmail(email)) {
+      this.toastr.warning('Please enter a valid email');
       return;
     }
 
@@ -83,80 +78,78 @@ export class LoginComponent {
         this.ngxService.stop();
         if (res?.success) {
           this.showOtpInput.set(true);
-          this.toastr.success(`Verification code sent to ${email}`);
+          this.toastr.success('OTP sent to your email');
         } else {
           this.toastr.error(res?.message || 'Failed to send OTP');
         }
       },
       error: (err) => {
         this.ngxService.stop();
-        this.toastr.error(err?.error?.message || 'Failed to send OTP. Try again.');
+        this.toastr.error(err?.error?.message || 'Failed to send OTP');
       }
     });
   }
 
-  // ─── OTP: Step 2 — Verify OTP ────────────────────────────────────────────────
   verifyOtp(): void {
-    const otp = this.otp().trim();
-
-    if (otp.length !== 6 || !/^\d{6}$/.test(otp)) {
-      this.toastr.warning('Please enter a valid 6-digit code');
+    const code = this.otp().trim();
+    if (code.length !== 6) {
+      this.toastr.warning('Please enter 6-digit OTP');
       return;
     }
 
     this.ngxService.start();
 
-    this.authService.verifyOtp(this.email().trim(), otp).subscribe({
+    this.authService.verifyOtp(this.email().trim(), code).subscribe({
       next: (res) => {
         this.ngxService.stop();
-        if (res?.success) {
-          this.handleLoginSuccess();
+        if (res?.success && res?.token) {
+          this.handleSuccessfulLogin(res);
         } else {
-          this.toastr.error(res?.message || 'OTP verification failed');
+          this.toastr.error(res?.message || 'Invalid OTP');
         }
       },
       error: (err) => {
         this.ngxService.stop();
-        this.toastr.error(err?.error?.message || 'Invalid or expired code.');
+        this.toastr.error(err?.error?.message || 'Invalid or expired OTP');
       }
     });
   }
 
-  // ─── Mode Toggle ─────────────────────────────────────────────────────────────
+  // ====================== SUCCESS HANDLER (FIXED) ======================
+  private async handleSuccessfulLogin(res: any): Promise<void> {
+    // Save authentication details locally
+    if (res.token) localStorage.setItem('token', res.token);
+    if (res.user) localStorage.setItem('user', JSON.stringify(res.user));
+
+    const returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/';
+
+    // 1. Kick off the custom progress bar counter (0% -> 95%)
+    this.loaderService.start();
+
+    // 2. Clear out ngx background indicators if still running anywhere
+    this.ngxService.stopAll();
+
+    // 3. Animate rest of the track smoothly (95% -> 100%) and capture completion
+    await this.loaderService.animateTo100();
+
+    // 4. Progress bar hit true 100% complete! Reset states and execute routing
+    this.loaderService.reset();
+    this.toastr.success('Login Successful!', 'Welcome Back');
+    this.router.navigateByUrl(returnUrl);
+  }
+
+  // ====================== UTILITIES ======================
   toggleMode(mode: 'password' | 'otp'): void {
     this.loginMode.set(mode);
     this.showOtpInput.set(false);
     this.password.set('');
     this.otp.set('');
-    this.ngxService.stop(); // Safety stop if switching mid-request
   }
 
   togglePasswordVisibility(): void {
     this.showPassword.update(v => !v);
   }
 
-  // ─── Private: Unified Success Handler ────────────────────────────────────────
-  private async handleLoginSuccess(): Promise<void> {
-    const returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/';
-
-    // Show success animation via custom loader
-    this.loaderService.start();
-    await this.loaderService.animateTo100();
-    this.loaderService.isSuccess.set(true);
-
-    setTimeout(() => {
-      this.loaderService.reset();
-      this.toastr.success('Welcome back!', 'Success');
-
-      // Sync fresh profile then navigate
-      this.authService.syncProfile().subscribe({
-        next: () => this.router.navigateByUrl(returnUrl),
-        error: () => this.router.navigateByUrl(returnUrl) // Navigate even if sync fails
-      });
-    }, 1200);
-  }
-
-  // ─── Helpers ─────────────────────────────────────────────────────────────────
   private isValidEmail(email: string): boolean {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   }

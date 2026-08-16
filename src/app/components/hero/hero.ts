@@ -21,14 +21,14 @@ export class HeroComponent implements OnInit, AfterViewInit {
   // Original Image Data
   imageUrls: ImageItem[] = [
     { url: 'https://images.unsplash.com/photo-1502920917128-1aa500764cbd?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', alt: 'Model 1' },
-    { url: 'https://images.unsplash.com/photo-1615892139607-dc2d47e0926e?q=80&w=1176&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', alt: 'Model 2' },
-    { url: 'https://images.unsplash.com/photo-1624913503273-5f9c4e980dba?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', alt: 'Model 3' },
-    { url: 'https://www.ec-mall.com/media/catalog/product/cache/9e060b1b3b357cb140b27d2b51b02644/s/_/s_o_sony-fe-50mm-f1.4-gm-3.webp', alt: 'Model 4' },
+    { url: 'https://img.fril.jp/img/496322699/l/1465556192.jpg?1643390778', alt: 'Model 2' },
+    { url: 'https://gppro.in/wp-content/uploads/2024/11/SONY-ILCE-A7M4-WITH-28-70mm-KIT-GP002297-4.jpg', alt: 'Model 3' },
+    { url: 'https://fotocentreindia.com/wp-content/uploads/Canon-RF-100-300mm-f2.8L-IS-USM-Lens-Online-Buy-Mumbai-India_2.jpg', alt: 'Model 4' },
     { url: 'https://x.imastudent.com/content/0036223_dji-rs-3-gimbal-stabilizer-combo-dji-rs3-combo_500.jpeg', alt: 'Model 5' },
     { url: 'https://2.img-dpreview.com/files/p/TS2400x2400~sample_galleries/7292124126/9388098368.jpg', alt: 'Model 6' },
     { url: 'https://martcom.eu/assets/media/brands/canon/Canon-RF-70-200mm-F2.8-L-IS-USM-Z-04.jpg', alt: 'Model 10' },
-    { url: 'assets/images/a.jpeg', alt: 'Model 11' },
-    { url: 'https://i.ytimg.com/vi/DR7y-Bbflh0/maxresdefault.jpg', alt: 'Model 12' },
+    // { url: 'assets/images/a.jpeg', alt: 'Model 11' },
+    // { url: 'https://i.ytimg.com/vi/DR7y-Bbflh0/maxresdefault.jpg', alt: 'Model 12' },
 
   ];
 

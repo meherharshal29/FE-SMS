@@ -14,13 +14,19 @@
             <div class="col-md-8">
               <mat-form-field appearance="outline" class="w-100">
                 <mat-label>Package Title</mat-label>
-                <input matInput formControlName="title" />
+                <input matInput formControlName="title" placeholder="e.g. Luxury Wedding Package" />
+                <mat-error *ngIf="packageForm.get('title')?.hasError('required')"
+                  >Title is required</mat-error
+                >
               </mat-form-field>
             </div>
             <div class="col-md-4">
               <mat-form-field appearance="outline" class="w-100">
                 <mat-label>Price (₹)</mat-label>
                 <input matInput type="number" formControlName="price" />
+                <mat-error *ngIf="packageForm.get('price')?.hasError('required')"
+                  >Price is required</mat-error
+                >
               </mat-form-field>
             </div>
           </div>
@@ -32,12 +38,22 @@
                 <mat-select formControlName="category">
                   <mat-option *ngFor="let cat of categories" [value]="cat">{{ cat }}</mat-option>
                 </mat-select>
+                <mat-error *ngIf="packageForm.get('category')?.hasError('required')"
+                  >Category selection is required</mat-error
+                >
               </mat-form-field>
             </div>
             <div class="col-md-6">
               <mat-form-field appearance="outline" class="w-100">
                 <mat-label>Deliverables (comma separated)</mat-label>
-                <input matInput formControlName="deliverablesInput" />
+                <input
+                  matInput
+                  formControlName="deliverablesInput"
+                  placeholder="Pendrive, Harddisk, 2 Frames"
+                />
+                <mat-error *ngIf="packageForm.get('deliverablesInput')?.hasError('required')"
+                  >Deliverables are required</mat-error
+                >
               </mat-form-field>
             </div>
           </div>
@@ -45,6 +61,9 @@
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>Description</mat-label>
             <textarea matInput formControlName="description" rows="3"></textarea>
+            <mat-error *ngIf="packageForm.get('description')?.hasError('required')"
+              >Description details are required</mat-error
+            >
           </mat-form-field>
 
           <h4 class="mt-4 mb-3 text-secondary">Inclusions & Features</h4>
@@ -59,22 +78,75 @@
             <mat-checkbox formControlName="includesLedWall">LED Wall</mat-checkbox>
           </div>
 
-          <h4 class="mt-5 mb-3 text-secondary">Current Gallery</h4>
-          <div class="row g-2 mb-4">
+          <mat-divider class="my-4"></mat-divider>
+
+          <h4 class="mt-4 mb-1 text-secondary">Album Configuration</h4>
+          <div class="row">
+            <div class="col-md-4">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Album Size</mat-label>
+                <input matInput formControlName="albumSize" />
+              </mat-form-field>
+            </div>
+            <div class="col-md-4">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Sheets</mat-label>
+                <input matInput type="number" formControlName="albumSheets" />
+              </mat-form-field>
+            </div>
+            <div class="col-md-4">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Paper Type</mat-label>
+                <input matInput formControlName="albumType" />
+              </mat-form-field>
+            </div>
+          </div>
+
+          <mat-divider class="my-4"></mat-divider>
+
+          <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+            <h4 class="m-0 text-secondary">Current Gallery Storage</h4>
+            <span class="badge bg-secondary p-2 fs-6">
+              Total Active Images: {{ existingImages.length + selectedFiles.length }} / 10
+            </span>
+          </div>
+
+          <div class="row g-2 mb-4" *ngIf="existingImages.length > 0">
             <div
               class="col-6 col-md-3 col-lg-2 position-relative"
               *ngFor="let img of existingImages"
             >
-              <div class="img-wrapper rounded overflow-hidden shadow-sm">
-                <img [src]="img.url" class="img-fluid gallery-thumb" />
-                <button type="button" class="btn-img-delete" (click)="deleteExistingImage(img.id)">
-                  <mat-icon>delete</mat-icon>
+              <div
+                class="img-wrapper rounded overflow-hidden shadow-sm border border-secondary-subtle"
+              >
+                <img
+                  [src]="img.url"
+                  class="img-fluid gallery-thumb"
+                  style="height: 110px; width: 100%; object-fit: cover"
+                />
+                <button
+                  type="button"
+                  class="btn-img-delete position-absolute top-0 end-0 m-1 mat-elevation-z2"
+                  (click)="deleteExistingImage(img.id)"
+                  style="
+                    background: rgba(244, 67, 54, 0.9);
+                    border: none;
+                    color: white;
+                    border-radius: 4px;
+                    padding: 2px 6px;
+                  "
+                >
+                  <mat-icon style="font-size: 18px; width: 18px; height: 18px">delete</mat-icon>
                 </button>
               </div>
             </div>
           </div>
 
-          <div class="upload-area mb-3" (click)="fileInput.click()">
+          <div
+            class="upload-area mb-3 p-4 border rounded text-center bg-light"
+            (click)="fileInput.click()"
+            style="cursor: pointer; border-style: dashed !important"
+          >
             <input
               #fileInput
               type="file"
@@ -83,8 +155,15 @@
               (change)="onFileSelected($event)"
               accept="image/*"
             />
-            <mat-icon class="upload-icon">add_a_photo</mat-icon>
-            <p class="m-0">Add more photos to this collection</p>
+            <mat-icon
+              class="upload-icon"
+              style="font-size: 36px; width: 36px; height: 36px; color: #3f51b5"
+              >add_a_photo</mat-icon
+            >
+            <p class="m-0 mt-2 fw-semibold text-primary">Add more photos to this collection</p>
+            <p class="text-muted small m-0">
+              Supports single or multi-selected structural updates up to 10 photos total.
+            </p>
           </div>
 
           <div class="row g-2 mb-4" *ngIf="imagePreviews.length > 0">
@@ -92,10 +171,32 @@
               class="col-6 col-md-3 col-lg-2 position-relative"
               *ngFor="let p of imagePreviews; let i = index"
             >
-              <div class="img-wrapper new-upload-wrapper rounded overflow-hidden">
-                <img [src]="p" class="img-fluid gallery-thumb" />
-                <button type="button" class="btn-img-delete" (click)="removeNewImage(i)">
-                  <mat-icon>close</mat-icon>
+              <div
+                class="img-wrapper new-upload-wrapper rounded overflow-hidden border border-success"
+              >
+                <span
+                  class="position-absolute bottom-0 start-0 bg-success text-white small px-1 m-1 rounded"
+                  style="font-size: 10px; z-index: 2"
+                  >New</span
+                >
+                <img
+                  [src]="p"
+                  class="img-fluid gallery-thumb"
+                  style="height: 110px; width: 100%; object-fit: cover"
+                />
+                <button
+                  type="button"
+                  class="btn-img-delete position-absolute top-0 end-0 m-1 mat-elevation-z2"
+                  (click)="removeNewImage(i)"
+                  style="
+                    background: rgba(33, 33, 33, 0.85);
+                    border: none;
+                    color: white;
+                    border-radius: 4px;
+                    padding: 2px 6px;
+                  "
+                >
+                  <mat-icon style="font-size: 18px; width: 18px; height: 18px">close</mat-icon>
                 </button>
               </div>
             </div>
@@ -105,9 +206,13 @@
             <button
               mat-raised-button
               color="primary"
-              class="px-5 py-2"
+              class="px-5 py-2 fs-6"
               type="submit"
-              [disabled]="isSubmitting || packageForm.invalid"
+              [disabled]="
+                isSubmitting ||
+                packageForm.invalid ||
+                existingImages.length + selectedFiles.length < 1
+              "
             >
               <mat-spinner
                 *ngIf="isSubmitting"
@@ -126,6 +231,6 @@
 <ng-template #loader>
   <div class="d-flex flex-column align-items-center justify-content-center" style="height: 400px">
     <mat-spinner diameter="40"></mat-spinner>
-    <p class="mt-3 text-muted">Synchronizing with server...</p>
+    <p class="mt-3 text-muted fw-semibold">Synchronizing with server...</p>
   </div>
 </ng-template>

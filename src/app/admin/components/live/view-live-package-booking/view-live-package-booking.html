@@ -1,0 +1,324 @@
+<div class="registry-page animate-fade-in">
+  <!-- ============ HEADER ============ -->
+  <div class="registry-header">
+    <div class="registry-header__text">
+      <span class="registry-eyebrow">Reservations Desk</span>
+      <h2 class="registry-title">Live Package Reservations</h2>
+      <p class="registry-subtitle">
+        Review incoming live stream event applications or change tracking status parameters.
+      </p>
+    </div>
+  </div>
+
+  <!-- ============ QUICK STAT STRIP ============ -->
+  <div class="registry-stats" *ngIf="!isLoading && bookings.length > 0">
+    <div class="stat-chip">
+      <span class="stat-chip__value">{{ bookings.length }}</span>
+      <span class="stat-chip__label">Total Requests</span>
+    </div>
+    <div class="stat-chip">
+      <span class="tally-dot tally-dot--pending" aria-hidden="true"></span>
+      <span class="stat-chip__value">{{
+        bookings.filter((b) => !b.status || b.status === 'pending').length
+      }}</span>
+      <span class="stat-chip__label">Pending</span>
+    </div>
+    <div class="stat-chip">
+      <span class="tally-dot tally-dot--confirmed" aria-hidden="true"></span>
+      <span class="stat-chip__value">{{
+        bookings.filter((b) => b.status === 'confirmed').length
+      }}</span>
+      <span class="stat-chip__label">Confirmed</span>
+    </div>
+    <div class="stat-chip">
+      <span class="tally-dot tally-dot--rejected" aria-hidden="true"></span>
+      <span class="stat-chip__value">{{
+        bookings.filter((b) => b.status === 'rejected').length
+      }}</span>
+      <span class="stat-chip__label">Rejected</span>
+    </div>
+  </div>
+
+  <!-- ============ TOAST ============ -->
+  <div
+    *ngIf="feedbackMessage"
+    class="registry-toast animate-slide-in"
+    [ngClass]="isError ? 'registry-toast--error' : 'registry-toast--success'"
+    role="alert"
+  >
+    <mat-icon class="registry-toast__icon">{{ isError ? 'error' : 'check_circle' }}</mat-icon>
+    <span class="registry-toast__text">{{ feedbackMessage }}</span>
+  </div>
+
+  <!-- ============ SKELETON LOADING (prevents layout jump when data lands) ============ -->
+  <div *ngIf="isLoading">
+    <!-- mobile skeleton cards -->
+    <div class="d-block d-lg-none">
+      <div class="skeleton-card" *ngFor="let s of [1, 2, 3]">
+        <div class="skeleton-line skeleton-line--thumb"></div>
+        <div class="skeleton-line skeleton-line--wide"></div>
+        <div class="skeleton-line skeleton-line--med"></div>
+        <div class="skeleton-line skeleton-line--full"></div>
+      </div>
+    </div>
+    <!-- desktop skeleton rows -->
+    <div class="rundown-card d-none d-lg-block">
+      <div class="skeleton-row" *ngFor="let s of [1, 2, 3, 4, 5]">
+        <div class="skeleton-line skeleton-line--sm"></div>
+        <div class="skeleton-line skeleton-line--wide"></div>
+        <div class="skeleton-line skeleton-line--med"></div>
+        <div class="skeleton-line skeleton-line--med"></div>
+        <div class="skeleton-line skeleton-line--sm"></div>
+      </div>
+    </div>
+    <p class="registry-panel__mono text-center mt-3">
+      Synchronizing global transaction registers&hellip;
+    </p>
+  </div>
+
+  <!-- ============ EMPTY STATE ============ -->
+  <div
+    *ngIf="!isLoading && bookings.length === 0"
+    class="registry-panel registry-panel--center registry-panel--empty"
+  >
+    <mat-icon class="registry-panel__empty-icon">receipt_long</mat-icon>
+    <p class="registry-panel__empty-title">No booking requests yet</p>
+    <p class="registry-panel__empty-sub">
+      New reservation requests will land here as they come in.
+    </p>
+  </div>
+
+  <!-- ============ DATA VIEWS ============ -->
+  <div *ngIf="!isLoading && bookings.length > 0">
+    <!-- ---- MOBILE / TABLET CARDS (<992px) ---- -->
+    <div class="d-block d-lg-none">
+      <article class="booking-card" *ngFor="let booking of bookings">
+        <div class="booking-card__header">
+          <span class="timecode-chip">#{{ booking.id }}</span>
+          <span class="status-pill" [ngClass]="'is-' + (booking.status || 'pending')">
+            <span
+              class="tally-dot"
+              [ngClass]="'tally-dot--' + (booking.status || 'pending')"
+            ></span>
+            {{ booking.status || 'pending' }}
+          </span>
+        </div>
+
+        <div class="booking-card__body">
+          <!-- Package -->
+          <div class="booking-card__package">
+            <img
+              [src]="booking.package?.coverImage || 'assets/fallback.jpg'"
+              class="booking-card__thumb"
+              alt="Module Preview"
+            />
+            <div class="text-truncate">
+              <strong class="booking-card__pkg-title text-truncate">
+                {{ booking.package?.title || 'Live Package Module' }}
+              </strong>
+              <small class="booking-card__pkg-sub"
+                >{{ booking.package?.duration_hours }}h allocation</small
+              >
+            </div>
+          </div>
+
+          <!-- Customer -->
+          <div class="customer-box">
+            <span class="customer-box__label">Customer Profile</span>
+            <div class="customer-box__row">
+              <mat-icon>person</mat-icon>
+              <span
+                >{{ booking.user?.name || 'Unknown User' }}
+                <em>(UID #{{ booking.userId }})</em></span
+              >
+            </div>
+            <div class="customer-box__row">
+              <mat-icon>call</mat-icon>
+              <span>{{ booking.user?.phone || 'Not Registered' }}</span>
+            </div>
+            <div class="customer-box__row">
+              <mat-icon>mail</mat-icon>
+              <span class="text-truncate">{{ booking.user?.email }}</span>
+            </div>
+          </div>
+
+          <!-- Location -->
+          <div class="booking-card__location">
+            <span class="field-caption">Target Coordinates</span>
+            <strong class="d-block">{{ booking.city }}</strong>
+            <span class="text-muted-sm">{{ booking.address }}</span>
+          </div>
+
+          <!-- Date / Price -->
+          <div class="booking-card__meta">
+            <div class="meta-cell">
+              <span class="meta-cell__label">Deployment Date</span>
+              <strong class="meta-cell__value">
+                <mat-icon class="meta-icon">calendar_today</mat-icon>
+                {{ booking.bookingDate | date: 'mediumDate' }}
+              </strong>
+            </div>
+            <div class="meta-cell meta-cell--end">
+              <span class="meta-cell__label">Total Invoice</span>
+              <strong class="meta-cell__value meta-cell__value--price"
+                >₹{{ booking.totalPrice }}</strong
+              >
+              <span class="payment-tag">{{ booking.paymentMethod }}</span>
+            </div>
+          </div>
+
+          <div class="notes-box" *ngIf="booking.notes">
+            <strong>Directive Remarks:</strong> &ldquo;{{ booking.notes }}&rdquo;
+          </div>
+
+          <!-- Actions -->
+          <div
+            class="booking-card__actions"
+            *ngIf="booking.status === 'pending' || !booking.status"
+          >
+            <button
+              mat-flat-button
+              color="primary"
+              class="booking-card__btn"
+              (click)="acceptBooking(booking)"
+            >
+              <mat-icon class="me-1">check</mat-icon> Authorize
+            </button>
+            <button
+              mat-flat-button
+              color="warn"
+              class="booking-card__btn"
+              (click)="rejectBooking(booking)"
+            >
+              <mat-icon class="me-1">close</mat-icon> Deny
+            </button>
+          </div>
+          <span class="sealed-note" *ngIf="booking.status && booking.status !== 'pending'">
+            <mat-icon>lock</mat-icon> Record Ledger Sealed
+          </span>
+        </div>
+      </article>
+    </div>
+
+    <!-- ---- DESKTOP RUNDOWN TABLE (>=992px) ---- -->
+    <div class="rundown-card d-none d-lg-block">
+      <div class="table-responsive">
+        <table class="rundown-table mb-0">
+          <thead>
+            <tr>
+              <th style="width: 6%">ID</th>
+              <th style="width: 17%">Package</th>
+              <th style="width: 17%">Customer</th>
+              <th style="width: 17%">Location</th>
+              <th style="width: 10%">Date</th>
+              <th style="width: 12%">Invoice</th>
+              <th style="width: 10%">Status</th>
+              <th class="text-end" style="width: 11%">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let booking of bookings" class="rundown-row">
+              <td>
+                <span class="timecode-chip">#{{ booking.id }}</span>
+              </td>
+              <td>
+                <div class="d-flex align-items-center">
+                  <img
+                    [src]="booking.package?.coverImage || 'assets/fallback.jpg'"
+                    [alt]="booking.package?.title"
+                    class="rundown-thumb"
+                  />
+                  <div class="overflow-hidden">
+                    <span class="rundown-name text-truncate" [title]="booking.package?.title">
+                      {{ booking.package?.title || 'Live Package Module' }}
+                    </span>
+                    <small class="rundown-sub"
+                      >{{ booking.package?.duration_hours }}h duration</small
+                    >
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="d-flex flex-column">
+                  <span class="rundown-name text-nowrap">{{
+                    booking.user?.name || 'Not Available'
+                  }}</span>
+                  <small class="uid-chip">UID #{{ booking.userId }}</small>
+                  <span class="rundown-sub text-nowrap">
+                    <mat-icon class="inline-icon">phone</mat-icon>{{ booking.user?.phone || 'N/A' }}
+                  </span>
+                  <span
+                    class="rundown-sub text-truncate max-width-150"
+                    [title]="booking.user?.email"
+                  >
+                    <mat-icon class="inline-icon">email</mat-icon>{{ booking.user?.email }}
+                  </span>
+                </div>
+              </td>
+              <td>
+                <span class="rundown-name text-truncate max-width-150" [title]="booking.city">{{
+                  booking.city
+                }}</span>
+                <span
+                  class="rundown-sub text-truncate max-width-150 d-block"
+                  [title]="booking.address"
+                >
+                  {{ booking.address }}
+                </span>
+                <small class="notes-inline" *ngIf="booking.notes">
+                  <strong>Directive:</strong> &ldquo;{{ booking.notes }}&rdquo;
+                </small>
+              </td>
+              <td class="text-nowrap">
+                <mat-icon class="inline-icon">calendar_today</mat-icon>
+                {{ booking.bookingDate | date: 'mediumDate' }}
+              </td>
+              <td class="text-nowrap">
+                <strong class="rundown-price d-block">₹{{ booking.totalPrice }}</strong>
+                <span class="payment-tag">{{ booking.paymentMethod }}</span>
+              </td>
+              <td>
+                <span class="status-pill" [ngClass]="'is-' + (booking.status || 'pending')">
+                  <span
+                    class="tally-dot"
+                    [ngClass]="'tally-dot--' + (booking.status || 'pending')"
+                  ></span>
+                  {{ booking.status || 'pending' }}
+                </span>
+              </td>
+              <td class="text-end text-nowrap">
+                <div
+                  class="d-flex justify-content-end gap-2"
+                  *ngIf="booking.status === 'pending' || !booking.status"
+                >
+                  <button
+                    mat-flat-button
+                    color="primary"
+                    class="table-action-btn"
+                    (click)="acceptBooking(booking)"
+                  >
+                    <mat-icon class="me-1">check</mat-icon> Authorize
+                  </button>
+                  <button
+                    mat-flat-button
+                    color="warn"
+                    class="table-action-btn"
+                    (click)="rejectBooking(booking)"
+                  >
+                    <mat-icon class="me-1">close</mat-icon> Deny
+                  </button>
+                </div>
+                <span
+                  class="sealed-note sealed-note--inline"
+                  *ngIf="booking.status && booking.status !== 'pending'"
+                >
+                  <mat-icon>lock</mat-icon> Sealed
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

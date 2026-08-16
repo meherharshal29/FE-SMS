@@ -9,27 +9,42 @@ $border-color: #efefef;
     }
 }
 
+// `.promo-card` is now an <a> tag, so it needs block/flex display restored
 .promo-card {
+    display: flex;
+    color: inherit;
     transition: all 0.3s ease;
 
     &:hover {
         background-color: #fafafa;
+
+
     }
 }
 
+// ============================================
+// IMAGE — full size, proper aspect-ratio box
+// ============================================
 .image-wrapper {
-    height: 160px;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    max-height: 280px;
     display: flex;
     align-items: center;
     justify-content: center;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #f8f8f8;
+}
 
-    .promo-img {
-        max-height: 100%;
-        object-fit: contain;
-        // Floating effect for gear
-        filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.08));
-        transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
+.promo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.08));
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 .promo-title {
@@ -49,7 +64,7 @@ $border-color: #efefef;
 .promo-desc {
     font-size: 14px;
     line-height: 1.6;
-    max-width: 260px;
+    max-width: 280px;
     margin: 0 auto;
 }
 
@@ -64,7 +79,25 @@ $border-color: #efefef;
     }
 }
 
-// Mobile Divider Logic
+// ============================================
+// RESPONSIVE ADJUSTMENTS
+// ============================================
+@media (min-width: 992px) {
+    .image-wrapper {
+        max-height: 320px;
+    }
+
+    .promo-title {
+        font-size: 24px;
+    }
+}
+
+@media (max-width: 991px) {
+    .image-wrapper {
+        max-height: 260px;
+    }
+}
+
 @media (max-width: 767px) {
     .promo-card {
         border-end: 0 !important;
@@ -73,5 +106,44 @@ $border-color: #efefef;
         &:last-child {
             border-bottom: 0;
         }
+    }
+
+    .image-wrapper {
+        aspect-ratio: 16 / 10;
+        max-height: 240px;
+    }
+
+    .promo-title {
+        font-size: 20px;
+    }
+
+    .promo-subtitle {
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 575px) {
+    .image-wrapper {
+        aspect-ratio: 4 / 3;
+        max-height: 220px;
+    }
+
+    .promo-desc {
+        max-width: 100%;
+        font-size: 13px;
+    }
+
+    .promo-title {
+        font-size: 19px;
+    }
+}
+
+@media (max-width: 375px) {
+    .image-wrapper {
+        max-height: 190px;
+    }
+
+    .save-tag {
+        font-size: 16px;
     }
 }

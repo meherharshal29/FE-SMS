@@ -14,6 +14,11 @@
 
         <div class="col-12 col-md-8">
           <div class="d-flex flex-wrap flex-md-nowrap gap-2 justify-content-md-end">
+            <button class="btn btn-primary d-flex align-items-center gap-2" (click)="onAddUser()">
+              <span class="material-icons">add</span>
+              <span>Add New User</span>
+            </button>
+
             <div class="input-group search-group">
               <span class="input-group-text border-0 bg-light">
                 <span class="material-icons text-secondary fs-5">search</span>
@@ -32,6 +37,7 @@
     </div>
 
     <div class="card-body p-0 position-relative">
+      <!-- Desktop Table -->
       <div class="d-none d-lg-block table-responsive">
         <table class="table align-middle mb-0">
           <thead>
@@ -96,19 +102,13 @@
                       class="btn-action status"
                       [class.active]="user.isActive"
                       (click)="onToggleStatus(user)"
-                      title="Toggle Ban"
+                      title="Toggle Status"
                     >
                       <span class="material-icons">{{
                         user.isActive ? 'check_circle' : 'block'
                       }}</span>
                     </button>
-                    <button
-                      class="btn-action mail"
-                      (click)="onNewsletter(user)"
-                      title="Send Newsletter"
-                    >
-                      <span class="material-icons">mail</span>
-                    </button>
+
                     <button
                       class="btn-action delete"
                       (click)="onDelete(user.id)"
@@ -124,6 +124,7 @@
         </table>
       </div>
 
+      <!-- Mobile Cards -->
       <div class="d-lg-none p-3 bg-light-subtle">
         @for (user of filteredUsers(); track user.id) {
           <div
@@ -133,9 +134,7 @@
             <div class="card-body">
               <div class="d-flex align-items-start justify-content-between mb-3">
                 <div class="d-flex align-items-center">
-                  <div class="avatar-sq small">
-                    {{ getInitials(user.name) }}
-                  </div>
+                  <div class="avatar-sq small">{{ getInitials(user.name) }}</div>
                   <div class="ms-3">
                     <h6 class="mb-0 fw-bold">{{ user.name }}</h6>
                     <small class="text-muted">{{ user.email }}</small>
@@ -155,9 +154,7 @@
                   >
                     <span class="material-icons">visibility</span>
                   </button>
-                  <button class="btn-action btn-sm mail" (click)="onNewsletter(user)">
-                    <span class="material-icons">mail</span>
-                  </button>
+
                   <button class="btn-action btn-sm delete" (click)="onDelete(user.id)">
                     <span class="material-icons">delete</span>
                   </button>

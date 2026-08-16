@@ -102,6 +102,7 @@ $gray-muted: #8e8e93;
 // TRUE HIGH-DENSITY GRID LIFECYCLE
 .gallery-section {
     padding: 30px 0;
+    min-height: 400px;
 }
 
 .gallery-grid {
@@ -123,6 +124,20 @@ $gray-muted: #8e8e93;
         padding: 0 8px;
         gap: 4px;
         grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    }
+}
+
+// GALLERY FETCH ERROR STATE
+.gallery-error {
+    max-width: 1600px;
+    margin: 60px auto;
+    padding: 0 40px;
+    text-align: center;
+    color: $gray-muted;
+
+    p {
+        margin-bottom: 18px;
+        font-size: 14px;
     }
 }
 
@@ -161,14 +176,40 @@ $gray-muted: #8e8e93;
         }
     }
 
+
+}
+
+// SKELETON SHIMMER PLACEHOLDER STATE
+.skeleton-item {
+    cursor: default;
+    background-color: $dark-card;
+    pointer-events: none;
+
     &:hover {
         .item-image {
-            transform: scale(1.02);
+            transform: none;
         }
+    }
+}
 
-        .item-overlay {
-            opacity: 1;
-        }
+.skeleton-shimmer {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(100deg,
+            $dark-card 30%,
+            #16161c 50%,
+            $dark-card 70%);
+    background-size: 300% 100%;
+    animation: skeleton-shimmer-move 1.6s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer-move {
+    0% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
     }
 }
 

@@ -123,10 +123,9 @@ export class CameraService {
     );
   }
 
-  updateCamera(id: number, formData: FormData): Observable<ApiResponse<any>> {
-    // Tunneling fallback protection: Sends multi-part as POST to satisfy strict production server engines
-    return this.http.post<ApiResponse<any>>(
-      `${this.apiUrl}/update-full/${id}`,
+  updateCamera(id: number, formData: FormData): Observable<any> {
+    return this.http.post(
+      `${this.apiUrl}/update/${id}`,
       formData,
       { headers: this.getAuthHeaders() }
     );

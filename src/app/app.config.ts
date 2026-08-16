@@ -8,12 +8,13 @@ import { NgxUiLoaderModule, SPINNER } from 'ngx-ui-loader';
 import { provideLottieOptions } from 'ngx-lottie';
 
 import { routes } from './app.routes';
-import { authInterceptor } from './auth/interceptors/interceptor-interceptor';
+
 import { IMAGE_LOADER, ImageLoaderConfig } from '@angular/common';
+import { authInterceptor } from './auth/interceptors/interceptor-interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    // Routing with scroll restoration
+    // Routing with smooth scroll restoration
     provideRouter(
       routes,
       withInMemoryScrolling({
@@ -40,7 +41,7 @@ export const appConfig: ApplicationConfig = {
       easeTime: 300,
     }),
 
-    // Custom Image Loader
+    // Custom Image Loader (for /uploads folder)
     {
       provide: IMAGE_LOADER,
       useValue: (config: ImageLoaderConfig) => {
@@ -56,18 +57,15 @@ export const appConfig: ApplicationConfig = {
       FormsModule,
       NgxUiLoaderModule.forRoot({
         fgsType: SPINNER.fadingCircle,
-        fgsColor: '#a78bfa',
+        fgsColor: '#FFA239',
         hasProgressBar: false,
         blur: 0,
       })
     ),
 
-    // Lottie Animation
+    // Lottie Animation Support
     provideLottieOptions({
       player: () => import('lottie-web'),
     }),
-
-    // Optional: Global Error Listeners (only if you need browser-level error handling)
-    // provideBrowserGlobalErrorListeners(),
   ],
 };

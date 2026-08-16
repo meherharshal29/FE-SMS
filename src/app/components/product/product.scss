@@ -1,4 +1,4 @@
-$accent: #a78bfa;
+$accent: #FFA239;
 $dark: #0a0a0a;
 $transition-smooth: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -94,7 +94,7 @@ $transition-smooth: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         background: linear-gradient(to bottom,
                 rgba(0, 0, 0, 0) 50%,
                 rgba(0, 0, 0, 0.3) 75%,
-                rgba(0, 0, 0, 0.75) 100__);
+                rgba(0, 0, 0, 0.75) 100%);
         z-index: 1;
     }
 
@@ -112,8 +112,85 @@ $transition-smooth: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
     }
 
-    // Gentle premium hover micro-interaction for desktop layouts
+    // ============================================
+    // COMING SOON — LOCKED STATE
+    // ============================================
+    &.is-locked {
+        cursor: not-allowed;
 
+        .card-img-wrapper img {
+            // filter: grayscale(1) brightness(0.55);
+            transform: scale(1.03); // slight zoom-lock so it never looks "loaded fresh"
+        }
+
+        .card-content {
+            h4 {
+                opacity: 0.85;
+            }
+        }
+
+        &:hover .card-img-wrapper img {
+            transform: scale(1.03); // explicitly override any hover-zoom below
+        }
+    }
+
+    .locked-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background: linear-gradient(180deg,
+                rgba(10, 10, 10, 0.35) 0%,
+                rgba(10, 10, 10, 0.15) 45%,
+                rgba(10, 10, 10, 0.65) 100%);
+        backdrop-filter: saturate(0.6);
+    }
+
+    .coming-soon-badge {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        z-index: 3;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(10, 10, 10, 0.55);
+        border: 1px solid rgba($accent, 0.55);
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+        padding: 6px 12px;
+        border-radius: 100px;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: $accent;
+            box-shadow: 0 0 0 3px rgba($accent, 0.25);
+            flex-shrink: 0;
+        }
+    }
+
+    .coming-soon-subtext {
+        display: block;
+        margin-top: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+        color: $accent;
+    }
+
+    // Gentle premium hover micro-interaction for desktop layouts
+    &:not(.is-locked):hover {
+        .card-img-wrapper img {
+            transform: scale(1.06);
+        }
+    }
 }
 
 // ============================================

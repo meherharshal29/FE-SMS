@@ -17,6 +17,9 @@ export interface User {
     email: string;
     phone?: string;
     role?: 'user' | 'admin';
+    defaultAddress?: string;
+    defaultCity?: string;
+    defaultAdharNo?: string;
     createdAt?: string;
 }
 
@@ -35,11 +38,13 @@ export class AuthService {
 
     private readonly authUrl = `${environment.apiUrl}/auth/user`;
 
-    // ─── Reactive State ──────────────────────────────────────────────────────────
+    // Secure operational tokens managed directly through runtime memory maps
+    private activeToken: string | null = null;
+
+    // ─── Reactive State Signals ──────────────────────────────────────────────────
     private _currentUser = signal<User | null>(null);
     private _isLoggedIn = signal<boolean>(false);
 
-    // Public read-only signals
     public currentUser = computed(() => this._currentUser());
     public isLoggedIn = computed(() => this._isLoggedIn());
 
@@ -47,30 +52,46 @@ export class AuthService {
         this.initializeAuth();
     }
 
-    // ─── Initialize from localStorage ────────────────────────────────────────────
+    public getAuthorizationToken(): string | null {
+        // Fallback context validation lookup loop to restore active memory properties on hard refresh
+        if (!this.activeToken && isPlatformBrowser(this.platformId)) {
+            this.activeToken = sessionStorage.getItem('token_runtime_context');
+        }
+        return this.activeToken;
+    }
+
     private initializeAuth(): void {
         if (!isPlatformBrowser(this.platformId)) return;
 
-        const token = localStorage.getItem('token');
-        const userData = localStorage.getItem('user');
+        const userData = sessionStorage.getItem('user_runtime_context');
+        const tokenData = sessionStorage.getItem('token_runtime_context');
 
-        if (token && userData) {
+        if (userData && tokenData) {
             try {
                 const user = JSON.parse(userData) as User;
-                // Restore state immediately for instant UI
+                this.activeToken = tokenData;
                 this._currentUser.set(user);
                 this._isLoggedIn.set(true);
 
-                // Silent background sync
+                // Validation sync validation refresh query verification check
                 this.syncProfile().subscribe();
             } catch {
-                // Corrupted data in localStorage
-                this.clearLocalStorage();
+                this.clearAuthenticationContext();
             }
+        } else {
+            // Clean up fragments if any keys are asymmetrical or missing
+            this.clearAuthenticationContext();
         }
     }
 
-    // ─── Sync Profile from Server ────────────────────────────────────────────────
+    getCheckoutSuggestions(): Observable<any> {
+        return this.http.get<any>(`${environment.apiUrl}/orders/suggestions`).pipe(
+            catchError(() => {
+                return this.http.get<any>(`${this.authUrl}/profile`);
+            })
+        );
+    }
+
     syncProfile(): Observable<any> {
         return this.http.get<any>(`${this.authUrl}/profile`).pipe(
             tap((res) => {
@@ -79,7 +100,7 @@ export class AuthService {
                 }
             }),
             catchError((err: HttpErrorResponse) => {
-                if (err.status === 401) {
+                if (err.status === 401 || err.status === 403) {
                     this.logout();
                 }
                 return of(null);
@@ -87,12 +108,10 @@ export class AuthService {
         );
     }
 
-    // ─── Register ─────────────────────────────────────────────────────────────────
     register(userData: Partial<User> & { password: string }): Observable<AuthResponse> {
         return this.http.post<AuthResponse>(`${this.authUrl}/register`, userData);
     }
 
-    // ─── Login with Password ──────────────────────────────────────────────────────
     login(credentials: { email: string; password: string }): Observable<AuthResponse> {
         return this.http.post<AuthResponse>(`${this.authUrl}/login`, credentials).pipe(
             tap((res) => {
@@ -103,7 +122,6 @@ export class AuthService {
         );
     }
 
-    // ─── OTP Flow ─────────────────────────────────────────────────────────────────
     sendOtp(email: string): Observable<any> {
         return this.http.post(`${this.authUrl}/send-otp`, { email });
     }
@@ -118,19 +136,18 @@ export class AuthService {
         );
     }
 
-    // ─── Logout ───────────────────────────────────────────────────────────────────
     logout(): void {
-        this.clearLocalStorage();
+        this.clearAuthenticationContext();
         this._currentUser.set(null);
         this._isLoggedIn.set(false);
+        this.router.navigate(['/auth/login']);
     }
 
-    // ─── Private Helpers ─────────────────────────────────────────────────────────
     private handleAuthSuccess(token: string, user: User): void {
+        this.activeToken = token;
         if (isPlatformBrowser(this.platformId)) {
-            localStorage.setItem('token', token);
-            localStorage.setItem('user', JSON.stringify(user));
-            localStorage.removeItem('auth_prompt_shown');
+            sessionStorage.setItem('user_runtime_context', JSON.stringify(user));
+            sessionStorage.setItem('token_runtime_context', token); // Mirror runtime context
         }
         this._currentUser.set(user);
         this._isLoggedIn.set(true);
@@ -138,17 +155,21 @@ export class AuthService {
 
     private updateLocalState(user: User): void {
         if (isPlatformBrowser(this.platformId)) {
-            localStorage.setItem('user', JSON.stringify(user));
+            sessionStorage.setItem('user_runtime_context', JSON.stringify(user));
         }
         this._currentUser.set(user);
         this._isLoggedIn.set(true);
     }
 
-    private clearLocalStorage(): void {
+    private clearAuthenticationContext(): void {
+        this.activeToken = null;
         if (isPlatformBrowser(this.platformId)) {
+            sessionStorage.removeItem('user_runtime_context');
+            sessionStorage.removeItem('token_runtime_context');
+
+            // Explicitly purge legacy tracking storage parameters across local drives completely
             localStorage.removeItem('token');
             localStorage.removeItem('user');
-            localStorage.removeItem('auth_prompt_shown');
         }
     }
 }

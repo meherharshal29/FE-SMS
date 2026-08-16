@@ -1,0 +1,362 @@
+<div class="registry-page animate-fade-in">
+  <!-- ============ HEADER / CONTROL STRIP ============ -->
+  <div class="registry-header">
+    <div class="registry-header__text">
+      <span class="registry-eyebrow">Production Control</span>
+      <h2 class="registry-title">Packages Registry</h2>
+      <p class="registry-subtitle">
+        Manage structural pricing strategies, resource variables, and broadcast operational bundles.
+      </p>
+    </div>
+
+    <button mat-flat-button color="primary" class="registry-add-btn" (click)="openAddModal()">
+      <mat-icon>add_box</mat-icon>
+      <span>Add Package</span>
+    </button>
+  </div>
+
+  <!-- ============ QUICK STAT STRIP ============ -->
+  <div class="registry-stats" *ngIf="!isLoading() && packages().length > 0">
+    <div class="stat-chip">
+      <span class="stat-chip__value">{{ packages().length }}</span>
+      <span class="stat-chip__label">Total Packages</span>
+    </div>
+    <div class="stat-chip">
+      <span class="tally-dot tally-dot--active" aria-hidden="true"></span>
+      <span class="stat-chip__value">{{ packages().filter((p) => p.is_active).length }}</span>
+      <span class="stat-chip__label">Live / Active</span>
+    </div>
+    <div class="stat-chip">
+      <span class="tally-dot tally-dot--off" aria-hidden="true"></span>
+      <span class="stat-chip__value">{{ packages().filter((p) => !p.is_active).length }}</span>
+      <span class="stat-chip__label">Disabled</span>
+    </div>
+  </div>
+
+  <!-- ============ TOAST NOTIFICATION ============ -->
+  <div
+    *ngIf="feedbackMessage()"
+    class="registry-toast animate-slide-in"
+    [ngClass]="isError() ? 'registry-toast--error' : 'registry-toast--success'"
+    role="alert"
+  >
+    <mat-icon class="registry-toast__icon">{{ isError() ? 'error' : 'check_circle' }}</mat-icon>
+    <span class="registry-toast__text">{{ feedbackMessage() }}</span>
+  </div>
+
+  <!-- ============ LOADING STATE ============ -->
+  <div *ngIf="isLoading()" class="registry-panel registry-panel--center">
+    <mat-spinner diameter="38" class="mx-auto mb-3"></mat-spinner>
+    <p class="registry-panel__mono">Syncing package configurations&hellip;</p>
+  </div>
+
+  <!-- ============ EMPTY STATE ============ -->
+  <div
+    *ngIf="!isLoading() && packages().length === 0"
+    class="registry-panel registry-panel--center registry-panel--empty"
+  >
+    <mat-icon class="registry-panel__empty-icon">inventory_2</mat-icon>
+    <p class="registry-panel__empty-title">No packages on the rundown yet</p>
+    <p class="registry-panel__empty-sub">
+      Add your first live production package to get it into rotation.
+    </p>
+    <button mat-stroked-button color="primary" class="mt-2" (click)="openAddModal()">
+      <mat-icon class="me-1">add</mat-icon> Add New Package
+    </button>
+  </div>
+
+  <!-- ============ DATA VIEWS ============ -->
+  <div *ngIf="!isLoading() && packages().length > 0">
+    <!-- ---- MOBILE / TABLET CARD GRID (<992px) ---- -->
+    <div class="d-block d-lg-none">
+      <div class="row g-3">
+        <div class="col-12 col-sm-6" *ngFor="let pkg of packages()">
+          <article class="package-card">
+            <div class="package-card__media">
+              <img
+                [src]="pkg.image || 'assets/fallback.jpg'"
+                class="package-card__img"
+                alt="Asset Preview"
+                loading="lazy"
+              />
+              <span class="package-card__status" [ngClass]="pkg.is_active ? 'is-active' : 'is-off'">
+                <span
+                  class="tally-dot"
+                  [ngClass]="pkg.is_active ? 'tally-dot--active' : 'tally-dot--off'"
+                ></span>
+                {{ pkg.is_active ? 'Active' : 'Inactive' }}
+              </span>
+            </div>
+
+            <div class="package-card__body">
+              <h5 class="package-card__title text-truncate">{{ pkg.name }}</h5>
+              <p class="package-card__desc">
+                {{ pkg.description || 'No descriptive structural log entry mapped.' }}
+              </p>
+
+              <div class="package-card__meta">
+                <div class="meta-cell">
+                  <span class="meta-cell__label">Duration</span>
+                  <strong class="meta-cell__value">{{ pkg.duration_hours }}h</strong>
+                </div>
+                <div class="meta-cell meta-cell--center">
+                  <span class="meta-cell__label">Crew Cap</span>
+                  <strong class="meta-cell__value">{{ pkg.max_people }}</strong>
+                </div>
+                <div class="meta-cell meta-cell--end">
+                  <span class="meta-cell__label">Price</span>
+                  <strong class="meta-cell__value meta-cell__value--price"
+                    >₹{{ pkg.price | number }}</strong
+                  >
+                </div>
+              </div>
+
+              <div class="package-card__actions">
+                <button mat-stroked-button class="package-card__btn" (click)="openEditModal(pkg)">
+                  <mat-icon class="me-1">edit</mat-icon> Modify
+                </button>
+                <button
+                  mat-flat-button
+                  color="warn"
+                  class="package-card__btn"
+                  (click)="deletePackage(pkg.id)"
+                >
+                  <mat-icon class="me-1">delete_sweep</mat-icon> Remove
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---- DESKTOP RUNDOWN TABLE (>=992px) ---- -->
+    <div class="rundown-card d-none d-lg-block">
+      <div class="table-responsive">
+        <table class="rundown-table mb-0">
+          <thead>
+            <tr>
+              <th class="text-center" style="width: 8%">ID</th>
+              <th style="width: 27%">Package</th>
+              <th style="width: 23%">Scope</th>
+              <th style="width: 13%">Duration</th>
+              <th style="width: 14%">Price</th>
+              <th style="width: 10%">Status</th>
+              <th class="text-end" style="width: 5%">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let pkg of packages()" class="rundown-row">
+              <td class="text-center">
+                <span class="timecode-chip">#{{ pkg.id }}</span>
+              </td>
+              <td>
+                <div class="d-flex align-items-center">
+                  <img
+                    [src]="pkg.image || 'assets/fallback.jpg'"
+                    class="rundown-thumb"
+                    alt="Asset Thumbnail"
+                    loading="lazy"
+                  />
+                  <!-- rundown-info carries min-width:0 so this flex child can
+                       actually shrink and truncate instead of overflowing -->
+                  <div class="rundown-info overflow-hidden">
+                    <span class="rundown-name text-truncate" [title]="pkg.name">{{
+                      pkg.name
+                    }}</span>
+                    <small class="rundown-sub">Crew Cap: {{ pkg.max_people }} max</small>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <small class="rundown-scope text-truncate" [title]="pkg.description">
+                  {{ pkg.description || 'N/A' }}
+                </small>
+              </td>
+              <td>
+                <span class="duration-chip">{{ pkg.duration_hours }} Hours</span>
+              </td>
+              <td>
+                <strong class="rundown-price">₹{{ pkg.price | number }}</strong>
+              </td>
+              <td>
+                <span class="status-pill" [ngClass]="pkg.is_active ? 'is-active' : 'is-off'">
+                  <span
+                    class="tally-dot"
+                    [ngClass]="pkg.is_active ? 'tally-dot--active' : 'tally-dot--off'"
+                  ></span>
+                  {{ pkg.is_active ? 'Active' : 'Disabled' }}
+                </span>
+              </td>
+              <td class="text-end text-nowrap">
+                <div class="d-flex justify-content-end gap-1">
+                  <button
+                    mat-icon-button
+                    class="rundown-action"
+                    title="Modify Object Properties"
+                    (click)="openEditModal(pkg)"
+                  >
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button
+                    mat-icon-button
+                    color="warn"
+                    class="rundown-action"
+                    title="Deactivate Package Bundle"
+                    (click)="deletePackage(pkg.id)"
+                  >
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MODAL DIALOG ============ -->
+  <div class="registry-modal-backdrop" *ngIf="showModal()" (click)="closeModal()">
+    <div class="registry-modal animate-scale-up" (click)="$event.stopPropagation()">
+      <div class="registry-modal__header">
+        <h5 class="registry-modal__title">
+          <mat-icon>{{ isEditMode() ? 'edit_note' : 'add_circle' }}</mat-icon>
+          {{ isEditMode() ? 'Modify Package Parameters' : 'Register New Broadcast Package' }}
+        </h5>
+        <button
+          type="button"
+          class="registry-modal__close"
+          (click)="closeModal()"
+          aria-label="Close"
+        >
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <form (ngSubmit)="savePackageSubmit()">
+        <div class="registry-modal__body">
+          <div class="row g-3">
+            <!-- Package Name -->
+            <div class="col-12 col-md-6">
+              <label class="field-label">Package Title <span class="required">*</span></label>
+              <input
+                type="text"
+                class="field-input"
+                placeholder="e.g. Cinematic Wedding Shoot"
+                [ngModel]="formName()"
+                (ngModelChange)="formName.set($event)"
+                name="name"
+                required
+              />
+            </div>
+
+            <!-- Cover Image URL -->
+            <div class="col-12 col-md-6">
+              <label class="field-label">Asset Image URL</label>
+              <input
+                type="text"
+                class="field-input"
+                placeholder="https://domain.com/image.jpg"
+                [ngModel]="formImage()"
+                (ngModelChange)="formImage.set($event)"
+                name="image"
+              />
+            </div>
+
+            <!-- Price -->
+            <div class="col-6 col-sm-4">
+              <label class="field-label">Price (₹) <span class="required">*</span></label>
+              <input
+                type="number"
+                class="field-input"
+                [ngModel]="formPrice()"
+                (ngModelChange)="formPrice.set($event)"
+                name="price"
+                min="1"
+                required
+              />
+            </div>
+
+            <!-- Hours -->
+            <div class="col-6 col-sm-4">
+              <label class="field-label">Hours <span class="required">*</span></label>
+              <input
+                type="number"
+                class="field-input"
+                [ngModel]="formDuration()"
+                (ngModelChange)="formDuration.set($event)"
+                name="duration"
+                min="1"
+                required
+              />
+            </div>
+
+            <!-- Max Crew -->
+            <div class="col-12 col-sm-4">
+              <label class="field-label">Max Crew Size</label>
+              <input
+                type="number"
+                class="field-input"
+                [ngModel]="formMaxPeople()"
+                (ngModelChange)="formMaxPeople.set($event)"
+                name="max_people"
+                min="1"
+              />
+            </div>
+
+            <!-- Description -->
+            <div class="col-12">
+              <label class="field-label">Descriptive Scope</label>
+              <textarea
+                class="field-input field-input--area"
+                rows="3"
+                placeholder="Define the limits, inclusions, and camera hardware configuration scopes here..."
+                [ngModel]="formDescription()"
+                (ngModelChange)="formDescription.set($event)"
+                name="description"
+              ></textarea>
+            </div>
+
+            <!-- Active toggle -->
+            <div class="col-12" *ngIf="isEditMode()">
+              <div class="active-toggle">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  id="activeStateSwitch"
+                  [checked]="formIsActive() === 1"
+                  (change)="formIsActive.set($any($event.target).checked ? 1 : 0)"
+                  name="is_active"
+                />
+                <label for="activeStateSwitch">
+                  <span
+                    class="tally-dot"
+                    [ngClass]="formIsActive() === 1 ? 'tally-dot--active' : 'tally-dot--off'"
+                  ></span>
+                  Set Active / Visible to Directory
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="registry-modal__footer">
+          <button type="button" mat-button class="registry-modal__cancel" (click)="closeModal()">
+            Cancel
+          </button>
+          <button
+            type="submit"
+            mat-flat-button
+            color="primary"
+            class="registry-modal__submit"
+            [disabled]="isSaving()"
+          >
+            <mat-spinner diameter="18" *ngIf="isSaving()"></mat-spinner>
+            {{ isEditMode() ? 'Commit Changes' : 'Initialize Package' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
